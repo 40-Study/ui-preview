@@ -1,0 +1,1688 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Màn mới 40Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Nunito:wght@800;900&family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: duyệt UI app học tập
+   IDEA bàn duyệt: điện thoại xếp theo luồng học sinh (shell -> học -> quiz -> kết quả)
+   COLOUR nền trang trắng, primary #3D5FC4, lip #2B469C, success #12803F, streak #A35700
+   TYPE Nunito 900 + Be Vietnam Pro
+   LAYOUT tiêu đề + quyết định cần duyệt, lưới phone cuộn được bên trong */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1218);--ink:light-dark(#151a23,#e8eaf0);--mute:light-dark(#5c616d,#a2a7b3);--line:light-dark(#e3e6ee,#2a2f3a);--chip:light-dark(#eef1fb,#1c2230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1360px;margin:0 auto}
+h1{font:900 clamp(32px,5vw,46px)/1.05 Nunito,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+h2{font:900 24px/1.2 Nunito,sans-serif;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.lead{color:var(--mute);font-size:17px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.tog{font:600 15px "Be Vietnam Pro";border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 16px;cursor:pointer;min-height:44px}
+.tog[aria-pressed=true]{background:#3D5FC4;border-color:#3D5FC4;color:#fff}
+.asks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:22px}
+.ask{border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--chip)}
+.ask b{display:block;font:800 17px Nunito;margin-bottom:4px}
+.ask p{font-size:15px;color:var(--mute);margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:30px 22px}
+.shot h3{font:800 18px Nunito;margin:0 0 2px}
+.shot .note{font-size:14px;color:var(--mute);margin:0 0 10px;min-height:64px}
+.shot .tg{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 10px}
+.shot .tg button{font:600 13px "Be Vietnam Pro";border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer;min-height:36px}
+.shot .tg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details{margin-top:10px;font-size:14px}
+summary{cursor:pointer;color:#3D5FC4;font-weight:600;min-height:32px}
+details img{width:100%;max-width:300px;border-radius:24px;border:1px solid var(--line);margin-top:8px}
+.keep{columns:2 300px;font-size:15px;color:var(--mute);padding-left:18px}
+svg.i{width:20px;height:20px;fill:currentColor;flex:none;display:block}
+/* ---- phone tokens ---- */
+.ph{--p:#3D5FC4;--onp:#fff;--lip:#2B469C;--pc:#E9EEFF;--onpc:#17327F;--s:#F6F7FB;--sl:#fff;--sh:#ECEEF4;--t:#151A23;--tv:#676B77;--o:#c3c7d2;--ov:#e3e6ee;--ok:#12803F;--okl:#0D6A34;--okc:#E2F6E9;--err:#BA1A1A;--errc:#FFDAD6;--stk:#A35700;--stkc:#FFEBCC;--bg2:var(--p);--fg2:var(--onp)}
+.dk .ph{--p:#BAC8FF;--onp:#10276D;--lip:#5B72D4;--pc:#283866;--onpc:#E4E9FF;--s:#12161d;--sl:#1b2029;--sh:#232935;--t:#E6E8EE;--tv:#B8BAC4;--o:#4a505c;--ov:#2c313b;--ok:#4ADE80;--okl:#22A85A;--okc:#123020;--err:#FFB4AB;--errc:#5c1a16;--stk:#FFB547;--stkc:#3a2a10;--bg2:var(--pc);--fg2:var(--onpc)}
+.ph{width:300px;max-width:100%;height:630px;border-radius:38px;border:8px solid #11141a;overflow:hidden;position:relative;background:var(--s);color:var(--t);font-family:"Be Vietnam Pro";font-size:13px;display:flex;flex-direction:column}
+.sb{height:28px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font:700 12px "Be Vietnam Pro"}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative}
+.scr::-webkit-scrollbar{display:none}
+/* role band */
+.rb{background:var(--bg2);color:var(--fg2);position:relative;padding-bottom:18px}
+.rb .dots{position:absolute;inset:0;background-image:radial-gradient(color-mix(in srgb,var(--fg2) 22%,transparent) 1.3px,transparent 1.6px);background-size:14px 14px;-webkit-mask-image:linear-gradient(160deg,#000 5%,transparent 72%);mask-image:linear-gradient(160deg,#000 5%,transparent 72%);pointer-events:none}
+.rb>*{position:relative}
+.tb{display:flex;align-items:center;gap:2px;padding:4px 8px}
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;position:relative;color:inherit}
+.ib .dot{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:#FF6B5B;border:2px solid var(--bg2)}
+.logo{font:900 19px Nunito;letter-spacing:-.01em;flex:1;text-align:center}
+.av{width:34px;height:34px;border-radius:50%;background:var(--sl);color:var(--p);display:grid;place-items:center;font:900 13px Nunito;margin-left:4px;flex:none}
+.hi{padding:6px 18px 0}
+.hi small{opacity:.85;font-size:12.5px}
+.hi h2{font:900 23px/1.15 Nunito;margin:2px 0 12px;color:inherit}
+.strip{display:flex;align-items:stretch}
+.strip>div{flex:1;padding:0 12px;border-left:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.strip>div:first-child{padding-left:0;border-left:0}
+.strip b{font:900 22px/1 Nunito;display:block}
+.strip span{font-size:11.5px;opacity:.85;line-height:1.3;display:block;margin-top:3px}
+.rb .strip{padding:0 18px}
+.pillw{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--fg2) 16%,transparent);border-radius:999px;padding:3px 10px 3px 7px;font:800 12px Nunito}
+/* hero card */
+.card{background:var(--sl);border-radius:16px;margin:0 14px;padding:12px;box-shadow:0 3px 0 var(--ov);border:1.5px solid var(--ov);position:relative}
+.lift{margin-top:-2px}
+.cl{display:flex;gap:11px}
+.th{width:62px;height:62px;border-radius:12px;background:var(--pc);color:var(--p);display:grid;place-items:center;flex:none}
+.th svg{width:28px;height:28px}
+.ey{font-size:11px;color:var(--p);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.ct{font:900 16px/1.2 Nunito;margin:1px 0 2px}
+.cs{color:var(--tv);font-size:11.5px}
+.pb{height:8px;border-radius:8px;background:var(--ov);overflow:hidden;flex:1}
+.pb b{display:block;height:100%;width:var(--v);background:var(--p);border-radius:8px}
+.pb.ok b{background:var(--ok)}
+.pr{display:flex;align-items:center;gap:8px;margin-top:8px;font:800 12px Nunito}
+.btn{height:46px;border-radius:12px;background:var(--p);color:var(--onp);display:flex;gap:8px;justify-content:center;align-items:center;font:800 15px Nunito;box-shadow:0 4px 0 var(--lip);flex:none;cursor:pointer;user-select:none;transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--lip)}
+.btn.sm{height:36px;font-size:13px;padding:0 14px;box-shadow:0 3px 0 var(--lip);border-radius:10px}
+.btn.sec{background:var(--sl);color:var(--t);border:2px solid var(--o);box-shadow:0 4px 0 var(--o)}
+.btn.ok{background:var(--ok);box-shadow:0 4px 0 var(--okl);color:#fff}
+.btn.ton{background:var(--pc);color:var(--onpc);box-shadow:0 3px 0 color-mix(in srgb,var(--p) 30%,transparent)}
+.btn svg{width:18px;height:18px}
+/* sections + flat rows */
+.sec{padding:18px 18px 4px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.sh h4{font:900 17px Nunito;margin:0}
+.sh a{color:var(--p);font-weight:700;font-size:12px}
+.rows{display:flex;flex-direction:column}
+.r{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--ov);min-height:52px}
+.r:last-child{border-bottom:0}
+.r .tm{width:44px;flex:none;font:900 14px/1.1 Nunito;text-align:center}
+.r .tm small{display:block;font:600 10.5px "Be Vietnam Pro";color:var(--tv)}
+.r .tx{flex:1}
+.r .tx b{display:block;font-weight:700;font-size:13px;line-height:1.3}
+.r .tx span{color:var(--tv);font-size:11.5px}
+.r .ch{color:var(--tv)}
+.bdg{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--pc);color:var(--p)}
+.bdg svg{width:19px;height:19px}
+.bdg.g{background:var(--okc);color:var(--ok)}.bdg.o{background:var(--stkc);color:var(--stk)}.bdg.r{background:var(--errc);color:var(--err)}.bdg.n{background:var(--sh);color:var(--tv)}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font:700 11px "Be Vietnam Pro";background:var(--sh);color:var(--tv);white-space:nowrap}
+.chip.p{background:var(--pc);color:var(--onpc)}.chip.g{background:var(--okc);color:var(--ok)}.chip.o{background:var(--stkc);color:var(--stk)}.chip.r{background:var(--errc);color:var(--err)}
+.livebar{margin:12px 14px 0;border-radius:14px;background:var(--errc);color:var(--t);display:flex;gap:10px;align-items:center;padding:10px 12px}
+.livebar i{width:9px;height:9px;border-radius:50%;background:#E5484D;flex:none;animation:pulse 1.6s infinite}
+.livebar b{font:800 13px Nunito}
+.livebar .btn{margin-left:auto}
+.wk{display:flex;justify-content:space-between;margin:8px 0 4px}
+.wk span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--tv);font-weight:600}
+.wk i{width:28px;height:28px;border-radius:50%;background:var(--sh);display:grid;place-items:center;color:transparent}
+.wk .y i{background:var(--stk);color:#fff}
+.wk .td i{box-shadow:0 0 0 2px var(--s),0 0 0 4px var(--stk)}
+.wk svg{width:15px;height:15px}
+.inline{display:flex;gap:16px;margin-top:8px;color:var(--tv);font-size:12px}.inline b{color:var(--t);font:900 15px Nunito;margin-right:3px}
+/* nav */
+.nv{flex:none;display:flex;background:var(--sl);border-top:1px solid var(--ov);padding:6px 4px 12px}
+.nv span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--tv);cursor:pointer}
+.nv i{width:52px;height:30px;border-radius:999px;display:grid;place-items:center;transition:background .25s}
+.nv .on{color:var(--t);font-weight:700}.nv .on i{background:var(--pc);color:var(--onpc)}
+/* app bar plain */
+.ab{display:flex;align-items:center;gap:4px;padding:4px 8px;flex:none}
+.ab .t{flex:1;font:900 16px Nunito;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* chips row */
+.fc{display:flex;gap:7px;padding:12px 18px 2px;overflow-x:auto;scrollbar-width:none}
+.fc span{border:1.5px solid var(--o);border-radius:999px;padding:6px 13px;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer;color:var(--t)}
+.fc .on{background:var(--t);color:var(--s);border-color:var(--t)}
+.crs .th{width:56px;height:56px}
+.crs .pb{height:6px}
+.crs .pr{margin-top:5px;font-size:11px;color:var(--tv)}
+/* course hero */
+.cvr{height:118px;margin:4px 18px 0;border-radius:16px;background:color-mix(in srgb,var(--fg2) 14%,transparent);display:grid;place-items:center}
+.cvr i{width:52px;height:52px;border-radius:50%;background:var(--sl);color:var(--p);display:grid;place-items:center}
+.ch1{padding:12px 18px 0}
+.ch1 h2{font:900 23px/1.15 Nunito;margin:6px 0 6px;color:inherit}
+.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;opacity:.9;align-items:center}
+.meta span{display:flex;align-items:center;gap:4px}
+.meta svg{width:15px;height:15px}
+.stat4{display:flex;margin:14px 18px 0;padding:12px 0;border-top:1px solid var(--ov);border-bottom:1px solid var(--ov)}
+.stat4>div{flex:1;text-align:center;border-left:1px solid var(--ov)}
+.stat4>div:first-child{border-left:0}
+.stat4 b{font:900 16px/1.1 Nunito;display:block}
+.stat4 span{font-size:10.5px;color:var(--tv)}
+.tabs{display:flex;gap:18px;padding:0 18px;border-bottom:1px solid var(--ov);overflow-x:auto;scrollbar-width:none;position:sticky;top:0;background:var(--s);z-index:2}
+.tabs span{padding:12px 0 10px;font-weight:700;font-size:13px;color:var(--tv);white-space:nowrap;border-bottom:3px solid transparent;cursor:pointer}
+.tabs .on{color:var(--p);border-color:var(--p)}
+.les .nd{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font:900 13px Nunito}
+.les .nd svg{width:17px;height:17px}
+.nd.d{background:var(--ok);color:#fff;box-shadow:0 3px 0 var(--okl)}
+.nd.c{background:var(--p);color:var(--onp);box-shadow:0 3px 0 var(--lip),0 0 0 5px color-mix(in srgb,var(--p) 22%,transparent)}
+.nd.l{background:var(--sh);color:var(--tv)}
+.rail{position:relative}
+.rail .r{border-bottom:0;padding:7px 0}
+.rail:before{content:"";position:absolute;left:16px;top:24px;bottom:24px;width:2px;background:var(--ov)}
+.foot{flex:none;display:flex;gap:10px;align-items:center;padding:10px 14px 14px;background:var(--s);border-top:1px solid var(--ov)}
+.foot .btn{flex:1}
+.sq{width:46px;height:46px;border-radius:12px;border:2px solid var(--o);display:grid;place-items:center;box-shadow:0 3px 0 var(--ov);flex:none;background:var(--sl);color:var(--t)}
+.pos{text-align:center;font:900 15px/1 Nunito;flex:none;width:52px}.pos small{display:block;font:600 10px "Be Vietnam Pro";color:var(--tv);margin-top:3px}
+.txtb{color:var(--p);font-weight:700;display:flex;align-items:center;gap:2px;min-height:44px;padding:0 4px;font-size:13px}
+.txtb.dis{color:var(--tv);opacity:.6}
+/* lesson tabs as segmented */
+.seg{display:flex;gap:6px;padding:10px 14px 4px;overflow-x:auto;scrollbar-width:none;flex:none}
+.seg span{display:flex;align-items:center;gap:5px;border-radius:999px;padding:7px 12px;font-weight:700;font-size:12px;color:var(--tv);background:var(--sh);white-space:nowrap}
+.seg .on{background:var(--p);color:var(--onp)}
+.seg svg{width:15px;height:15px}
+.prog{display:flex;align-items:center;gap:12px;padding:6px 0 4px}
+.ring{width:54px;height:54px;flex:none;position:relative}
+.ring svg{width:54px;height:54px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}
+.ring .bgc{stroke:var(--ov)}.ring .fgc{stroke:var(--p);stroke-linecap:round;stroke-dasharray:138;stroke-dashoffset:var(--off,138)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:900 13px Nunito}
+.qz{padding:12px 0;border-bottom:1px solid var(--ov)}
+.qz .top{display:flex;gap:6px;align-items:center;margin-bottom:5px}
+.qz h5{font:900 15px Nunito;margin:0 0 6px}
+.qz .mt{display:flex;gap:12px;color:var(--tv);font-size:11.5px;align-items:center}
+.qz .mt span{display:flex;gap:3px;align-items:center}.qz .mt svg{width:14px;height:14px}
+.qz .mt .btn{margin-left:auto}
+/* quiz */
+.qtop{display:flex;align-items:center;gap:6px;padding:4px 8px 0;flex:none}
+.seg2{flex:1;display:flex;gap:4px}
+.seg2 i{flex:1;height:8px;border-radius:8px;background:var(--ov);position:relative;overflow:hidden}
+.seg2 i.d:after,.seg2 i.c:after{content:"";position:absolute;inset:0;background:var(--p);border-radius:8px}
+.seg2 i.c:after{width:50%;opacity:.45}
+.timer{display:flex;align-items:center;gap:4px;font:900 13px Nunito;background:var(--sh);border-radius:999px;padding:5px 10px}
+.timer svg{width:15px;height:15px}
+.qb{padding:16px 18px 0;flex:1;display:flex;flex-direction:column}
+.qn{display:flex;justify-content:space-between;align-items:center;color:var(--tv);font-weight:700;font-size:12px}
+.flag{display:flex;align-items:center;gap:4px;border-radius:999px;padding:6px 10px;border:1.5px solid var(--o);font-size:11.5px;cursor:pointer;min-height:32px;color:var(--t)}
+.flag.on{background:var(--stkc);border-color:var(--stk);color:var(--stk)}
+.flag svg{width:15px;height:15px}
+.qq{font:900 21px/1.25 Nunito;margin:10px 0 16px}
+.ans{border:2px solid var(--o);border-radius:14px;padding:11px 12px;display:flex;align-items:center;gap:11px;margin-bottom:10px;box-shadow:0 3px 0 var(--o);background:var(--sl);cursor:pointer;font-weight:600;transition:border-color .15s,background .15s}
+.ans .k{width:28px;height:28px;border-radius:9px;border:2px solid var(--o);display:grid;place-items:center;font:900 13px Nunito;flex:none;color:var(--tv)}
+.ans.sel{border-color:var(--p);background:color-mix(in srgb,var(--pc) 70%,var(--sl));box-shadow:0 3px 0 var(--p)}
+.ans.sel .k{background:var(--p);border-color:var(--p);color:var(--onp)}
+.ans.ok{border-color:var(--ok);background:var(--okc);box-shadow:0 3px 0 var(--ok)}.ans.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.ans.bad{border-color:var(--err);background:var(--errc);box-shadow:0 3px 0 var(--err)}.ans.bad .k{background:var(--err);border-color:var(--err);color:#fff}
+.bounce{animation:bnc .32s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bnc{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+/* result */
+.glow{position:absolute;inset:0 0 auto;height:300px;pointer-events:none;background:radial-gradient(60% 70% at 50% 30%,color-mix(in srgb,var(--gc) 30%,transparent),transparent 72%)}
+.res{--gc:var(--stk)}.res.pass{--gc:var(--ok)}
+.score{position:relative;width:150px;height:150px;margin:6px auto 0}
+.score svg{width:150px;height:150px;transform:rotate(-90deg)}
+.score circle{fill:none;stroke-width:12}
+.score .bgc{stroke:var(--ov)}.score .fgc{stroke:var(--gc);stroke-linecap:round;stroke-dasharray:408;stroke-dashoffset:408;transition:stroke-dashoffset .9s cubic-bezier(.22,1,.36,1)}
+.score b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:900 40px/1 Nunito}
+.score b small{font:700 12px "Be Vietnam Pro";color:var(--tv);display:block;margin-top:4px}
+.rt{text-align:center;padding:10px 20px 0}
+.rt h2{font:900 20px/1.2 Nunito;margin:8px 0 4px}
+.rt p{color:var(--tv);font-size:12.5px;margin:0 auto}
+.thr{margin:14px 18px 0}
+.thr .tk{position:relative;height:10px;border-radius:10px;background:var(--ov)}
+.thr .tk b{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:var(--gc);width:var(--v)}
+.thr .tk i{position:absolute;top:-4px;bottom:-4px;left:70%;width:3px;border-radius:3px;background:var(--t)}
+.thr .lb{display:flex;justify-content:space-between;font-size:11px;color:var(--tv);margin-top:5px;font-weight:600}
+.res .strip{margin:16px 18px 0;padding:12px 0;border-top:1px solid var(--ov);border-bottom:1px solid var(--ov)}
+.res .strip>div{border-color:var(--ov);text-align:center;padding:0 6px}
+.res .strip b{font-size:17px}.res .strip span{color:var(--tv);opacity:1}
+.xpb{color:var(--stk)}
+.lockn{margin:14px 18px 0;display:flex;gap:10px;align-items:center;font-size:12px;padding:10px 12px;border-radius:12px;background:var(--stkc)}
+.lockn b{display:block;font:800 13px Nunito;color:var(--stk)}
+.res.pass .lockn{background:var(--okc)}.res.pass .lockn b{color:var(--ok)}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-10px;width:7px;height:11px;border-radius:2px;opacity:0}
+.res.pass.play .conf i{animation:fall 1.4s cubic-bezier(.3,.6,.5,1) forwards;animation-delay:var(--d)}
+@keyframes fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),330px) rotate(540deg)}}
+/* account */
+.acc{text-align:center;padding:6px 18px 0}
+.acc .big{width:72px;height:72px;border-radius:50%;background:var(--sl);color:var(--p);display:grid;place-items:center;font:900 26px Nunito;margin:0 auto;box-shadow:0 0 0 4px color-mix(in srgb,var(--fg2) 25%,transparent)}
+.acc h2{font:900 20px Nunito;margin:10px 0 0;color:inherit}
+.acc small{opacity:.85}
+.acc .pillw{margin-top:8px}
+.grp{background:var(--sl);border-radius:16px;margin:0 14px;padding:0 12px;border:1.5px solid var(--ov)}
+.grpt{font:900 14px Nunito;padding:18px 18px 6px;color:var(--tv)}
+.danger{color:var(--err)}
+.scrim{position:absolute;inset:0;background:rgba(10,12,18,.5);display:none;align-items:flex-end;z-index:5}
+.scrim.on{display:flex}
+.dlg{background:var(--sl);border-radius:24px 24px 0 0;padding:20px 18px 18px;width:100%;display:flex;flex-direction:column;gap:10px;animation:up .3s cubic-bezier(.22,1,.36,1)}
+.dlg .bdg{width:48px;height:48px;border-radius:14px}
+.dlg h3{font:900 19px Nunito;margin:4px 0 0}
+.dlg p{color:var(--tv);font-size:12.5px;margin:0 0 6px}
+.btn.dng{background:var(--err);color:#fff;box-shadow:0 4px 0 #8c1d18}
+.dk .btn.dng{color:#370b07;box-shadow:0 4px 0 #C8585D}
+@keyframes up{from{transform:translateY(40%);opacity:0}to{transform:none;opacity:1}}
+/* skeleton */
+.sk{background:linear-gradient(90deg,var(--sh) 25%,color-mix(in srgb,var(--sh) 40%,var(--sl)) 50%,var(--sh) 75%);background-size:300% 100%;animation:shim 1.4s infinite;border-radius:10px}
+@keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+.empty{text-align:center;padding:26px 24px}
+.empty .bdg{width:64px;height:64px;border-radius:20px;margin:0 auto 10px}
+.empty .bdg svg{width:30px;height:30px}
+.empty h4{font:900 17px Nunito;margin:0 0 4px}
+.empty p{color:var(--tv);font-size:12.5px;margin:0 auto 14px}
+.empty details{margin:10px 0 0;font-size:11.5px;color:var(--tv);text-align:left}
+.empty summary{font-size:12px;min-height:28px}
+/* entrance */
+.play .a{animation:rise .45s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0s)}
+.play .pb b{animation:grow .7s .3s cubic-bezier(.22,1,.36,1) both;transform-origin:left}
+.play .fgc{transition:stroke-dashoffset .9s .2s cubic-bezier(.22,1,.36,1)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}60%{box-shadow:0 0 0 6px transparent}}
+.shake{animation:shk .4s}
+@keyframes shk{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.play *,.ph *{animation:none!important;transition:none!important}}
+.rm .ph *{animation:none!important;transition:none!important}
+/* ---- full preview additions ---- */
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nav a{font:700 13.5px "Be Vietnam Pro";color:var(--ink);text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.nav a b{font:900 12px Nunito;color:var(--mute)}
+.nav .sp{flex:1}
+.nav .tog{min-height:36px;padding:6px 12px;font-size:13.5px}
+.gh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:8px 0 4px}
+.gh h2{margin:0}
+.gh p{margin:0;color:var(--mute);font-size:14.5px}
+.shot .tpl{display:inline-block;font:700 11.5px "Be Vietnam Pro";border-radius:999px;padding:2px 9px;background:var(--chip);color:var(--mute);margin-bottom:4px}
+.shot .cls{font:600 12px ui-monospace,Menlo,monospace;color:var(--mute);margin:0 0 4px;word-break:break-all}
+.grid{margin-top:16px}
+/* top bars */
+.ttl{flex:1;padding-left:6px;font:900 20px Nunito;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab .ib{color:var(--t)}
+.ab.br{border-bottom:1px solid var(--ov)}
+.qtop .ttl{font-size:15px;text-align:center;padding:0}
+/* generic bits */
+.av2{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:900 14px Nunito;flex:none;background:var(--pc);color:var(--onpc)}
+.av2.g{background:var(--okc);color:var(--ok)}.av2.o{background:var(--stkc);color:var(--stk)}.av2.r{background:var(--errc);color:var(--err)}.av2.n{background:var(--sh);color:var(--tv)}
+.av2.lg{width:72px;height:72px;font-size:26px}
+.av2.sm{width:32px;height:32px;font-size:12px}
+.r .tr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;font-size:11px;color:var(--tv)}
+.r .tr b{font:900 15px Nunito;color:var(--t)}
+.r .rk{width:26px;flex:none;text-align:center;font:900 15px Nunito;color:var(--tv)}
+.r.me{background:var(--pc);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:12px;border:0}
+.r.unread .tx b:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--p);margin-right:6px;vertical-align:2px}
+.ub{min-width:20px;height:20px;border-radius:10px;background:var(--p);color:var(--onp);font:900 11px/20px Nunito;text-align:center;padding:0 6px}
+.sbx{display:flex;align-items:center;gap:8px;margin:8px 14px 0;height:42px;border-radius:12px;background:var(--sl);border:1.5px solid var(--o);padding:0 12px;color:var(--tv);font-size:13px}
+.sbx svg{width:18px;height:18px}
+.sbx.on{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent);color:var(--t)}
+.fld{margin:12px 18px 0}
+.fld label{display:block;font-weight:700;font-size:12px;margin-bottom:5px}
+.fld .in{min-height:46px;border-radius:12px;border:1.5px solid var(--o);background:var(--sl);padding:12px;font-size:13px;color:var(--t)}
+.fld .in.ph2{color:var(--tv)}
+.fld .in.ta{min-height:84px}
+.fld small{display:block;color:var(--tv);font-size:11px;margin-top:4px}
+.sw{width:40px;height:24px;border-radius:12px;background:var(--o);position:relative;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--sl);transition:left .2s}
+.sw.on{background:var(--p)}.sw.on:after{left:19px}
+.bub{max-width:78%;border-radius:16px 16px 16px 4px;padding:8px 11px;margin:6px 14px 0;background:var(--sl);border:1px solid var(--ov);font-size:12.5px;line-height:1.4;width:fit-content}
+.bub.me{margin-left:auto;border-radius:16px 16px 4px 16px;background:var(--p);color:var(--onp);border:0}
+.bub small{display:block;font-size:10px;opacity:.7;margin-top:2px;text-align:right}
+.day{text-align:center;font-size:11px;color:var(--tv);margin:12px 0 2px;font-weight:600}
+.cmp{flex:none;display:flex;gap:8px;align-items:center;padding:8px 10px 12px;background:var(--sl);border-top:1px solid var(--ov)}
+.cmp .in{flex:1;height:42px;border-radius:21px;background:var(--sh);display:flex;align-items:center;padding:0 14px;color:var(--tv);font-size:13px}
+.cmp .snd{width:42px;height:42px;border-radius:50%;background:var(--p);color:var(--onp);display:grid;place-items:center;flex:none}
+.cmp .ib{width:36px;height:36px;color:var(--tv)}
+.hero{padding:14px 18px 0;text-align:center}
+.hero h2{font:900 21px/1.2 Nunito;margin:10px 0 2px;color:inherit}
+.hero small{opacity:.85;font-size:12.5px}
+.hero .av2{margin:0 auto}
+.bigicon{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;margin:0 auto;background:var(--pc);color:var(--p)}
+.bigicon svg{width:32px;height:32px}
+.rb .bigicon{background:color-mix(in srgb,var(--fg2) 16%,transparent);color:inherit}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:14px 18px 0}
+.podium>div{flex:1;text-align:center;font-size:11.5px}
+.podium .av2{margin:0 auto 4px}
+.podium .st{border-radius:12px 12px 0 0;background:color-mix(in srgb,var(--fg2) 16%,transparent);font:900 20px Nunito;display:grid;place-items:center;margin-top:6px}
+.podium b{display:block;font:800 12px Nunito}
+.cert{margin:14px 18px 0;border-radius:16px;aspect-ratio:1.414;background:var(--sl);border:1.5px solid var(--ov);box-shadow:0 3px 0 var(--ov);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;overflow:hidden}
+.cert:before{content:"";position:absolute;inset:7px;border:2px solid color-mix(in srgb,var(--p) 35%,transparent);border-radius:11px}
+.cert small{font-size:9.5px;color:var(--tv);letter-spacing:.08em;text-transform:uppercase}
+.cert h5{font:900 18px Nunito;margin:4px 0 2px;color:var(--p)}
+.cert p{font-size:10.5px;color:var(--tv);margin:0}
+.media{margin:0;aspect-ratio:16/9;background:#0e1118;color:#fff;display:grid;place-items:center;position:relative;flex:none}
+.media .pl{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.media .pl svg{width:26px;height:26px}
+.media .bar2{position:absolute;left:10px;right:10px;bottom:8px;display:flex;align-items:center;gap:8px;font-size:10.5px}
+.media .bar2 i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.3);position:relative}
+.media .bar2 i:after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--v,30%);background:#fff;border-radius:4px}
+.media .lv{position:absolute;top:10px;left:10px;background:#E5484D;border-radius:6px;padding:2px 7px;font:800 10.5px Nunito;display:flex;gap:5px;align-items:center}
+.media .lv:before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.wkdays{display:flex;gap:4px;padding:10px 14px 0}
+.wkdays span{flex:1;text-align:center;border-radius:12px;padding:6px 0;font-size:10.5px;color:var(--tv);font-weight:600;cursor:pointer}
+.wkdays span b{display:block;font:900 16px Nunito;color:var(--t)}
+.wkdays .on{background:var(--p);color:var(--onp)}.wkdays .on b{color:var(--onp)}
+.wkdays .dt b:after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--p);margin:2px auto 0}
+.wkdays .on.dt b:after{background:var(--onp)}
+.seg3{display:flex;margin:10px 14px 0;background:var(--sh);border-radius:12px;padding:3px}
+.seg3 span{flex:1;text-align:center;padding:7px 0;border-radius:9px;font-weight:700;font-size:12px;color:var(--tv)}
+.seg3 .on{background:var(--sl);color:var(--t);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bdgg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px;padding:6px 0}
+.bdgg>div{text-align:center;font-size:11px;font-weight:600}
+.bdgg i{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;margin:0 auto 5px;background:var(--stkc);color:var(--stk)}
+.bdgg i svg{width:26px;height:26px}
+.bdgg .lk i{background:var(--sh);color:var(--tv);opacity:.7}
+.bdgg .lk{color:var(--tv)}
+.vch{display:flex;border-radius:14px;background:var(--sl);border:1.5px solid var(--ov);box-shadow:0 3px 0 var(--ov);margin-bottom:10px;overflow:hidden}
+.vch .l{width:82px;flex:none;background:var(--pc);color:var(--onpc);display:grid;place-items:center;text-align:center;font:900 18px/1 Nunito;border-right:2px dashed var(--ov);padding:6px}
+.vch .l small{display:block;font:700 10px "Be Vietnam Pro";margin-top:3px}
+.vch .rr{flex:1;padding:10px 12px;font-size:11.5px;color:var(--tv)}
+.vch .rr b{display:block;color:var(--t);font:800 13px Nunito;margin-bottom:2px}
+.vch.used{opacity:.55}
+.post{padding:12px 0;border-bottom:1px solid var(--ov)}
+.post .hd{display:flex;gap:9px;align-items:center;font-size:11.5px;color:var(--tv)}
+.post .hd b{display:block;color:var(--t);font-size:12.5px}
+.post h5{font:900 15px/1.3 Nunito;margin:8px 0 4px}
+.post p{font-size:12.5px;color:var(--tv);margin:0}
+.post .ft2{display:flex;gap:14px;margin-top:8px;font-size:11.5px;color:var(--tv);align-items:center}
+.post .ft2 span{display:flex;align-items:center;gap:4px}.post .ft2 svg{width:15px;height:15px}
+.cmt{margin-left:44px}
+.drawer{position:absolute;inset:0 22% 0 0;background:var(--sl);z-index:6;display:flex;flex-direction:column;box-shadow:12px 0 30px rgba(0,0,0,.25);border-radius:0 20px 20px 0;overflow:hidden}
+.drawer .scr{padding-bottom:10px}
+.drawer .me{display:flex;gap:10px;align-items:center;padding:16px 16px 14px;background:var(--bg2);color:var(--fg2)}
+.drawer .me b{display:block;font:900 15px Nunito}
+.drawer .me small{opacity:.85;font-size:11.5px}
+.drawer .g{font:900 11px Nunito;color:var(--tv);text-transform:uppercase;letter-spacing:.06em;padding:14px 16px 4px}
+.drawer .it{display:flex;gap:12px;align-items:center;padding:0 16px;min-height:42px;font-weight:600;font-size:13px}
+.drawer .it svg{width:20px;height:20px;color:var(--tv)}
+.drawer .it .ub{margin-left:auto}
+.dscrim{position:absolute;inset:0;background:rgba(10,12,18,.45);z-index:5}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--ov);font-size:12.5px}
+.kv span{color:var(--tv)}.kv b{font-weight:700;text-align:right}
+.kv:last-child{border:0}
+.note2{margin:12px 14px 0;border-radius:12px;padding:10px 12px;font-size:12px;display:flex;gap:10px;align-items:flex-start;background:var(--pc);color:var(--onpc)}
+.note2.o{background:var(--stkc);color:var(--t)}.note2.r{background:var(--errc);color:var(--t)}.note2.g{background:var(--okc);color:var(--t)}
+.note2 svg{width:18px;height:18px;flex:none}
+.note2 b{display:block;font:800 13px Nunito}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border-radius:14px;background:var(--sl);border:1.5px solid var(--ov);padding:12px;font-size:11.5px;color:var(--tv)}
+.tile b{display:block;font:900 20px Nunito;color:var(--t)}
+.tile .bdg{margin-bottom:8px}
+.big{font:900 34px/1 Nunito}
+.ctr{text-align:center}
+.mt8{margin-top:8px}.mt14{margin-top:14px}
+.legend2{display:flex;gap:12px;font-size:11px;color:var(--tv);padding:8px 18px 0;flex-wrap:wrap}
+.legend2 i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:0}
+.bars{display:flex;align-items:flex-end;gap:6px;height:90px;padding:8px 0 0}
+.bars i{flex:1;background:var(--p);border-radius:6px 6px 2px 2px;opacity:.85}
+.bars i.lo{background:var(--stk)}
+.fab{position:absolute;right:16px;bottom:16px;width:52px;height:52px;border-radius:16px;background:var(--p);color:var(--onp);display:grid;place-items:center;box-shadow:0 4px 0 var(--lip);z-index:3}
+.fab svg{width:24px;height:24px}
+.ph{flex:none}
+.shot .ph{margin:0 auto}
+/* ---- certificate document: giấy luôn sáng ở cả 2 theme ---- */
+.cdoc{--paper:#FFFDF6;--cink:#18223D;--gold:#A8823A;--goldl:#D8BC74;--cmute:#5F6474;container-type:inline-size;position:relative;aspect-ratio:1.414;background:var(--paper);color:var(--cink);border-radius:4px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 28px rgba(16,22,40,.22);font-family:"Be Vietnam Pro";text-align:center}
+.cdoc .gl{position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 46%,transparent 0 5px,color-mix(in srgb,var(--gold) 9%,transparent) 5px 5.6px);-webkit-mask-image:radial-gradient(70% 70% at 50% 46%,#000 30%,transparent 75%);mask-image:radial-gradient(70% 70% at 50% 46%,#000 30%,transparent 75%)}
+.cdoc .fr{position:absolute;inset:2.6cqw;border:.5cqw solid var(--cink)}
+.cdoc .fr:after{content:"";position:absolute;inset:.9cqw;border:.25cqw solid var(--gold)}
+.cdoc .co{position:absolute;width:6cqw;height:6cqw;border-color:var(--gold);border-style:solid;border-width:0}
+.cdoc .co.a{top:4.6cqw;left:4.6cqw;border-top-width:.7cqw;border-left-width:.7cqw}.cdoc .co.b{top:4.6cqw;right:4.6cqw;border-top-width:.7cqw;border-right-width:.7cqw}
+.cdoc .co.c{bottom:4.6cqw;left:4.6cqw;border-bottom-width:.7cqw;border-left-width:.7cqw}.cdoc .co.d{bottom:4.6cqw;right:4.6cqw;border-bottom-width:.7cqw;border-right-width:.7cqw}
+.cdoc .in{position:absolute;inset:7cqw 9cqw 6cqw;display:flex;flex-direction:column;align-items:center}
+.cdoc .brand{display:flex;align-items:center;gap:1.4cqw;font:900 2.6cqw Nunito;letter-spacing:.32em;text-transform:uppercase}
+.cdoc .brand i{width:4.4cqw;height:4.4cqw;border-radius:1cqw;background:var(--cink);color:var(--paper);display:grid;place-items:center;font:900 2.8cqw Nunito;font-style:normal;letter-spacing:0}
+.cdoc .ti{font:700 7.4cqw/1 "Playfair Display",Georgia,serif;letter-spacing:.16em;margin-top:2.6cqw;padding-left:.16em}
+.cdoc .st{display:flex;align-items:center;gap:2cqw;color:var(--gold);font:700 2.1cqw "Be Vietnam Pro";letter-spacing:.42em;margin-top:1.4cqw;padding-left:.42em}
+.cdoc .st:before,.cdoc .st:after{content:"";width:8cqw;height:.25cqw;background:var(--gold)}
+.cdoc .pre{font:italic 2.5cqw "Playfair Display",Georgia,serif;color:var(--cmute);margin-top:3.4cqw}
+.cdoc .nm{font:italic 700 7.6cqw/1.1 "Playfair Display",Georgia,serif;margin-top:1cqw;padding:0 4cqw .8cqw;border-bottom:.25cqw solid var(--goldl);min-width:58%}
+.cdoc .for{font-size:2.3cqw;color:var(--cmute);margin-top:1.8cqw}
+.cdoc .crs{font:800 3.6cqw/1.2 Nunito;margin-top:.6cqw}
+.cdoc .rk{margin-top:1.2cqw;background:var(--cink);color:var(--paper);font:800 2.3cqw Nunito;letter-spacing:.12em;text-transform:uppercase;padding:.8cqw 3cqw;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.cdoc .bt{margin-top:auto;width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:3cqw}
+.cdoc .sg{font-size:1.9cqw;color:var(--cmute);text-align:center}
+.cdoc .sg b{display:block;color:var(--cink);font:italic 700 3cqw "Playfair Display",Georgia,serif;padding-bottom:.6cqw;border-bottom:.2cqw solid var(--cink);margin-bottom:.8cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdoc .sg.dt b{font:700 2.6cqw "Be Vietnam Pro"}
+.cdoc .seal{width:13cqw;height:13cqw;color:var(--gold)}
+.cdoc .no{position:absolute;left:0;right:0;bottom:3.4cqw;font:600 1.6cqw ui-monospace,Menlo,monospace;color:var(--cmute);letter-spacing:.08em}
+.cwrap{margin:14px 14px 0}
+.cwrap.dark{margin:0;padding:24px 14px;background:#0e1118;min-height:100%;display:flex;align-items:center}
+.cwrap.dark .cdoc{width:100%}
+/* ---- header tab v2 ---- */
+.rb2{border-radius:0 0 26px 26px;padding-bottom:16px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--bg2) 88%,#fff) 0%,var(--bg2) 55%,color-mix(in srgb,var(--bg2) 86%,#000) 100%)}
+.rb2 .glow1,.rb2 .glow2{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--fg2) 22%,transparent),transparent 70%)}
+.rb2 .glow1{width:220px;height:220px;right:-80px;top:-90px}
+.rb2 .glow2{width:160px;height:160px;left:-70px;bottom:-80px;opacity:.6}
+.tb2{display:flex;align-items:center;gap:8px;padding:4px 14px 0}
+.gb{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--fg2) 14%,transparent);flex:none}
+.acts{display:flex;align-items:center;height:40px;border-radius:14px;background:color-mix(in srgb,var(--fg2) 14%,transparent);padding:0 4px}
+.acts>span{width:38px;height:40px;display:grid;place-items:center;position:relative}
+.acts>span+span:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:color-mix(in srgb,var(--fg2) 22%,transparent)}
+.acts svg{width:20px;height:20px}
+.nb{position:absolute;top:5px;right:3px;min-width:16px;height:16px;border-radius:8px;background:#FF6B5B;color:#fff;font:900 10px/16px Nunito;text-align:center;padding:0 4px;font-style:normal;box-shadow:0 0 0 2px var(--bg2)}
+.av3{width:40px;height:40px;border-radius:14px;background:var(--sl);color:var(--p);display:grid;place-items:center;font:900 14px Nunito;flex:none}
+.tt2{padding:14px 18px 0}
+.tt2 small{font-size:12px;opacity:.8;font-weight:600}
+.tt2 h1{font:900 27px/1.1 Nunito;margin:2px 0 0;letter-spacing:-.01em;color:inherit}
+.rb2 .hi{padding-top:2px}
+.rb2 .strip{margin:14px 14px 0;padding:12px 4px!important;border-radius:16px;background:color-mix(in srgb,var(--fg2) 12%,transparent)}
+.rb2 .strip>div{text-align:center;padding:0 6px}
+.rb2 .strip>div:first-child{padding-left:6px}
+.rb2 .strip b{font-size:20px}
+.rb2 .acc{padding-top:14px}
+/* ---- header tab v3: gọn ---- */
+.rb2{border-radius:0 0 20px 20px;padding-bottom:12px}
+.rb2 .glow1{width:180px;height:180px;right:-70px;top:-80px}
+.tb2{gap:10px;padding:2px 12px 0}
+.tt2{flex:1;padding:0;min-width:0;line-height:1.15}
+.tt2 small{display:block;font-size:11px;opacity:.8;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt2 h1{font:900 18px/1.2 Nunito;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts>span{width:34px}
+.rb2 .strip{display:flex;gap:6px;margin:10px 12px 0;padding:0!important;background:none;border-radius:0;overflow-x:auto;scrollbar-width:none}
+.rb2 .strip>div,.rb2 .strip>div:first-child{flex:none;display:flex;align-items:baseline;gap:5px;padding:5px 10px;border:0;border-radius:999px;background:color-mix(in srgb,var(--fg2) 14%,transparent)}
+.rb2 .strip b{font:900 14px/1 Nunito;display:inline}
+.rb2 .strip span{font-size:11px;margin:0;display:inline;white-space:nowrap}
+.rb2 .strip br{display:none}
+.rb2 .strip .pillw{background:none;padding:0;font-size:14px!important}
+.acc2{display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--fg2) 12%,transparent)}
+.acc2 .av3{width:40px;height:40px;border-radius:50%}
+.acc2>div{flex:1;min-width:0}
+.acc2 b{display:block;font:900 14px Nunito}.acc2 small{font-size:11px;opacity:.85}
+.acc2 .pillw{margin:0}
+/* ---- leaderboard v2 ---- */
+.ph{--gold:#F2B630;--goldd:#B9831A;--silver:#B9C2D3;--silverd:#7D879B;--bronze:#D98B52;--bronzed:#9A5A2C}
+.lbh{background:linear-gradient(165deg,color-mix(in srgb,var(--bg2) 85%,#fff),var(--bg2) 50%,color-mix(in srgb,var(--bg2) 82%,#000));color:var(--fg2);position:relative;overflow:hidden;padding-bottom:30px}
+.lbh .ab .ib,.lbh .ab .t{color:var(--fg2)}
+.lbh .rays{position:absolute;left:50%;top:150px;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(color-mix(in srgb,var(--fg2) 9%,transparent) 0 8deg,transparent 8deg 20deg);-webkit-mask-image:radial-gradient(circle,#000 10%,transparent 60%);mask-image:radial-gradient(circle,#000 10%,transparent 60%);animation:spin 40s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lbh>*{position:relative}
+.lbf{display:flex;gap:8px;padding:4px 14px 0;align-items:center}
+.lbf .seg3{flex:1;margin:0;background:color-mix(in srgb,var(--fg2) 16%,transparent)}
+.lbf .seg3 span{color:color-mix(in srgb,var(--fg2) 85%,transparent)}
+.lbf .seg3 .on{background:var(--sl);color:var(--t)}
+.lbsc{display:inline-flex;align-items:center;gap:4px;height:34px;border-radius:12px;padding:0 10px;font:700 12px "Be Vietnam Pro";background:color-mix(in srgb,var(--fg2) 16%,transparent);white-space:nowrap}
+.lbsc svg{width:16px;height:16px}
+.pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;padding:22px 14px 0}
+.pod .p{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.pod .ava{position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:900 18px Nunito;background:var(--sl);color:var(--p);box-shadow:0 0 0 3px var(--mc),0 6px 14px rgba(0,0,0,.22)}
+.pod .p1 .ava{width:68px;height:68px;font-size:22px}
+.pod .md{position:absolute;bottom:-8px;left:50%;margin-left:-11px;width:22px;height:22px;border-radius:50%;background:var(--mc);color:#2b1d00;font:900 12px/22px Nunito;box-shadow:0 2px 0 var(--mcd)}
+.pod .crown{position:absolute;top:-22px;left:50%;margin-left:-14px;width:28px;height:22px;color:var(--gold);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.pod .nm2{font:800 12px/1.2 Nunito;margin-top:14px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .pt{font:900 13px Nunito;margin-top:3px;display:inline-flex;align-items:center;gap:3px;background:color-mix(in srgb,var(--fg2) 16%,transparent);border-radius:999px;padding:2px 8px}
+.pod .pt svg{width:13px;height:13px;color:var(--gold)}
+.pod .blk{width:100%;margin-top:10px;border-radius:14px 14px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--fg2) 26%,transparent),color-mix(in srgb,var(--fg2) 8%,transparent));display:grid;place-items:start center;padding-top:8px;font:900 26px Nunito;color:color-mix(in srgb,var(--fg2) 70%,transparent);transform-origin:bottom}
+.play .pod .blk{animation:podup .7s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d)}
+.play .pod .ava{animation:rise .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--d) + .25s)}
+@keyframes podup{from{transform:scaleY(0)}to{transform:none}}
+.p1{--mc:var(--gold);--mcd:var(--goldd)}.p2{--mc:var(--silver);--mcd:var(--silverd)}.p3{--mc:var(--bronze);--mcd:var(--bronzed)}
+.lbl2{background:var(--s);border-radius:24px 24px 0 0;margin-top:-18px;position:relative;padding:8px 14px 14px}
+.lbl2 .hint{text-align:center;font-size:11px;color:var(--tv);padding:4px 0 6px}
+.lr{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;margin-bottom:6px;background:var(--sl);border:1.5px solid var(--ov)}
+.lr .n{width:22px;text-align:center;font:900 14px Nunito;color:var(--tv);flex:none}
+.lr .tx{flex:1;min-width:0}
+.lr .tx b{display:block;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .bar3{height:5px;border-radius:5px;background:var(--ov);margin-top:5px;overflow:hidden}
+.lr .bar3 i{display:block;height:100%;width:var(--v);background:color-mix(in srgb,var(--p) 55%,transparent);border-radius:5px}
+.lr .pts{font:900 14px Nunito;text-align:right;flex:none}
+.lr .pts small{display:block;font:600 10px "Be Vietnam Pro";color:var(--tv)}
+.lr.me{background:var(--pc);border-color:var(--p);box-shadow:0 3px 0 color-mix(in srgb,var(--p) 40%,transparent)}
+.lr.me .n,.lr.me .tx b{color:var(--onpc)}
+.lr .mv{font:800 10px Nunito;color:var(--ok)}
+.mybar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px 14px;background:var(--sl);border-top:1px solid var(--ov);box-shadow:0 -6px 16px rgba(0,0,0,.06)}
+.mybar .rkb{width:46px;height:46px;border-radius:14px;background:var(--p);color:var(--onp);display:grid;place-items:center;font:900 17px/1 Nunito;box-shadow:0 3px 0 var(--lip);flex:none;text-align:center}
+.mybar .rkb small{display:block;font:700 9px "Be Vietnam Pro";opacity:.85}
+.mybar .tx{flex:1}.mybar .tx b{display:block;font:900 15px Nunito}.mybar .tx span{font-size:11.5px;color:var(--tv)}
+/* ===== Bổ sung cho màn mới ===== */
+.mt{color:var(--tv);font-size:12px;margin:0}
+.st{display:inline-flex;align-items:center;gap:5px;font:800 11.5px "Be Vietnam Pro";white-space:nowrap}
+.st i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.st.p{color:var(--p)}.st.g{color:var(--ok)}.st.o{color:var(--stk)}.st.er{color:var(--err)}.st.n{color:var(--tv)}
+.tr{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+.tr b{font:900 14px Nunito;white-space:nowrap}.tr s{font-size:11px;color:var(--tv)}
+.cov{width:56px;height:42px;border-radius:10px;flex:none;display:grid;place-items:center;font:900 13px Nunito;color:#fff;background:hsl(var(--h) 45% 42%)}
+.dk .cov{background:hsl(var(--h) 35% 32%)}
+.rdo{width:20px;height:20px;border-radius:50%;border:2px solid var(--o);flex:none;box-sizing:border-box}
+.rdo.on{border:6px solid var(--p)}
+.r.dis{opacity:.5}
+.r.sel{background:color-mix(in srgb,var(--p) 7%,transparent);margin:0 -18px;padding-left:18px;padding-right:18px}
+.r.lb{position:relative;padding-left:14px}
+.r.lb::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:4px;border-radius:2px;background:var(--ov)}
+.r.lb.r::before{background:var(--err)}.r.lb.o::before{background:#D9822B}.r.lb.p::before{background:var(--p)}.r.lb.g::before{background:var(--ok)}.r.lb.n::before{background:var(--o)}
+.tl{display:inline-flex;align-items:center;font:800 11.5px "Be Vietnam Pro";white-space:nowrap;flex:none}
+.tl svg{width:16px;height:16px;margin-right:-4px}
+.tl.p{color:var(--p)}.tl.g{color:var(--ok)}.tl.o{color:#B4651C}.tl.er{color:var(--err)}.tl.n{color:var(--tv)}
+.lk{color:var(--p);font-weight:800;font-size:12px;cursor:pointer}
+.bs{position:absolute;left:0;right:0;bottom:0;background:var(--sl);border-radius:22px 22px 0 0;max-height:86%;display:flex;flex-direction:column;animation:up .3s cubic-bezier(.22,1,.36,1)}
+.grab{display:block;width:36px;height:4px;border-radius:2px;background:var(--o);margin:8px auto 2px;flex:none}
+.bsh{padding:8px 18px 2px}.bsh h3{font:900 17px Nunito;margin:0}.bsh p{margin:3px 0 0;color:var(--tv);font-size:12px}
+.bsb{overflow:auto;padding:4px 18px 4px;flex:1}
+.bsf{padding:10px 14px 14px;display:flex;gap:10px;border-top:1px solid var(--ov)}.bsf .btn{flex:1}
+.tst{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:var(--t);color:var(--s);padding:9px 14px;border-radius:12px;font-weight:700;font-size:12px;display:flex;gap:6px;align-items:center;white-space:nowrap;z-index:6}
+.tst svg{width:16px;height:16px}
+.code{background:#121725;color:#d9e0ee;font:11.5px/1.65 ui-monospace,Menlo,Consolas,monospace;padding:8px 0;flex:1;min-height:0}
+.cl2{display:flex;padding-right:10px}.cl2 i{width:30px;flex:none;text-align:right;padding-right:10px;color:#5d6680;font-style:normal}
+.cl2 span{white-space:pre}.cl2.cur{background:#1d2436}.cl2.err{background:#3a1d22}.cl2.err i{color:#ff8a8a}
+.hk{color:#ff9e64}.hs{color:#9ece6a}.hf{color:#7aa2f7}.hc{color:#6b7394}.hn{color:#e0af68}
+.edtop{background:#121725;color:#d9e0ee;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #232b40;font-size:12px}
+.edtop .lng{display:inline-flex;align-items:center;gap:4px;border:1px solid #39425c;border-radius:8px;padding:5px 9px;font-weight:700}
+.edtop .lng svg{width:14px;height:14px;transform:rotate(180deg)}
+.qk{display:flex;gap:6px;padding:6px 8px;background:#1a2132;overflow-x:auto;scrollbar-width:none;flex:none}
+.qk span{min-width:30px;height:32px;border-radius:8px;background:#283149;color:#e7ecf7;display:grid;place-items:center;font:700 13px ui-monospace,Menlo,monospace;padding:0 6px;flex:none}
+.outp{flex:none;background:var(--sl);border-top:1px solid var(--ov);max-height:46%;display:flex;flex-direction:column}
+.outp .oh{display:flex;align-items:center;gap:8px;padding:8px 14px 6px;font:900 13px Nunito}
+.outp .oh svg{width:18px;height:18px;margin-left:auto;color:var(--tv)}
+.outp .ob{overflow:auto;padding:0 14px 8px}
+.mono{font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--sh);border-radius:10px;padding:8px 10px;white-space:pre-wrap;margin:4px 0 6px;color:var(--t)}
+.mono.er{background:var(--errc);color:var(--err)}
+.verd{text-align:center;padding:18px 18px 4px}
+.verd .v{font:900 26px/1.1 Nunito}.verd .v.g{color:var(--ok)}.verd .v.r{color:var(--err)}.verd .v.o{color:var(--stk)}
+.verd p{margin:6px 0 0;color:var(--tv);font-size:12px}
+.bignum{font:900 34px/1 Nunito}.bignum small{font-size:14px;color:var(--tv);margin-left:2px}
+.hrow{display:flex;align-items:flex-end;gap:16px;padding:16px 18px 0}
+.hrow>div{min-width:0}.hrow span{display:block;font-size:11.5px;color:var(--tv);margin-top:4px}
+.ttl2{font:900 20px/1.2 Nunito;margin:0}
+.fb{display:flex;gap:8px;align-items:center}.fb .in{flex:1;min-width:0}.fb .btn{flex:none}
+.fld small.g{color:var(--ok);font-weight:700}.fld small.er{color:var(--err);font-weight:700}
+.in.er{border-color:var(--err)!important}
+.foot.pf{justify-content:space-between}.foot.pf .btn{flex:0 0 auto;padding:0 18px}
+.tot span{display:block;font-size:11px;color:var(--tv)}.tot b{font:900 19px Nunito}
+.amt2{text-align:center;padding:14px 18px 6px}.amt2 b{display:block;font:900 30px/1.15 Nunito}.amt2 span{font-size:11.5px;color:var(--tv)}
+.qrc{margin:6px auto 0;width:196px;padding:10px 10px 8px;border-radius:18px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08),0 0 0 1px var(--ov);text-align:center;color:#151A23}
+.qr{width:172px;height:172px;display:block;margin:0 auto}
+.qrt{font-size:11px;color:#5c616d;margin-top:2px}.cdn{font:900 12px Nunito;color:#151A23}.cdn.er{color:#BA1A1A}
+.qrh{font-size:11.5px;color:var(--tv);text-align:center;padding:8px 24px 0;line-height:1.5}
+.pst2{display:flex;gap:8px;justify-content:center;align-items:center;font-size:12px;color:var(--t);padding:8px 18px 0}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--ov);border-top-color:var(--p);animation:rot 0.9s linear infinite;flex:none}
+@keyframes rot{to{transform:rotate(360deg)}}
+.kv.cp{display:flex;align-items:center;gap:8px}.kv.cp b{margin-left:auto}
+.cpb{color:var(--p);display:grid;place-items:center;width:32px;height:32px;margin-right:-6px}.cpb svg{width:17px;height:17px}
+.sumb{margin:12px 16px 4px;padding:14px 16px;border-radius:16px;background:var(--pc);color:var(--onpc)}
+.sumb h3{font:900 20px/1.2 Nunito;margin:0}.sumb p{margin:3px 0 0;font-size:12px;opacity:.85}
+.sumb .n3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sumb .n3 b{display:block;font:900 22px/1 Nunito}.sumb .n3 span{font-size:11.5px;opacity:.85}
+.sumb .n3 b.er{color:var(--err)}.sumb .n3 b.o{color:#B4651C}
+.ph.par{--p:#0F7A6E;--lip:#0A5A51;--pc:#DDF2EE;--onpc:#0B4A42}
+.dk .ph.par{--p:#7DD8C8;--onp:#00382F;--lip:#3FA898;--pc:#164B44;--onpc:#CFF5EC}
+.ph.par .sh h4{font-size:17px}
+.bar5{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+.bar5 .b5{display:grid;grid-template-columns:86px 1fr 28px;align-items:center;gap:10px;font-size:12px}
+.bar5 .b5 b{font:900 13px Nunito;text-align:right}
+.tlh{position:relative;padding-left:18px}
+.tlh .e{position:relative;padding:0 0 12px}
+.tlh .e::before{content:"";position:absolute;left:-14px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--o)}
+.tlh .e.on::before{background:var(--p)}.tlh .e.g::before{background:var(--ok)}.tlh .e.r::before{background:var(--err)}
+.tlh .e::after{content:"";position:absolute;left:-11px;top:15px;bottom:-1px;width:2px;background:var(--ov)}
+.tlh .e:last-child::after{display:none}
+.tlh b{font-size:12.5px;display:block}.tlh span{font-size:11px;color:var(--tv)}
+.sk2{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--o);border-radius:999px;padding:5px 6px 5px 11px;font-weight:700;font-size:12px;margin:0 6px 6px 0}
+.sk2 svg{width:14px;height:14px;color:var(--tv)}
+.chk{width:18px;height:18px;border-radius:6px;border:2px solid var(--o);flex:none;box-sizing:border-box}.chk.on{background:var(--p);border-color:var(--p)}
+.fmt{display:flex;gap:2px;padding:6px 10px;border-bottom:1px solid var(--ov);border-top:1px solid var(--ov);overflow-x:auto;scrollbar-width:none}
+.fmt span{min-width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font:800 14px "Be Vietnam Pro";color:var(--t);flex:none}
+.fmt span.on{background:var(--pc);color:var(--onpc)}.fmt svg{width:18px;height:18px}
+.art{padding:12px 18px;font-size:13.5px;line-height:1.6}
+.art h2{font:900 19px/1.25 Nunito;margin:0 0 8px}.art h3{font:900 15px Nunito;margin:14px 0 4px}
+.art p{margin:0 0 8px}.art ul{margin:0 0 8px;padding-left:20px}
+.lockr{display:flex;gap:8px;align-items:center;color:var(--tv)}
+.lockr svg{width:16px;height:16px}
+.resume{position:absolute;left:12px;bottom:34px;background:rgba(0,0,0,.72);color:#fff;border-radius:999px;padding:7px 12px;font:700 11.5px "Be Vietnam Pro";display:flex;gap:6px;align-items:center}
+.resume svg{width:14px;height:14px}
+.r .tx .pb{margin-top:6px;height:4px;max-width:140px}
+.strk b{text-decoration:line-through;color:var(--tv)}
+.cdbig{font:900 30px/1 Nunito;font-variant-numeric:tabular-nums}.cdbig.er{color:var(--err)}
+.ltr{width:32px;height:32px;border-radius:10px;border:1.5px solid var(--o);display:grid;place-items:center;font:900 14px Nunito;flex:none}
+.ltr.g{border-color:var(--ok);color:var(--ok)}
+.week{display:flex;gap:6px;justify-content:center;padding:6px 0 2px}
+.week span{width:30px;text-align:center;font-size:10.5px;color:var(--tv)}
+.week span i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sh);margin-bottom:3px;color:var(--tv)}
+.week span i svg{width:16px;height:16px}
+.week span.on i{background:#FFE7CC;color:#C2570C}.week span.fz i{background:#DDEBFF;color:#2F6BD8}
+.dk .week span.on i{background:#4a2d12;color:#FFB96B}.dk .week span.fz i{background:#1b3150;color:#9cc2ff}
+.flame{width:56px;height:56px;margin:4px auto 0;color:#E8590C;display:block}
+.banner{display:flex;gap:10px;align-items:center;padding:10px 18px;background:var(--sh);font-size:12px}
+.banner svg{width:18px;height:18px;color:var(--tv);flex:none}.banner b{display:block;font-size:12.5px}
+.ud{width:8px;height:8px;border-radius:50%;background:var(--p);flex:none}
+.prog{height:4px;border-radius:2px;background:var(--ov);overflow:hidden;margin-top:6px}.prog b{display:block;height:100%;width:var(--v);background:var(--p)}
+.fc span{flex:none}
+.btn{white-space:nowrap}
+.foot.col{flex-direction:column;align-items:stretch}.foot.col .btn{flex:none}
+.r .tx{min-width:0}
+.r .tx .pz{display:block;margin-top:2px;font:900 13px Nunito;color:var(--t)}.r .tx .pz s{font:600 11px "Be Vietnam Pro";color:var(--tv);margin-left:6px}
+.r .tx .st.p{color:var(--p)}.r .tx .st.g{color:var(--ok)}.r .tx .st.o{color:var(--stk)}.r .tx .st.er{color:var(--err)}.r .tx .st.n{color:var(--tv)}
+.r .tx .st{margin-top:3px}
+.aim{display:flex;gap:8px;align-items:flex-start}
+.aim .bub{max-width:100%;margin:0}
+.acts2{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.act{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1.5px solid var(--o);border-radius:12px;background:var(--sl);font-weight:700;font-size:12.5px;color:var(--t);cursor:pointer}
+.act span{flex:1;min-width:0;line-height:1.3;padding:7px 0}
+.act svg{width:17px;height:17px;color:var(--p);flex:none}
+.act>svg:last-child{color:var(--tv)}
+.act.done{border-color:color-mix(in srgb,var(--ok) 40%,transparent);color:var(--ok)}.act.done svg{color:var(--ok)}
+.ctxc{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;border:1.5px solid var(--o);border-radius:999px;padding:4px 8px 4px 10px;font-weight:700;font-size:11.5px}
+.ctxc svg{width:14px;height:14px;color:var(--p)}.ctxc svg:last-child{color:var(--tv)}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5z"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></symbol>
+<symbol id="person" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+<symbol id="bm" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M16 5l-1.42 1.42-1.59-1.59V16h-1.98V4.83L9.42 6.42 8 5l4-4 4 4zm4 5v11c0 1.1-.9 2-2 2H6a2 2 0 0 1-2-2V10c0-1.11.89-2 2-2h3v2H6v11h12V10h-3V8h3a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></symbol>
+<symbol id="flame" viewBox="0 0 24 24"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+<symbol id="chevl" viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></symbol>
+<symbol id="logout" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></symbol>
+<symbol id="forum" viewBox="0 0 24 24"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path d="M3 18h12v-2H3v2zM3 6v2h18V6H3zm0 7h18v-2H3v2z"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></symbol>
+<symbol id="video" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm0-11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></symbol>
+<symbol id="replay" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="M14.06 9.02l.92.92L5.92 19H5v-.92l9.06-9.06M17.66 3c-.25 0-.51.1-.7.29l-1.83 1.83 3.75 3.75 1.83-1.83a1 1 0 0 0 0-1.41l-2.34-2.34c-.2-.2-.45-.29-.71-.29zm-3.6 3.19L3 17.25V21h3.75L17.81 9.94l-3.75-3.75z"/></symbol>
+<symbol id="wifi" viewBox="0 0 24 24"><path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98A16.88 16.88 0 0 0 12 4z" opacity=".9"/></symbol>
+</svg>
+<section class="band" style="padding-bottom:8px">
+  <h1>Màn mới cần thiết kế</h1>
+  <p class="lead"><span id="count"></span> khung: 32 màn mới và 11 trạng thái bổ sung, theo tài liệu "40Study Mobile – Màn cần thiết kế". Cùng bộ khung đã duyệt: dòng phẳng có vạch ngăn, tối đa một khối nổi mỗi màn, số liệu in đậm inline. Học viên và giáo viên màu xanh, phụ huynh màu teal. Bấm nút phía trên mỗi điện thoại để xem trạng thái khác.</p>
+</section>
+<nav class="nav" id="gnav"><span class="sp" style="order:9"></span><button class="tog" id="th" aria-pressed="false" style="order:10">Tối</button></nav>
+<div id="groups"></div>
+<script>
+// ===== Helper API cho preview. Mọi hàm trả về chuỗi HTML. =====
+const SCREENS = [];
+/** Đăng ký 1 màn.
+ * grp: 'shell'|'home'|'learning'|'schedule'|'achievements'|'account'|'global'
+ * tpl: 'Tab chính'|'Danh sách'|'Chi tiết'|'Tập trung'|'Kết quả'|'Form/Cài đặt'|'Chat'
+ * html: chuỗi HTML bên trong .ph (thường dùng layout()).
+ * variants: [{label, html}] tuỳ chọn, để đổi trạng thái (có dữ liệu / trống / lỗi...). */
+function S(o) { SCREENS.push(o); }
+
+const I = (id, style = '') => `<svg class="i"${style ? ` style="${style}"` : ''}><use href="#${id}"/></svg>`;
+const SB = '<div class="sb"><span>9:41</span><span>●●● ▮</span></div>';
+const TABS = [['home', 'home', 'Trang chủ'], ['learning', 'book', 'Học tập'], ['schedule', 'cal', 'Lịch học'], ['achievements', 'trophy', 'Thành tích'], ['account', 'person', 'Tài khoản']];
+
+/** Thanh tab dưới. active: key trong TABS */
+const nav = (active) => `<div class="nv">${TABS.map(([k, ic, l]) => `<span class="${k === active ? 'on' : ''}"><i>${I(ic)}</i>${l}</span>`).join('')}</div>`;
+
+/** Khung 1 màn: fixed (không cuộn, trên), scroll (vùng cuộn), foot (đáy), navTab (thanh tab) */
+const layout = ({ fixed = '', scroll = '', foot = '', navTab = '', overlay = '' }) =>
+  `${fixed}<div class="scr">${scroll}</div>${foot}${navTab ? nav(navTab) : ''}${overlay}`;
+
+/** Đầu màn tab chính, gọn 1 hàng: ☰ · (dòng nhỏ + tên tab) · cụm Tìm/Tin nhắn/Thông báo. extra = pill số liệu (strip) hoặc nội dung ngắn */
+const tabTop = (title, extra = '', eyebrow = 'Thứ Tư, 2/12') => `<div class="rb rb2"><i class="glow1"></i>${SB}
+  <div class="tb2"><span class="gb">${I('menu')}</span><div class="tt2"><small>${eyebrow}</small><h1>${title}</h1></div><span class="acts"><span>${I('search')}</span><span>${I('chat')}<i class="nb">2</i></span><span>${I('bell')}<i class="nb">3</i></span></span></div>${extra}</div>`;
+/** Đầu màn con: ← · tên · tối đa 2 icon (id icon). border=true thêm viền dưới */
+const subTop = (title, actions = [], border = false) => `${SB}<div class="ab${border ? ' br' : ''}"><span class="ib">${I('back')}</span><span class="t">${title}</span>${actions.map(a => `<span class="ib">${I(a)}</span>`).join('')}${actions.length ? '' : '<span class="ib"></span>'}</div>`;
+
+/** Đầu màn tập trung: ✕ · giữa (progress/tiêu đề) · phải (html) */
+const focusTop = (center = '', right = '') => `${SB}<div class="qtop"><span class="ib">${I('close')}</span>${center || '<span style="flex:1"></span>'}${right}</div>`;
+/** Thanh tiến độ chia đoạn: n đoạn, done đoạn xong, cur = chỉ số đoạn hiện tại */
+const segProg = (n, done, cur = -1) => `<div class="seg2">${Array.from({ length: n }, (_, k) => `<i class="${k < done ? 'd' : k === cur ? 'c' : ''}"></i>`).join('')}</div>`;
+const timer = (t) => `<span class="timer">${I('clock')}${t}</span>`;
+
+/** Dải số liệu trong dải màu: [[giá trị, nhãn], ...] */
+const strip = (items, style = 'padding:4px 18px 0') => `<div class="strip" style="${style}">${items.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+/** Dải số liệu trên nền trơn */
+const stat4 = (items) => `<div class="stat4">${items.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+
+/** Mục có tiêu đề. link = chữ "Xem tất cả" (tuỳ chọn) */
+const sec = (title, body, { link = '', style = '' } = {}) => `<div class="sec" style="${style}">${title ? `<div class="sh"><h4>${title}</h4>${link ? `<a>${link}</a>` : ''}</div>` : ''}${body}</div>`;
+const rows = (arr) => `<div class="rows">${arr.join('')}</div>`;
+/** 1 dòng phẳng. lead = bdg()/av()/tm()/thumb(); trail = chip()/chev/html; cls: 'unread'|'me' */
+const row = ({ lead = '', title = '', sub = '', trail = '', cls = '', extra = '' }) => `<div class="r ${cls}">${lead}<div class="tx"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}${extra}</div>${trail}</div>`;
+const chev = `<span class="ch">${I('chev')}</span>`;
+/** tone: ''(primary)|'g'(xanh lá)|'o'(cam)|'r'(đỏ)|'n'(xám) */
+const bdg = (icon, tone = '') => `<span class="bdg ${tone}">${I(icon)}</span>`;
+const av = (txt, tone = '', size = '') => `<span class="av2 ${tone} ${size}">${txt}</span>`;
+const tm = (t, small = '') => `<div class="tm">${t}<small>${small}</small></div>`;
+const thumb = (icon, tone = '') => `<div class="th" style="width:52px;height:52px;${tone ? `background:var(--${tone}c);color:var(--${tone})` : ''}">${I(icon)}</div>`;
+const rank = (n) => `<span class="rk">${n}</span>`;
+/** cột phải có số lớn + nhãn */
+const trv = (big, small = '') => `<div class="tr"><b>${big}</b>${small}</div>`;
+/** tone chip: ''|'p'|'g'|'o'|'r' */
+const chip = (t, tone = '') => `<span class="chip ${tone}">${t}</span>`;
+/** Hàng lọc dạng pill */
+const chips = (list, on = 0) => `<div class="fc">${list.map((t, i) => `<span class="${i === on ? 'on' : ''}">${t}</span>`).join('')}</div>`;
+/** Tab gạch chân (dính khi cuộn) */
+const tabs = (list, on = 0) => `<div class="tabs">${list.map((t, i) => `<span class="${i === on ? 'on' : ''}">${t}</span>`).join('')}</div>`;
+/** Segmented 2-3 lựa chọn */
+const seg3 = (list, on = 0) => `<div class="seg3">${list.map((t, i) => `<span class="${i === on ? 'on' : ''}">${t}</span>`).join('')}</div>`;
+/** Ô tìm kiếm */
+const searchBox = (ph = 'Tìm kiếm', on = false) => `<div class="sbx ${on ? 'on' : ''}">${I('search')}<span>${ph}</span></div>`;
+/** Thẻ nổi bật (tối đa 1-2/màn) */
+const card = (html, style = '') => `<div class="card" style="${style}">${html}</div>`;
+/** Nút. v: ''|'sec'|'ok'|'ton'|'dng'; sm: nhỏ */
+const btn = (label, { icon = '', v = '', sm = false, style = '', trail = '' } = {}) => `<div class="btn ${v} ${sm ? 'sm' : ''}" style="${style}">${icon ? I(icon) : ''}${label}${trail ? I(trail) : ''}</div>`;
+/** Nút vuông viền (icon) */
+const sq = (icon) => `<span class="sq">${I(icon)}</span>`;
+/** Đáy cố định chứa nút */
+const foot = (html) => `<div class="foot">${html}</div>`;
+/** Thanh tiến độ. tone 'ok' cho xanh lá */
+const pb = (pct, tone = '') => `<div class="pb ${tone}" style="--v:${pct}%"><b></b></div>`;
+const pr = (pct, label = '', tone = '') => `<div class="pr">${pb(pct, tone)}${label}</div>`;
+/** Trạng thái trống / lỗi */
+const empty = ({ icon = 'info', tone = 'n', title = '', text = '', action = '', pad = 60 }) => `<div class="empty" style="padding-top:${pad}px"><span class="bdg ${tone}">${I(icon)}</span><h4>${title}</h4><p>${text}</p>${action ? `<div style="max-width:200px;margin:0 auto">${btn(action, { icon: tone === 'r' ? 'replay' : '' })}</div>` : ''}</div>`;
+/** Skeleton rows */
+const skRows = (n = 4) => `<div class="sec">${Array.from({ length: n }, () => `<div class="r"><div class="sk" style="width:40px;height:40px;border-radius:12px"></div><div style="flex:1"><div class="sk" style="height:12px;width:75%"></div><div class="sk" style="height:10px;width:45%;margin-top:6px"></div></div></div>`).join('')}</div>`;
+/** Ô nhập */
+const fld = (label, value, { ph = false, ta = false, hint = '' } = {}) => `<div class="fld"><label>${label}</label><div class="in ${ph ? 'ph2' : ''} ${ta ? 'ta' : ''}">${value}</div>${hint ? `<small>${hint}</small>` : ''}</div>`;
+/** Công tắc */
+const sw = (on = true) => `<span class="sw ${on ? 'on' : ''}"></span>`;
+/** Nhóm dòng trên bề mặt chung (màn cài đặt/tài khoản) */
+const group = (title, rowsArr) => `${title ? `<div class="grpt">${title}</div>` : '<div style="height:12px"></div>'}<div class="grp">${rows(rowsArr)}</div>`;
+/** Bong bóng chat */
+const bub = (text, me = false, time = '') => `<div class="bub ${me ? 'me' : ''}">${text}${time ? `<small>${time}</small>` : ''}</div>`;
+const day = (t) => `<div class="day">${t}</div>`;
+/** Hộp ghi chú. tone ''|'o'|'r'|'g' */
+const note = ({ tone = '', icon = 'info', title = '', text = '' }) => `<div class="note2 ${tone}">${I(icon)}<div>${title ? `<b>${title}</b>` : ''}${text}</div></div>`;
+/** Cặp nhãn - giá trị */
+const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+/** Video/media đen 16:9. live=true hiện nhãn LIVE */
+const media = ({ live = false, v = 30, time = '' } = {}) => `<div class="media">${live ? '<span class="lv">LIVE</span>' : ''}<span class="pl">${I('play')}</span>${live ? '' : `<div class="bar2"><span>${time}</span><i style="--v:${v}%"></i>${I('grid', 'width:16px;height:16px')}</div>`}</div>`;
+/** Hộp thoại đáy (overlay) */
+const sheet = ({ icon = 'info', tone = 'n', title = '', text = '', actions = '' }) => `<div class="scrim on"><div class="dlg"><span class="bdg ${tone}">${I(icon)}</span><h3>${title}</h3><p>${text}</p>${actions}</div></div>`;
+/** Thêm icon (path d, viewBox 24) nếu chưa có: addIcon('gift','M...') */
+function addIcon(id, d) { if (document.getElementById(id)) return; document.querySelector('svg symbol').parentNode.insertAdjacentHTML('beforeend', `<symbol id="${id}" viewBox="0 0 24 24"><path d="${d}"/></symbol>`); }
+addIcon('more', 'M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z');
+addIcon('plus', 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z');
+addIcon('send', 'M2.01 21 23 12 2.01 3 2 10l15 2-15 2z');
+addIcon('image', 'M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z');
+addIcon('filter', 'M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z');
+addIcon('coin', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15v1h-2v-1.1c-1.5-.3-2.6-1.3-2.7-2.7h1.9c.1.8.8 1.4 2 1.4 1.3 0 1.6-.6 1.6-1 0-.6-.3-1.1-1.9-1.5-1.8-.4-3-1.2-3-2.7 0-1.3 1-2.1 2.3-2.4V7h2v1.1c1.4.3 2.1 1.4 2.2 2.6h-1.9c0-.8-.5-1.4-1.7-1.4-1.1 0-1.7.5-1.7 1.1 0 .6.5.9 1.9 1.3 1.4.3 3 .9 3 2.8 0 1.4-1 2.2-2.4 2.5z');
+addIcon('gift', 'M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68A3.01 3.01 0 0 0 9 2C7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 12 7.4l3.38 4.6L17 10.83 14.92 8H20v6z');
+addIcon('medal', 'M12 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm2.1 10.9L12 16.6l-2.1 1.3.6-2.4-1.9-1.6 2.5-.2.9-2.3.9 2.3 2.5.2-1.9 1.6.6 2.4zM8 2h8v4.3a8.9 8.9 0 0 0-8 0V2z');
+addIcon('verified', 'M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z');
+addIcon('link', 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4a5 5 0 0 0 0-10z');
+addIcon('attach', 'M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6h-1.5z');
+addIcon('mail', 'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z');
+addIcon('camera', 'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z');
+addIcon('ticket', 'M22 10V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4c1.1 0 2 .9 2 2s-.9 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2z');
+addIcon('trend', 'M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z');
+addIcon('block', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9A7.902 7.902 0 0 1 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1A7.902 7.902 0 0 1 20 12c0 4.42-3.58 8-8 8z');
+addIcon('thumb', 'M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z');
+addIcon('family', 'M16 4c0-1.11.89-2 2-2s2 .89 2 2-.89 2-2 2-2-.89-2-2zm4 18v-6h2.5l-2.54-7.63A3.01 3.01 0 0 0 17.1 6.5h-.2c-1.29 0-2.44.83-2.85 2.06l-.95 2.84c1.03.57 1.9 1.41 2.4 2.44V22h4.5zM12.5 11.5c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5S11 9.17 11 10s.67 1.5 1.5 1.5zM5.5 6c1.11 0 2-.89 2-2s-.89-2-2-2-2 .89-2 2 .89 2 2 2zm2 16v-7H9V9c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v6h1.5v7h4zm6.5 0v-4h1v-4c0-.82-.68-1.5-1.5-1.5h-2c-.82 0-1.5.68-1.5 1.5v4h1v4h3z');
+addIcon('stop', 'M6 6h12v12H6z');
+addIcon('hand', 'M21 7a1.5 1.5 0 0 0-3 0v5h-1V3.5a1.5 1.5 0 0 0-3 0V12h-1V2.5a1.5 1.5 0 0 0-3 0V12H9V5.5a1.5 1.5 0 0 0-3 0v10.27l-2.08-1.2a1.5 1.5 0 0 0-1.5 2.6l5.2 3.83A6 6 0 0 0 11.18 22H15a6 6 0 0 0 6-6V7z');
+addIcon('mic', 'M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z');
+/** Huy hiệu niêm phong vàng (SVG) */
+const SEAL = `<svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><polygon fill="currentColor" points="${Array.from({ length: 48 }, (_, k) => { const a = k * Math.PI / 24, r = k % 2 ? 44 : 49; return `${50 + r * Math.sin(a)},${50 - r * Math.cos(a)}`; }).join(' ')}"/><circle cx="50" cy="50" r="38" fill="none" stroke="var(--paper)" stroke-width="1.6"/><circle cx="50" cy="50" r="33" fill="var(--paper)" opacity=".16"/><path fill="var(--paper)" d="M50 30l5.9 12 13.1 1.9-9.5 9.3 2.2 13.1L50 60.1l-11.7 6.2 2.2-13.1-9.5-9.3 13.1-1.9z"/></svg>`;
+/** Giấy chứng nhận. kind 'course' | 'contest'. Chỉ hiện trường model có: tên, khoá/cuộc thi, ngày, giảng viên, hạng, số chứng chỉ */
+const certDoc = ({ kind = 'course', name = 'Nguyễn Minh Anh', course = 'Lập trình Python cơ bản', date = 'Oct 12, 2026', teacher = 'ThS. Trần Quốc Huy', rank = '', no = 'CERT-40STUDY-2026-8899' } = {}) => {
+  const contest = kind === 'contest';
+  return `<div class="cdoc"><div class="gl"></div><div class="fr"></div><i class="co a"></i><i class="co b"></i><i class="co c"></i><i class="co d"></i>
+  <div class="in"><div class="brand"><i>F</i>ForteX</div>
+  <div class="ti">CERTIFICATE</div><div class="st">${contest ? 'OF ACHIEVEMENT' : 'OF COMPLETION'}</div>
+  <div class="pre">${contest ? 'Chứng nhận được trao cho' : 'This is to certify that'}</div><div class="nm">${name}</div>
+  <div class="for">${contest ? 'tại cuộc thi' : 'has successfully completed the course'}</div><div class="crs">${course}</div>
+  ${rank ? `<div class="rk">${rank}</div>` : ''}
+  <div class="bt"><div class="sg dt"><b>${date}</b>${contest ? 'Ngày cấp' : 'Completed on'}</div>${SEAL}<div class="sg"><b>${contest ? 'Ban tổ chức' : teacher}</b>${contest ? 'ForteX Contests' : 'Course Instructor'}</div></div></div>
+  ${no ? `<div class="no">No. ${no}</div>` : ''}</div>`;
+};
+// ---- screens/00-base.js
+// ===== Nền chung cho bản xem trước màn mới =====
+addIcon('cart', 'M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z');
+addIcon('copy', 'M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z');
+addIcon('trash', 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z');
+addIcon('flag', 'M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z');
+addIcon('code', 'M9.4 16.6 4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0 4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z');
+addIcon('upload', 'M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z');
+addIcon('eye', 'M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z');
+addIcon('ai', 'M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z');
+addIcon('qr', 'M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm11-2h2v2h-2v-2zm-3 0h2v3h-2v-3zm3 3h2v2h-2v-2zm2 2h3v3h-2v-1h-1v-2zm-5 1h3v2h-3v-2zm5-5h3v2h-3v-2z');
+addIcon('file', 'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z');
+addIcon('snow', 'M22 11h-4.17l3.24-3.24-1.41-1.42L15 11h-2V9l4.66-4.66-1.42-1.41L13 6.17V2h-2v4.17L7.76 2.93 6.34 4.34 11 9v2H9L4.34 6.34 2.93 7.76 6.17 11H2v2h4.17l-3.24 3.24 1.41 1.42L9 13h2v2l-4.66 4.66 1.42 1.41L11 17.83V22h2v-4.17l3.24 3.24 1.42-1.41L13 15v-2h2l4.66 4.66 1.41-1.42L17.83 13H22z');
+addIcon('in', 'M20 5.41 18.59 4 7 15.59V9H5v10h10v-2H8.41z');
+addIcon('out', 'M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5z');
+addIcon('tune', 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z');
+addIcon('stdin', 'M20 3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H4V7h16v12zM6 9l4 3-4 3V9zm6 5h6v1.5h-6V14z');
+addIcon('expand', 'M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z');
+addIcon('logo', 'M12 2 2 7l10 5 10-5-10-5zm0 13L2 10v2l10 5 10-5v-2l-10 5zm0 4-10-5v2l10 5 10-5v-2l-10 5z');
+
+const T = (t) => t === 'r' ? 'er' : t;
+const vnd = (n) => n.toLocaleString('vi-VN').replace(/,/g, '.') + ' đ';
+const muted = (t, style = '') => `<p class="mt" style="${style}">${t}</p>`;
+const go = (h) => h; // bản này không có router; giữ chỗ cho dễ ghép
+/** Chữ trạng thái 1–2 từ có chấm màu. tone: p|g|o|r|n */
+const st = (t, tone = 'n') => `<span class="st ${T(tone)}"><i></i>${t}</span>`;
+/** Ô ảnh bìa khoá (ảnh thật khi code) */
+const cov = (txt, hue = 220) => `<div class="cov" style="--h:${hue}">${txt}</div>`;
+/** Nút chọn tròn */
+const rdo = (on = false) => `<span class="rdo ${on ? 'on' : ''}" aria-hidden="true"></span>`;
+/** Dòng có vạch trái theo mức (phong cách B phụ huynh). tone: r|o|p|g|n */
+const lrow = (tone, o) => row({ ...o, cls: `lb ${tone} ${o.cls || ''}` });
+/** Đuôi dòng: nhãn ngắn cùng màu + › */
+const tl = (t, tone = 'p') => `<span class="tl ${T(tone)}">${t}${I('chev')}</span>`;
+/** Sheet đáy cao (danh sách / form) */
+const bsheet = ({ title = '', sub = '', body = '', act = '' }) => `<div class="scrim on"><div class="bs"><i class="grab"></i>${title ? `<div class="bsh"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>` : ''}<div class="bsb">${body}</div>${act ? `<div class="bsf">${act}</div>` : ''}</div></div>`;
+const toast = (t) => `<div class="tst">${I('check')}${t}</div>`;
+/** Khối mã có số dòng (editor) */
+const codeView = (lines, { cur = -1, err = -1 } = {}) => `<div class="code">${lines.map((l, i) => `<div class="cl2 ${i === cur ? 'cur' : ''} ${i === err ? 'err' : ''}"><i>${i + 1}</i><span>${l || ' '}</span></div>`).join('')}</div>`;
+const mono = (t, tone = '') => `<pre class="mono ${T(tone)}">${t}</pre>`;
+/** Khối tóm tắt màn con phụ huynh (style B): tiêu đề + 1 dòng + ≤3 số */
+const sumb = (title, sub, nums = []) => `<div class="sumb"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}${nums.length ? `<div class="n3">${nums.map(([v, l, tone]) => `<div><b class="${T(tone || '')}">${v}</b><span>${l}</span></div>`).join('')}</div>` : ''}</div>`;
+/** Ô nhập có nút bên phải (voucher, link) */
+const fldBtn = (label, value, bLabel, { ph = false, hint = '', tone = '' } = {}) => `<div class="fld"><label>${label}</label><div class="fb"><div class="in ${ph ? 'ph2' : ''} ${T(tone)}">${value}</div>${btn(bLabel, { sm: true, v: 'ton' })}</div>${hint ? `<small class="${T(tone)}">${hint}</small>` : ''}</div>`;
+/** Số tiền tổng ở đáy + nút */
+const payFoot = (label, total, sub = '') => `<div class="foot pf"><div class="tot"><span>${sub || 'Tổng'}</span><b>${total}</b></div>${btn(label)}</div>`;
+const lnk = (t) => `<a class="lk">${t}</a>`;
+const err = (title = 'Không tải được dữ liệu', text = 'Lỗi kết nối mạng') => empty({ icon: 'info', tone: 'r', title, text, action: 'Thử lại' });
+const QR = (() => {
+  const N = 29; let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const fin = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3"/>`;
+  const inF = (x, y) => (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+  let r = '';
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!inF(x, y) && !(x > 11 && x < 17 && y > 11 && y < 17) && rnd() > 0.52) r += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+  return `<svg class="qr" viewBox="-2 -2 ${N + 4} ${N + 4}" role="img" aria-label="Mã VietQR"><rect x="-2" y="-2" width="${N + 4}" height="${N + 4}" fill="#fff"/><g fill="#111">${fin(0, 0)}${fin(N - 7, 0)}${fin(0, N - 7)}${r}</g><rect x="12" y="12" width="5" height="5" rx="1" fill="#fff"/><text x="14.5" y="15.6" font-size="2.6" font-weight="900" text-anchor="middle" fill="#3D5FC4" font-family="Nunito">40S</text></svg>`;
+})();
+const cpRow = (k, v) => `<div class="kv cp"><span>${k}</span><b>${v}</b><span class="cpb" aria-label="Sao chép ${k}">${I('copy')}</span></div>`;
+// ---- screens/10-buy.js
+// ===== Học viên: mua khoá và thanh toán (P0) =====
+(function () {
+  // ---------- 1. Giỏ hàng ----------
+  const cItem = (cv, hue, title, cls, price, old = '', warn = false) => row({
+    lead: cov(cv, hue), title,
+    sub: (warn ? `<span style="color:var(--stk);font-weight:700">Chưa chọn lớp</span> · ${lnk('Chọn lớp')}` : `${cls} · ${lnk('Đổi lớp')}`) + `<span class="pz">${price}${old ? `<s>${old}</s>` : ''}</span>`,
+    trail: `<span class="cpb" style="color:var(--tv)" aria-label="Xoá khoá">${I('close')}</span>`,
+  });
+  const cartRows = (warn = false) => sec('', rows([
+    cItem('PY', 215, 'Lập trình Python cơ bản', 'Lớp PY-12 · T3, T5 19:00', vnd(1200000), vnd(1500000)),
+    cItem('IE', 25, 'IELTS Foundation 5.0', warn ? '' : 'Lớp IE-03 · T7 08:00', vnd(2450000), '', warn),
+    cItem('TO', 150, 'Toán 9 nâng cao', 'Tự học, không cần lớp', vnd(890000)),
+  ]), { style: 'padding-top:6px' });
+  const cartTop = subTop('Giỏ hàng (3)', ['trash']);
+  const cartFoot = payFoot('Thanh toán', vnd(4540000), 'Tổng 3 khoá');
+  S({
+    grp: 'buy', id: 'cart', no: '1 · P0', cls: 'CartScreen (mới)', vi: 'Giỏ hàng',
+    note: 'Mỗi khoá là một dòng phẳng: ảnh bìa nhỏ, tên, lớp đã chọn kèm "Đổi lớp" (mở sheet chọn lớp, PUT /cart/:courseID/class), giá và nút ✕ xoá. Thùng rác trên thanh = xoá hết (có xác nhận). Khoá có lớp mà chưa chọn lớp thì dòng phụ màu cam và nút Thanh toán bị chặn tới khi chọn. Đáy: tổng tiền + Thanh toán.',
+    variants: [
+      { label: 'Có khoá', html: layout({ fixed: cartTop, scroll: cartRows(), foot: cartFoot }) },
+      { label: 'Thiếu lớp', html: layout({ fixed: cartTop, scroll: cartRows(true), foot: `<div class="foot pf"><div class="tot"><span>Chọn lớp cho 1 khoá</span><b>${vnd(4540000)}</b></div>${btn('Thanh toán', { style: 'opacity:.45' })}</div>` }) },
+      { label: 'Xoá hết', html: layout({ fixed: cartTop, scroll: cartRows(), foot: cartFoot, overlay: sheet({ icon: 'trash', tone: 'r', title: 'Xoá hết giỏ hàng?', text: '3 khoá sẽ bị bỏ khỏi giỏ.', actions: `<div style="display:flex;gap:10px">${btn('Huỷ', { v: 'sec', style: 'flex:1' })}${btn('Xoá hết', { v: 'dng', style: 'flex:1' })}</div>` }) }) },
+      { label: 'Trống', html: layout({ fixed: subTop('Giỏ hàng'), scroll: empty({ icon: 'cart', title: 'Giỏ hàng trống', text: 'Thêm khoá học để thanh toán một lần.', action: 'Khám phá khoá học' }) }) },
+      { label: 'Lỗi', html: layout({ fixed: subTop('Giỏ hàng'), scroll: err('Không tải được giỏ hàng') }) },
+    ],
+  });
+
+  // ---------- 2. Sheet chọn lớp ----------
+  const clsRow = (on, name, sched, teacher, seat, full = false) => row({ lead: rdo(on), title: name, sub: `${sched}<br>${teacher}`, trail: full ? st('Hết chỗ', 'n') : st(seat, seat.startsWith('Còn 2') ? 'o' : 'g'), cls: `${on ? 'sel' : ''} ${full ? 'dis' : ''}` });
+  const clsBody = rows([
+    clsRow(true, 'Lớp PY-12', 'T3, T5 · 19:00–20:30 · từ 09/12', 'Cô Nguyễn Thu Hà', 'Còn 8 chỗ'),
+    clsRow(false, 'Lớp PY-14', 'T7, CN · 09:00–10:30 · từ 13/12', 'Thầy Trần Quốc Huy', 'Còn 2 chỗ'),
+    clsRow(false, 'Lớp PY-09', 'T2, T4 · 18:00–19:30 · từ 02/12', 'Cô Lê Mai', '', true),
+  ]);
+  const behind = layout({ fixed: subTop('Lập trình Python cơ bản', ['share']), scroll: `<div class="media"></div>` + sec('Lập trình Python cơ bản', muted('Thầy Trần Quốc Huy · 4,8 ★ · 1.240 học viên')) });
+  S({
+    grp: 'buy', id: 'class-sheet', no: '2 · P0', cls: 'ClassPickerSheet (mới)', vi: 'Sheet chọn lớp',
+    note: 'Mở khi khoá có nhiều lớp: từ "Thêm vào giỏ", "Mua ngay" hoặc "Đổi lớp" trong giỏ. Mỗi lớp một dòng chọn tròn: tên lớp, lịch + ngày bắt đầu, giáo viên; số chỗ còn lại ở bên phải (cam khi còn ≤3, lớp hết chỗ mờ và không chọn được). Lựa chọn đi vào class_selections khi tạo đơn.',
+    variants: [
+      { label: 'Chọn lớp', html: behind + bsheet({ title: 'Chọn lớp học', sub: 'Lập trình Python cơ bản · 3 lớp đang mở', body: clsBody, act: btn('Thêm vào giỏ') }) },
+      { label: 'Mua ngay', html: behind + bsheet({ title: 'Chọn lớp học', sub: 'Lập trình Python cơ bản · 3 lớp đang mở', body: clsBody, act: btn('Tiếp tục') }) },
+      { label: 'Hết lớp', html: behind + bsheet({ title: 'Chọn lớp học', body: empty({ icon: 'users', title: 'Chưa có lớp đang mở', text: 'Khoá này hiện không nhận đăng ký.', pad: 16 }), act: btn('Đóng', { v: 'sec' }) }) },
+    ],
+  });
+
+  // ---------- 3. Xác nhận đơn ----------
+  const items = sec('Khoá học', rows([
+    row({ lead: cov('PY', 215), title: 'Lập trình Python cơ bản', sub: `Lớp PY-12<span class="pz">${vnd(1200000)}</span>` }),
+    row({ lead: cov('TO', 150), title: 'Toán 9 nâng cao', sub: `Tự học<span class="pz">${vnd(890000)}</span>` }),
+  ]), { link: 'Sửa' });
+  const vc = (state) => state === 'ok'
+    ? fldBtn('Mã giảm giá', 'FX30-K7QM', 'Bỏ', { hint: 'Đã áp dụng: giảm 30%, tối đa 300.000 đ', tone: 'g' })
+    : state === 'err'
+      ? fldBtn('Mã giảm giá', 'SALE2025', 'Áp dụng', { hint: 'Mã đã hết hạn', tone: 'r' })
+      : fldBtn('Mã giảm giá', 'Nhập mã', 'Áp dụng', { ph: true, hint: `${lnk('Chọn từ kho voucher')}` });
+  const pm = (on) => sec('Thanh toán bằng', rows([
+    row({ lead: rdo(on === 0), title: 'Quét mã VietQR', sub: 'Mở app ngân hàng và quét', cls: on === 0 ? 'sel' : '' }),
+    row({ lead: rdo(on === 1), title: 'Chuyển khoản thủ công', sub: 'Nhập số tài khoản và nội dung', cls: on === 1 ? 'sel' : '' }),
+  ]));
+  const sums = (disc) => sec('', kv('Tạm tính', vnd(2090000)) + (disc ? kv('Giảm giá', `<span style="color:var(--ok)">−${vnd(300000)}</span>`) : '') + kv('<b style="color:var(--t)">Tổng thanh toán</b>', `<span style="font:900 17px Nunito">${vnd(disc ? 1790000 : 2090000)}</span>`), { style: 'padding-top:6px' });
+  const ord = (v, disc) => layout({ fixed: subTop('Xác nhận đơn'), scroll: items + sec('', vc(v) + fld('Ghi chú', 'Không bắt buộc', { ph: true, ta: true })) + pm(0) + sums(disc), foot: payFoot('Đặt hàng', vnd(disc ? 1790000 : 2090000)) });
+  S({
+    grp: 'buy', id: 'confirm', no: '3 · P0', cls: 'OrderConfirmScreen (mới)', vi: 'Xác nhận đơn',
+    note: 'Một màn cho cả giỏ hàng và "Mua ngay" (source cart | buy_now). Thứ tự: khoá + lớp (dòng phẳng, "Sửa" quay lại giỏ) → ô mã giảm giá có nút Áp dụng (GET /vouchers/code/:code; báo đúng/sai ngay dưới ô) → ghi chú → chọn VietQR hoặc chuyển khoản → bảng tiền. Đặt hàng = POST /orders rồi payment-intent theo phương thức đã chọn.',
+    variants: [
+      { label: 'Chưa nhập mã', html: ord('', false) },
+      { label: 'Áp mã đúng', html: ord('ok', true) },
+      { label: 'Mã lỗi', html: ord('err', false) },
+      { label: 'Đang đặt', html: layout({ fixed: subTop('Xác nhận đơn'), scroll: items + sec('', vc('ok')) + sums(true), foot: `<div class="foot pf"><div class="tot"><span>Tổng</span><b>${vnd(1790000)}</b></div>${btn('<i class="spin" style="border-top-color:#fff"></i>Đang tạo đơn')}</div>` }) },
+    ],
+  });
+
+  // ---------- 4. Thanh toán QR ----------
+  const qrBody = (mode) => {
+    const timer = mode === 'late' ? `<span class="cdn er">00:45</span>` : `<span class="cdn">14:52</span>`;
+    const stl = mode === 'check' ? `<div class="pst2"><i class="spin"></i><b>Đang kiểm tra…</b></div>` : mode === 'none' ? `<div class="pst2"><span><b>Chưa thấy giao dịch.</b> App kiểm tra lại sau 30 giây.</span></div>` : `<div class="pst2"><span>Chuyển xong thì bấm nút bên dưới.</span></div>`;
+    return `<div class="amt2"><span>Đơn DH24120017 · 2 khoá</span><b>${vnd(1790000)}</b></div><div class="qrc">${QR}<div class="qrt">Hết hạn sau ${timer}</div></div><div class="qrh">MB Bank · CTCP Giáo dục 40Study</div>${stl}<div class="sec" style="padding-top:6px">${cpRow('Số TK', '0801 2345 6789')}${cpRow('Số tiền', '1.790.000')}${cpRow('Nội dung', '40S DH24120017')}</div>`;
+  };
+  const bankBody = `<div class="amt2"><span>Đơn DH24120017 · 2 khoá</span><b>${vnd(1790000)}</b></div>${note({ icon: 'info', text: 'Ghi <b>đúng nội dung</b> để hệ thống tự đối soát. Hết hạn sau <b>23:41:10</b>.' })}<div class="sec" style="padding-top:4px">${kv('Ngân hàng', 'MB Bank')}${kv('Chủ TK', 'CTCP Giáo dục 40Study')}${cpRow('Số TK', '0801 2345 6789')}${cpRow('Số tiền', '1.790.000')}${cpRow('Nội dung', '40S DH24120017')}</div>`;
+  const qTop = subTop('Thanh toán', ['more']);
+  const qFoot = (mode) => foot(mode === 'check' ? btn('Đang kiểm tra…', { v: 'sec' }) : mode === 'none' ? btn('Kiểm tra lại', { v: 'sec', icon: 'replay' }) : `${sq('dl')}${btn('Tôi đã chuyển')}`);
+  S({
+    grp: 'buy', id: 'qr', no: '4 · P0', cls: 'PaymentQrScreen (mới, dùng lại bố cục của phụ huynh)', vi: 'Thanh toán QR',
+    note: 'Giống màn QR học phí phụ huynh đã duyệt, đổi sang màu học viên. Số tiền to, mã VietQR là khối nổi duy nhất, đồng hồ hết hạn đếm ngược. Nút ⬇ lưu QR vào máy; ⋯ trên thanh có "Huỷ đơn". KHÔNG poll 5 giây (mỗi lần gọi backend đăng nhập MB Bank): chỉ khi bấm "Tôi đã chuyển" mới POST check-payment, sau đó thưa dần 15/30/60 giây, tối đa ~5 lần, chỉ khi app đang mở. Chuyển khoản thủ công: không có QR, chỉ các dòng sao chép.',
+    variants: [
+      { label: 'Chờ chuyển', html: layout({ fixed: qTop, scroll: qrBody('wait'), foot: qFoot('wait') }) },
+      { label: 'Đang kiểm tra', html: layout({ fixed: qTop, scroll: qrBody('check'), foot: qFoot('check') }) },
+      { label: 'Chưa thấy tiền', html: layout({ fixed: qTop, scroll: qrBody('none'), foot: qFoot('none') }) },
+      { label: 'Sắp hết hạn', html: layout({ fixed: qTop, scroll: qrBody('late'), foot: qFoot('wait') }) },
+      { label: 'Chuyển khoản', html: layout({ fixed: qTop, scroll: bankBody, foot: foot(btn('Tôi đã chuyển')) }) },
+      { label: 'Huỷ đơn', html: layout({ fixed: qTop, scroll: qrBody('wait'), foot: qFoot('wait'), overlay: sheet({ icon: 'close', tone: 'r', title: 'Huỷ đơn DH24120017?', text: 'Đã chuyển tiền thì đừng huỷ, hãy bấm "Tôi đã chuyển".', actions: `<div style="display:flex;gap:10px">${btn('Giữ đơn', { v: 'sec', style: 'flex:1' })}${btn('Huỷ đơn', { v: 'dng', style: 'flex:1' })}</div>` }) }) },
+    ],
+  });
+
+  // ---------- 5. Kết quả thanh toán ----------
+  const res = (icon, tone, title, text, extra, acts) => layout({ fixed: focusTop(), scroll: `<div class="empty" style="padding-top:56px"><span class="bdg ${tone}" style="width:64px;height:64px;border-radius:20px">${I(icon, 'width:32px;height:32px')}</span><h4 style="font-size:20px">${title}</h4><p>${text}</p></div>${extra}`, foot: `<div class="foot col">${acts}</div>` });
+  const owned = sec('Đã mở khoá', rows([row({ lead: cov('PY', 215), title: 'Lập trình Python cơ bản', sub: 'Lớp PY-12 · buổi đầu T3 09/12' }), row({ lead: cov('TO', 150), title: 'Toán 9 nâng cao', sub: 'Học ngay' })]));
+  S({
+    grp: 'buy', id: 'pay-result', no: '5 · P0', cls: 'PaymentResultScreen (mới)', vi: 'Kết quả thanh toán',
+    note: 'Ba trạng thái, cùng khung: biểu tượng, tiêu đề, một câu. Thành công liệt kê khoá vừa mở khoá, nút chính "Vào học" (khoá đầu) hoặc về Học tập nếu nhiều khoá. Đang xử lý: tiền đã nhận nhưng đơn chưa đối soát xong. Hết hạn/huỷ: về chi tiết đơn để tạo mã mới.',
+    variants: [
+      { label: 'Thành công', html: res('check', 'g', 'Thanh toán thành công', `Đơn DH24120017 · ${vnd(1790000)}`, owned, btn('Vào học') + '<div style="height:10px"></div>' + btn('Xem đơn', { v: 'sec' })) },
+      { label: 'Đang xử lý', html: res('clock', 'p', 'Đang xác nhận thanh toán', 'Thường mất vài phút. Bạn sẽ nhận thông báo khi xong.', '', btn('Xem đơn') + '<div style="height:10px"></div>' + btn('Về trang chủ', { v: 'sec' })) },
+      { label: 'Hết hạn', html: res('clock', 'o', 'Mã QR đã hết hạn', 'Đã chuyển tiền thì đừng chuyển lại, hãy mở đơn để kiểm tra.', '', btn('Tạo mã mới') + '<div style="height:10px"></div>' + btn('Xem đơn', { v: 'sec' })) },
+      { label: 'Đã huỷ', html: res('close', 'n', 'Đơn đã huỷ', 'Khoá vẫn còn trong giỏ nếu bạn muốn mua lại.', '', btn('Về giỏ hàng') + '<div style="height:10px"></div>' + btn('Xem đơn', { v: 'sec' })) },
+    ],
+  });
+
+  // ---------- 6. Đơn hàng của tôi ----------
+  const oRow = (code, sub, total, s, tone) => row({ title: code, sub, trail: `<div class="tr"><b>${total}</b>${st(s, tone)}</div>` });
+  const oList = rows([
+    oRow('DH24120017', '02/12 · Python cơ bản + 1 khoá', vnd(1790000), 'Chờ thanh toán', 'o'),
+    oRow('DH24111203', '12/11 · IELTS Foundation 5.0', vnd(2450000), 'Hoàn tất', 'g'),
+    oRow('DH24102011', '20/10 · Mua 500 xu', vnd(49000), 'Hoàn tất', 'g'),
+    oRow('DH24100902', '09/10 · Toán 9 nâng cao', vnd(890000), 'Hoàn tiền', 'p'),
+    oRow('DH24092288', '22/09 · Tiếng Anh 9', vnd(1100000), 'Đã huỷ', 'n'),
+  ]);
+  const oTop = subTop('Đơn hàng của tôi');
+  const oCh = (on) => chips(['Tất cả', 'Chờ thanh toán', 'Hoàn tất', 'Đã huỷ', 'Hoàn tiền'], on);
+  S({
+    grp: 'buy', id: 'orders', no: '6 · P0', cls: 'MyOrdersScreen (mới)', vi: 'Đơn hàng của tôi',
+    note: 'Vào từ Tài khoản và từ ⋯ màn QR. Hàng chip lọc trạng thái; mỗi đơn một dòng: mã đơn, ngày + tên khoá đầu "+ N khoá", tổng tiền và trạng thái 1–2 từ có chấm màu (cam chờ, xanh hoàn tất, xám huỷ). Đơn chờ thanh toán luôn nằm trên cùng.',
+    variants: [
+      { label: 'Có đơn', html: layout({ fixed: oTop + oCh(0), scroll: sec('', oList, { style: 'padding-top:6px' }) }) },
+      { label: 'Lọc chờ', html: layout({ fixed: oTop + oCh(1), scroll: sec('', rows([oRow('DH24120017', '02/12 · Python cơ bản + 1 khoá', vnd(1790000), 'Chờ thanh toán', 'o')]), { style: 'padding-top:6px' }) }) },
+      { label: 'Trống', html: layout({ fixed: oTop, scroll: empty({ icon: 'doc', title: 'Chưa có đơn hàng', text: 'Đơn mua khoá và mua xu sẽ hiện ở đây.', action: 'Khám phá khoá học' }) }) },
+      { label: 'Lỗi', html: layout({ fixed: oTop, scroll: err('Không tải được đơn hàng') }) },
+    ],
+  });
+
+  // ---------- 7. Chi tiết đơn ----------
+  const head = (s, tone) => `<div class="hrow" style="padding-bottom:2px"><div style="flex:1"><span style="margin:0 0 4px">Đơn DH24120017</span><div class="bignum">${vnd(1790000).replace(' đ', '')}<small>đ</small></div></div>${st(s, tone)}</div>`;
+  const dItems = sec('Khoá học', rows([
+    row({ lead: cov('PY', 215), title: 'Lập trình Python cơ bản', sub: `Lớp PY-12 · T3, T5 19:00<span class="pz">${vnd(1200000)}</span>` }),
+    row({ lead: cov('TO', 150), title: 'Toán 9 nâng cao', sub: `Tự học<span class="pz">${vnd(890000)}</span>` }),
+  ]));
+  const money = sec('Thanh toán', kv('Tạm tính', vnd(2090000)) + kv('Voucher FX30-K7QM', `<span style="color:var(--ok)">−${vnd(300000)}</span>`) + kv('Phí', '0 đ') + kv('Phương thức', 'VietQR'));
+  const tlx = (arr) => sec('Mốc thời gian', `<div class="tlh">${arr.map(([t, s, c]) => `<div class="e ${c || ''}"><b>${t}</b><span>${s}</span></div>`).join('')}</div>`);
+  S({
+    grp: 'buy', id: 'order', no: '7 · P0', cls: 'OrderDetailScreen (mới)', vi: 'Chi tiết đơn',
+    note: 'Đầu màn: mã đơn, tổng tiền to, trạng thái. Sau đó khoá + lớp, bảng tiền (voucher, phí, phương thức) và mốc thời gian dạng chấm dọc. Đơn chờ: đáy "Thanh toán tiếp" (mở lại màn QR, dùng intent cũ nếu còn hạn) + "Huỷ đơn". Đơn xong/huỷ không có đáy.',
+    variants: [
+      { label: 'Chờ', html: layout({ fixed: subTop('Chi tiết đơn', ['copy']), scroll: head('Chờ thanh toán', 'o') + dItems + money + tlx([['Tạo đơn', '02/12 19:02', 'on'], ['Tạo mã VietQR', '02/12 19:03 · hết hạn 19:18', 'on']]), foot: foot(btn('Huỷ đơn', { v: 'sec' }) + btn('Thanh toán tiếp')) }) },
+      { label: 'Hoàn tất', html: layout({ fixed: subTop('Chi tiết đơn', ['copy']), scroll: head('Hoàn tất', 'g') + dItems + money + tlx([['Tạo đơn', '02/12 19:02', 'on'], ['Đã nhận tiền', '02/12 19:07', 'g'], ['Mở khoá học', '02/12 19:07', 'g']]) }) },
+      { label: 'Đã huỷ', html: layout({ fixed: subTop('Chi tiết đơn', ['copy']), scroll: head('Đã huỷ', 'n') + dItems + money + tlx([['Tạo đơn', '02/12 19:02', 'on'], ['Huỷ đơn', '02/12 19:30 · bạn huỷ', 'r']]) }) },
+    ],
+  });
+
+  // ---------- 8. Kho voucher ----------
+  const vRow = (val, unit, code, cond, exp, act, tone = '') => row({ lead: `<div class="tm" style="width:52px;color:var(--${tone || 'p'})">${val}<small>${unit}</small></div>`, title: code, sub: `${cond}<br>${exp}`, trail: act });
+  const pub = rows([
+    vRow('30%', 'tối đa 300K', 'FX30-K7QM', 'Mọi khoá từ 500.000 đ', 'Hết hạn 31/12', btn('Lưu', { sm: true, v: 'ton' })),
+    vRow('50K', 'giảm', 'NEWBIE50', 'Đơn đầu tiên', 'Còn 120 lượt', `<span class="st g">${I('check', 'width:14px;height:14px')}Đã lưu</span>`),
+    vRow('20%', 'tối đa 200K', 'ENG20-HN01', 'Khoá Tiếng Anh', 'Hết hạn 15/12', btn('Lưu', { sm: true, v: 'ton' })),
+  ]);
+  const mine = rows([
+    vRow('50K', 'giảm', 'NEWBIE50', 'Đơn đầu tiên', 'Không có hạn', btn('Dùng ngay', { sm: true })),
+    vRow('50K', 'đổi xu', 'XU50-2Q8D', 'Mọi khoá', 'Hết hạn 31/12', btn('Dùng ngay', { sm: true })),
+    vRow('200', 'điểm', 'PT200-AB12', '<span style="color:var(--stk)">Khoá từ 500.000 đ</span>', 'Hết hạn 15/01', btn('Dùng ngay', { sm: true, v: 'sec' }), 'stk'),
+    vRow('20%', 'giảm', 'ENG20-OLD', 'Hết hạn 30/11', '', `<span class="st n">Hết hạn</span>`, 'tv').replace('class="r ', 'class="r dis '),
+  ]);
+  const vTop = subTop('Voucher');
+  S({
+    grp: 'buy', id: 'vouchers', no: '8 · P0', cls: 'VoucherHubScreen (thay MyVouchersScreen)', vi: 'Kho voucher',
+    note: 'Gộp "Voucher của tôi" trong Ví thành tab "Đã lưu". Bỏ thẻ vé răng cưa cũ: mỗi voucher là dòng phẳng, mức giảm in đậm ở cột trái, mã + điều kiện + hạn ở giữa, nút bên phải (Lưu/Đã lưu ở Công khai; Dùng ngay ở Đã lưu → mở Xác nhận đơn với mã đã điền). Không đủ điều kiện thì điều kiện màu cam; hết hạn mờ.',
+    variants: [
+      { label: 'Công khai', html: layout({ fixed: vTop + tabs(['Công khai', 'Đã lưu (3)'], 0), scroll: sec('', pub, { style: 'padding-top:6px' }) }) },
+      { label: 'Đã lưu', html: layout({ fixed: vTop + tabs(['Công khai', 'Đã lưu (3)'], 1), scroll: sec('', mine, { style: 'padding-top:6px' }) }) },
+      { label: 'Trống', html: layout({ fixed: vTop + tabs(['Công khai', 'Đã lưu'], 1), scroll: empty({ icon: 'ticket', title: 'Chưa lưu voucher nào', text: 'Lưu voucher ở tab Công khai để dùng khi mua.', pad: 40 }) }) },
+      { label: 'Lỗi', html: layout({ fixed: vTop + tabs(['Công khai', 'Đã lưu'], 0), scroll: err('Không tải được voucher') }) },
+    ],
+  });
+})();
+// ---- screens/20-code.js
+// ===== Học viên: nộp bài code + cuộc thi =====
+(function () {
+  const PY = [
+    '<span class="hk">def</span> <span class="hf">tong_chan</span>(a):',
+    '    s = <span class="hn">0</span>',
+    '    <span class="hk">for</span> x <span class="hk">in</span> a:',
+    '        <span class="hk">if</span> x % <span class="hn">2</span> == <span class="hn">0</span>:',
+    '            s += x',
+    '    <span class="hk">return</span> s',
+    '',
+    'n = <span class="hf">int</span>(<span class="hf">input</span>())',
+    'a = <span class="hf">list</span>(<span class="hf">map</span>(<span class="hf">int</span>, <span class="hf">input</span>().split()))',
+    '<span class="hf">print</span>(tong_chan(a))',
+    '',
+  ];
+  const PYERR = PY.map((l, i) => i === 4 ? '            s += x <span class="hc"># thiếu</span>' : i === 5 ? '    <span class="hk">return</span> s)' : l);
+  const edTop = (title = 'Bài 3 · Tổng các số chẵn', right = timer('Hạn 23:59')) => focusTop(`<div style="flex:1;min-width:0;text-align:center;font:900 14px Nunito;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${title}</div>`, right);
+  const edBar = (tab = 1) => `<div class="tabs" style="position:static">${['Đề bài', 'Code'].map((t, i) => `<span class="${i === tab ? 'on' : ''}">${t}</span>`).join('')}</div>`;
+  const langBar = `<div class="edtop"><span class="lng">Python 3 ${I('expand')}</span><span style="opacity:.6;margin-left:auto">Tự lưu 20:14</span>${I('tune', 'width:18px;height:18px;opacity:.7')}</div>`;
+  const qk = `<div class="qk">${['Tab', '{', '}', '(', ')', '[', ']', ':', ';', '"', "'", '<', '>', '=', '+', '#'].map(k => `<span>${k}</span>`).join('')}</div>`;
+  const out = (title, body, open = true) => `<div class="outp"><div class="oh">${title}${I('expand', open ? 'transform:rotate(180deg)' : '')}</div>${open ? `<div class="ob">${body}</div>` : ''}</div>`;
+  const edFoot = (running = false) => foot(`${sq('stdin')}${btn(running ? '<i class="spin"></i>Đang chạy' : 'Chạy thử', { v: 'sec' })}${btn('Nộp bài')}`);
+  const edCol = (inner) => `<div style="min-height:100%;display:flex;flex-direction:column;background:#121725">${inner}</div>`;
+  const ed = ({ code = PY, cur = 9, errL = -1, outHtml = '', running = false, overlay = '' }) => layout({ fixed: edTop() + edBar(1), scroll: edCol(langBar + codeView(code, { cur, err: errL })), foot: (outHtml || '') + qk + edFoot(running), overlay });
+  const sample = `<div style="display:flex;gap:8px;margin-bottom:6px">${chip('Mẫu 1 · Đúng', 'g')}${chip('Mẫu 2 · Đúng', 'g')}</div>${kv('Thời gian', '12 ms')}${kv('Bộ nhớ', '3,1 MB')}<div class="mt" style="margin-top:4px">Input</div>${mono('5\n1 2 3 4 6')}<div class="mt">Output</div>${mono('12')}`;
+  const problem = layout({ fixed: edTop() + edBar(0), scroll: `<div class="art"><h2>Tổng các số chẵn</h2><p>Cho dãy <b>n</b> số nguyên. In ra tổng các số chẵn trong dãy.</p><h3>Input</h3><p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên |aᵢ| ≤ 10⁹.</p><h3>Output</h3><p>Một số nguyên là tổng.</p><h3>Ví dụ</h3>${mono('5\n1 2 3 4 6')}${mono('12')}<p class="mt">Giới hạn 1 giây · 256 MB · Hạn nộp 23:59 05/12 · nộp trễ trừ 10%/ngày</p></div>`, foot: foot(btn('Làm bài', { icon: 'code' })) });
+  S({
+    grp: 'code', id: 'editor', no: '9 · P0', cls: 'CodeEditorScreen (mới, dùng chung bài tập lớp / bài học / cuộc thi)', vi: 'Editor làm bài',
+    note: 'Màn tập trung, nền editor tối. Hai tab: Đề bài và Code. Thanh trên editor: chọn ngôn ngữ, giờ tự lưu, cỡ chữ. Ngay trên bàn phím là thanh ký tự nhanh. Đáy: ⌨ input riêng (run-custom), Chạy thử (testcase mẫu), Nộp bài. Kết quả chạy mở thành panel kéo được ở dưới; lỗi biên dịch tô đỏ dòng lỗi. Rời màn khi còn code chưa nộp thì hỏi lại. Xoay ngang được.',
+    variants: [
+      { label: 'Code', html: ed({}) },
+      { label: 'Đề bài', html: problem },
+      { label: 'Đang chạy', html: ed({ running: true }) },
+      { label: 'Chạy mẫu', html: ed({ outHtml: out('Chạy thử · 2/2 mẫu đúng', sample) }) },
+      { label: 'Lỗi biên dịch', html: ed({ code: PYERR, cur: -1, errL: 5, outHtml: out('<span style="color:var(--err)">Lỗi biên dịch</span>', mono('File "main.py", line 6\n    return s)\n            ^\nSyntaxError: unmatched \')\'', 'r')) }) },
+      { label: 'Input riêng', html: ed({ outHtml: out('Chạy với input riêng', `<div class="fld" style="margin:0"><div class="in ta" style="font-family:ui-monospace,Menlo,monospace">3\n-2 7 10</div></div><div style="display:flex;justify-content:flex-end;margin:6px 0">${btn('Chạy', { sm: true, icon: 'play' })}</div><div class="mt">Output · 9 ms</div>${mono('8')}`) }) },
+      { label: 'Rời màn', html: ed({ overlay: sheet({ icon: 'info', tone: 'o', title: 'Thoát khi chưa nộp?', text: 'Code được lưu trên máy này, chưa được chấm.', actions: `<div style="display:flex;gap:10px">${btn('Ở lại', { v: 'sec', style: 'flex:1' })}${btn('Thoát', { style: 'flex:1' })}</div>` }) }) },
+    ],
+  });
+
+  // ---------- 10. Kết quả nộp ----------
+  const tc = (n, ok, ms, hidden = false) => row({ lead: `<span class="ltr ${ok ? 'g' : ''}" style="${ok ? '' : 'border-color:var(--err);color:var(--err)'}">${n}</span>`, title: hidden ? 'Test ẩn' : `Test ${n}`, sub: ok ? `${ms} ms` : 'Sai kết quả', trail: ok ? st('Đạt', 'g') : st('Sai', 'r') });
+  const failOpen = `<div style="padding:0 0 8px 43px"><div class="mt">Input</div>${mono('4\n-2 -4 1 3')}<div class="mt">Mong đợi</div>${mono('-6')}<div class="mt">Thực tế</div>${mono('6', 'r')}</div>`;
+  const resTop = subTop('Kết quả nộp');
+  const verdict = (v, tone, sub) => `<div class="verd"><div class="v ${tone}">${v}</div><p>${sub}</p></div>`;
+  const stats = (sc, pass, late) => stat4([[sc, 'Điểm'], [pass, 'Test đạt'], ['12 ms', 'Lâu nhất']]) + (late ? `<div style="text-align:center;padding-top:10px">${chip(late, 'o')}</div>` : '');
+  const resFoot = foot(btn('Lịch sử nộp', { v: 'sec' }) + btn('Sửa code'));
+  S({
+    grp: 'code', id: 'sub-result', no: '10 · P0', cls: 'SubmissionResultScreen (mới)', vi: 'Kết quả nộp',
+    note: 'Verdict to ở giữa (xanh Accepted, đỏ Wrong Answer/Runtime Error, cam Time Limit), dưới là 3 số inline: điểm, test đạt/tổng, thời gian. Nộp trễ có chip "Nộp trễ −10%". Danh sách test: test thường bấm mở input/mong đợi/thực tế; test ẩn chỉ hiện Đạt/Sai. Lỗi biên dịch thay danh sách bằng compile output.',
+    variants: [
+      { label: 'Accepted', html: layout({ fixed: resTop, scroll: verdict('Accepted', 'g', 'Python 3 · nộp lúc 20:16 05/12') + stats('100', '10/10', '') + sec('Testcase', rows([tc(1, true, 8), tc(2, true, 12), tc(3, true, 9), tc(4, true, 11, true)])), foot: resFoot }) },
+      { label: 'Wrong Answer', html: layout({ fixed: resTop, scroll: verdict('Wrong Answer', 'r', 'Python 3 · nộp lúc 20:16 06/12') + stats('72', '8/10', 'Nộp trễ 1 ngày · −10%') + sec('Testcase', rows([tc(1, true, 8), tc(2, false)]) + failOpen + rows([tc(3, true, 9), tc(4, false, 0, true)])), foot: resFoot }) },
+      { label: 'Time Limit', html: layout({ fixed: resTop, scroll: verdict('Time Limit Exceeded', 'o', 'Python 3 · test 7 chạy quá 1 giây') + stats('60', '6/10', '') + sec('Testcase', rows([tc(6, true, 640), row({ lead: '<span class="ltr" style="border-color:var(--stk);color:var(--stk)">7</span>', title: 'Test 7', sub: '> 1000 ms', trail: st('Quá giờ', 'o') })])), foot: resFoot }) },
+      { label: 'Lỗi biên dịch', html: layout({ fixed: resTop, scroll: verdict('Compilation Error', 'r', 'Không chấm được, chưa tính lượt nộp') + sec('Compile output', mono('File "main.py", line 6\n    return s)\n            ^\nSyntaxError: unmatched \')\'', 'r')), foot: foot(btn('Sửa code')) }) },
+      { label: 'Đang chấm', html: layout({ fixed: resTop, scroll: `<div class="empty" style="padding-top:90px"><i class="spin" style="width:36px;height:36px;border-width:4px;display:block;margin:0 auto"></i><h4>Đang chấm…</h4><p>Chạy 10 testcase, thường dưới 10 giây.</p></div>` }) },
+    ],
+  });
+
+  // ---------- 11. Lịch sử bài nộp ----------
+  const hRow = (t, d, v, tone, sub, sc) => row({ lead: tm(t, d), title: `<span style="color:var(--${tone})">${v}</span>`, sub, trail: trv(sc) + `<span class="ch">${I('chev')}</span>` });
+  const hList = rows([
+    hRow('20:16', '06/12', 'Wrong Answer', 'err', 'Python 3 · 8/10 test · trễ −10%', '72'),
+    hRow('19:02', '05/12', 'Compilation Error', 'err', 'Python 3', '—'),
+    hRow('21:40', '04/12', 'Accepted', 'ok', 'C++ 17 · 10/10 test', '100'),
+  ]);
+  const hTop = subTop('Lịch sử nộp');
+  const hHead = `<div class="hrow" style="padding-bottom:6px"><div><div class="bignum">100</div><span>Điểm cao nhất</span></div><div><div class="bignum">3</div><span>Lần nộp</span></div></div>`;
+  S({
+    grp: 'code', id: 'sub-history', no: '11 · P0', cls: 'SubmissionHistoryScreen (mới)', vi: 'Lịch sử bài nộp',
+    note: 'Đầu màn hai số inline: điểm cao nhất (điểm được tính) và số lần nộp. Mỗi lần nộp một dòng: giờ/ngày ở cột trái, verdict tô màu, ngôn ngữ + test đạt + trễ, điểm bên phải. Bấm mở xem lại code chỉ đọc, có nút "Mở trong editor".',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: hTop, scroll: hHead + sec('', hList) }) },
+      { label: 'Xem code', html: layout({ fixed: subTop('Lần nộp 06/12 20:16', ['copy']), scroll: `<div style="padding:10px 18px 8px;display:flex;gap:8px;align-items:center">${st('Wrong Answer', 'r')}<span class="mt">Python 3 · 72 điểm</span></div>` + edCol(codeView(PY)), foot: foot(btn('Xem kết quả', { v: 'sec' }) + btn('Mở trong editor')) }) },
+      { label: 'Trống', html: layout({ fixed: hTop, scroll: empty({ icon: 'code', title: 'Chưa nộp lần nào', action: 'Làm bài' }) }) },
+    ],
+  });
+
+  // ---------- 12. Phòng thi lập trình ----------
+  const pRow = (L, title, sub, s, tone, done) => row({ lead: `<span class="ltr ${done ? 'g' : ''}">${L}</span>`, title, sub, trail: `<div class="tr"><b>${s}</b></div>${I('chev', 'width:18px;height:18px;color:var(--tv)')}`.replace('<b>', `<b style="color:var(--${tone})">`) });
+  const room = (late = false) => `<div class="hrow" style="justify-content:space-between;padding-bottom:4px"><div><div class="cdbig ${late ? 'er' : ''}">${late ? '00:04:12' : '01:12:40'}</div><span>Thời gian còn lại</span></div><div style="text-align:right"><div class="bignum">150<small>/300</small></div><span>Điểm hiện tại</span></div></div>`
+    + sec('Đề thi', rows([
+      pRow('A', 'Tổng các số chẵn', 'Dễ · 100 điểm · 1 s · 256 MB', 'Đã đạt', 'ok', true),
+      pRow('B', 'Dãy con tăng dài nhất', 'Trung bình · 100 điểm · 2 s', '50/100', 'stk'),
+      pRow('C', 'Đường đi ngắn nhất', 'Khó · 100 điểm · 2 s · 512 MB', 'Chưa nộp', 'tv'),
+    ]));
+  const cTop = subTop('Olympic Tin 10 · Vòng 1');
+  const intro = layout({ fixed: cTop, scroll: `<div class="hrow"><div><div class="bignum">90<small>phút</small></div><span>Thời gian làm</span></div><div><div class="bignum">3</div><span>Đề</span></div><div><div class="bignum">300</div><span>Điểm tối đa</span></div></div>` + sec('Luật thi', `<div class="art" style="padding:0"><ul><li>Đồng hồ chạy từ lúc bấm Bắt đầu, không tạm dừng.</li><li>Nộp nhiều lần, lấy lần điểm cao nhất mỗi đề.</li><li>Hết giờ thì bài tự kết thúc.</li></ul></div>`), foot: foot(btn('Bắt đầu')) });
+  S({
+    grp: 'code', id: 'contest-room', no: '12 · P1', cls: 'CodeContestRoomScreen (mới)', vi: 'Phòng thi lập trình',
+    note: 'Trước khi thi: 3 số (thời gian, số đề, điểm tối đa) + luật, nút Bắt đầu (POST …/code/start). Trong phòng: đồng hồ đếm ngược to bên trái (đỏ khi còn dưới 5 phút), điểm hiện tại bên phải; mỗi đề một dòng có chữ cái, độ khó, điểm, giới hạn, trạng thái. Bấm đề mở editor (màn 9). Đáy "Kết thúc bài thi" có xác nhận; sau đó sang kết quả cuộc thi đã có.',
+    variants: [
+      { label: 'Trước khi thi', html: intro },
+      { label: 'Đang thi', html: layout({ fixed: cTop, scroll: room(), foot: foot(btn('Kết thúc bài thi', { v: 'sec' })) }) },
+      { label: 'Sắp hết giờ', html: layout({ fixed: cTop, scroll: room(true), foot: foot(btn('Kết thúc bài thi', { v: 'sec' })) }) },
+      { label: 'Xác nhận kết thúc', html: layout({ fixed: cTop, scroll: room(), foot: foot(btn('Kết thúc bài thi', { v: 'sec' })), overlay: sheet({ icon: 'flag', tone: 'o', title: 'Kết thúc bài thi?', text: 'Còn 01:12:40 và 1 đề chưa nộp. Sau khi kết thúc không nộp thêm được.', actions: `<div style="display:flex;gap:10px">${btn('Làm tiếp', { v: 'sec', style: 'flex:1' })}${btn('Kết thúc', { v: 'dng', style: 'flex:1' })}</div>` }) }) },
+    ],
+  });
+})();
+// ---- screens/30-other.js
+// ===== Học viên: các màn khác =====
+(function () {
+  // ---------- 13. Sheet báo cáo ----------
+  const reasons = (on) => rows(['Spam hoặc quảng cáo', 'Nội dung không phù hợp', 'Vi phạm bản quyền', 'Quấy rối, xúc phạm', 'Lý do khác'].map((t, i) => row({ lead: rdo(i === on), title: t, cls: i === on ? 'sel' : '' })));
+  const behind = layout({ fixed: subTop('Diễn đàn', ['more']), scroll: sec('', rows([row({ lead: av('TK', 'o'), title: 'Trần Khoa', sub: 'Có ai có đề thi thử Toán 10 không? Inbox mình bán giá rẻ…' }), row({ lead: av('LM', 'g'), title: 'Lê Mai', sub: 'Bài 4 chương 2 mọi người làm ra bao nhiêu?' })])) });
+  S({
+    grp: 'other', id: 'report', no: '13 · P0', cls: 'ReportSheet (mới)', vi: 'Sheet báo cáo vi phạm',
+    note: 'Một sheet dùng chung, mở từ ⋯ trên khoá học, đánh giá, bài diễn đàn, hồ sơ người dùng (reported_type: course | review | discussion | user). Chọn 1 lý do (bắt buộc), mô tả không bắt buộc, Gửi → đóng sheet + thông báo ngắn "Đã gửi báo cáo". Báo trùng thì nói "Bạn đã báo cáo nội dung này".',
+    variants: [
+      { label: 'Chọn lý do', html: behind + bsheet({ title: 'Báo cáo bài viết', sub: 'Quản trị viên sẽ xem xét, người bị báo cáo không biết bạn là ai.', body: reasons(0) + fld('Mô tả thêm', 'Không bắt buộc', { ph: true, ta: true }), act: btn('Gửi báo cáo') }) },
+      { label: 'Chưa chọn', html: behind + bsheet({ title: 'Báo cáo bài viết', body: reasons(-1), act: btn('Gửi báo cáo', { style: 'opacity:.45' }) }) },
+      { label: 'Đã gửi', html: behind + toast('Đã gửi báo cáo') },
+      { label: 'Đã báo trước', html: behind + bsheet({ title: 'Báo cáo bài viết', body: note({ tone: 'o', icon: 'info', text: 'Bạn đã báo cáo bài viết này ngày 01/12. Xem tiến độ ở Cài đặt → Báo cáo của tôi.' }), act: btn('Đóng', { v: 'sec' }) }) },
+    ],
+  });
+
+  // ---------- 14. Báo cáo của tôi ----------
+  const rRow = (obj, name, why, d, s, tone) => row({ title: name, sub: `${obj} · ${why} · ${d}`, trail: st(s, tone) });
+  const rTop = subTop('Báo cáo của tôi');
+  S({
+    grp: 'other', id: 'my-reports', no: '14 · P0', cls: 'MyReportsScreen (mới)', vi: 'Báo cáo của tôi',
+    note: 'Cài đặt → Báo cáo của tôi. Mỗi báo cáo một dòng: tên đối tượng, loại · lý do · ngày, trạng thái (Chờ xem, Đang xem, Đã xử lý, Bỏ qua). Chi tiết: thông tin báo cáo + ghi chú của quản trị (nếu có).',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: rTop, scroll: sec('', rows([
+        rRow('Bài diễn đàn', '"Có ai có đề thi thử Toán 10…"', 'Spam', '02/12', 'Chờ xem', 'o'),
+        rRow('Người dùng', 'Trần Khoa', 'Quấy rối', '28/11', 'Đang xem', 'p'),
+        rRow('Đánh giá', 'Đánh giá khoá IELTS 5.0', 'Không phù hợp', '15/11', 'Đã xử lý', 'g'),
+        rRow('Khoá học', 'Toán 9 cấp tốc', 'Bản quyền', '02/11', 'Bỏ qua', 'n'),
+      ]), { style: 'padding-top:6px' }) }) },
+      { label: 'Chi tiết', html: layout({ fixed: subTop('Báo cáo'), scroll: `<div class="hrow" style="padding-bottom:6px"><div style="flex:1"><span style="margin:0 0 4px">Đánh giá · gửi 15/11</span><div class="ttl2">Đánh giá khoá IELTS 5.0</div></div>${st('Đã xử lý', 'g')}</div>` + sec('', kv('Lý do', 'Không phù hợp') + kv('Mô tả', 'Lời lẽ xúc phạm giáo viên')) + sec('Phản hồi của quản trị', `<p style="margin:0;font-size:13px;line-height:1.55">Đã ẩn đánh giá và cảnh cáo người viết. Cảm ơn bạn đã báo cáo.</p><p class="mt" style="margin-top:6px">17/11 · Quản trị viên</p>`) }) },
+      { label: 'Trống', html: layout({ fixed: rTop, scroll: empty({ icon: 'flag', title: 'Bạn chưa gửi báo cáo nào' }) }) },
+    ],
+  });
+
+  // ---------- 15. Chỉnh sửa portfolio ----------
+  const pTop = subTop('Sửa portfolio', ['ai']);
+  const pTabs = (on) => tabs(['Thông tin', 'Dự án', 'Kỹ năng', 'Kinh nghiệm'], on);
+  const pInfo = `<div class="sec">${fld('Tiêu đề', 'Học sinh yêu lập trình Python')}${fld('Giới thiệu', 'Mình đang học lớp 10, thích làm game nhỏ và tự động hoá bài tập…', { ta: true, hint: '86/500' })}${fld('Link GitHub', 'github.com/minhanh')}${fld('Email liên hệ', 'Không bắt buộc', { ph: true })}</div>`;
+  const pProj = sec('', rows([
+    row({ lead: cov('G', 280), title: 'Game rắn săn mồi', sub: 'Python, Pygame · 2026', trail: `<span class="cpb" style="color:var(--tv)">${I('more')}</span>` }),
+    row({ lead: cov('BT', 30), title: 'Bot chấm bài tập Toán', sub: 'Python · 2026', trail: `<span class="cpb" style="color:var(--tv)">${I('more')}</span>` }),
+  ]) + `<div style="padding:10px 0">${btn('Thêm dự án', { v: 'sec', sm: true, icon: 'plus', style: 'width:fit-content' })}</div>`, { style: 'padding-top:6px' });
+  const pSkill = `<div class="sec">${['Python', 'Pygame', 'Git', 'Toán rời rạc'].map(s => `<span class="sk2">${s}${I('close')}</span>`).join('')}${fldBtn('Thêm kỹ năng', 'Ví dụ: SQL', 'Thêm', { ph: true })}</div>`;
+  const pExp = sec('', rows([row({ title: 'CLB Tin học THPT Chu Văn An', sub: 'Thành viên · 09/2025 – nay', trail: `<span class="cpb" style="color:var(--tv)">${I('more')}</span>` }), row({ title: 'Olympic Tin 10 · Vòng 1', sub: 'Giải Ba · 12/2026', trail: `<span class="cpb" style="color:var(--tv)">${I('more')}</span>` })]) + `<div style="padding:10px 0">${btn('Thêm kinh nghiệm', { v: 'sec', sm: true, icon: 'plus', style: 'width:fit-content' })}</div>`, { style: 'padding-top:6px' });
+  const pFoot = foot(btn('Lưu'));
+  S({
+    grp: 'other', id: 'portfolio-edit', no: '15 · P1', cls: 'PortfolioEditScreen (mới)', vi: 'Chỉnh sửa portfolio',
+    note: 'Mở từ màn portfolio (bỏ dữ liệu mẫu, đọc GET /portfolio/me). Bốn tab gạch chân. Dự án và kinh nghiệm là dòng phẳng, ⋯ để sửa/xoá, nút "Thêm" mở form con. Kỹ năng là chip có ✕. Một nút Lưu chung (PUT /portfolio/me); rời màn khi chưa lưu thì hỏi lại. Nút ✦ trên thanh mở trợ lý AI.',
+    variants: [
+      { label: 'Thông tin', html: layout({ fixed: pTop + pTabs(0), scroll: pInfo, foot: pFoot }) },
+      { label: 'Dự án', html: layout({ fixed: pTop + pTabs(1), scroll: pProj, foot: pFoot }) },
+      { label: 'Kỹ năng', html: layout({ fixed: pTop + pTabs(2), scroll: pSkill, foot: pFoot }) },
+      { label: 'Kinh nghiệm', html: layout({ fixed: pTop + pTabs(3), scroll: pExp, foot: pFoot }) },
+      { label: 'Đã lưu', html: layout({ fixed: pTop + pTabs(0), scroll: pInfo, foot: pFoot }) + toast('Đã lưu portfolio') },
+    ],
+  });
+
+  // ---------- 16. Trợ lý AI portfolio ----------
+  const sugg = `<div class="bub" style="max-width:88%"><b style="display:block;margin-bottom:4px">Gợi ý phần Giới thiệu</b>Học sinh lớp 10 đam mê Python, đã tự làm game rắn săn mồi và bot chấm bài Toán. Mong muốn học thêm về AI và tham gia các cuộc thi lập trình.<div style="margin-top:8px">${btn('Áp vào bản nháp', { sm: true, v: 'ton', style: 'width:fit-content' })}</div></div>`;
+  const aiTop = subTop('Trợ lý portfolio');
+  const quota = (n) => `<div class="banner">${I('ai')}<div><b>Còn ${n}/10 lượt</b>Làm mới lúc 21:00</div></div>`;
+  const input = (dis = false) => `<div class="foot"><div class="in ph2" style="flex:1;border:1.5px solid var(--o);border-radius:12px;padding:11px 12px;font-size:13px;${dis ? 'opacity:.5' : ''}">${dis ? 'Đã hết lượt' : 'Hỏi trợ lý…'}</div>${sq('send')}</div>`;
+  const chat = day('Hôm nay') + bub('Viết giúp mình đoạn giới thiệu ngắn, mình học lớp 10, thích Python.', true, '20:31') + sugg + bub('Cho thêm 1 dự án nữa được không?', true, '20:33');
+  S({
+    grp: 'other', id: 'portfolio-ai', no: '16 · P1', cls: 'PortfolioAssistantScreen (mới)', vi: 'Trợ lý AI cho portfolio',
+    note: 'Chat với AI (POST /portfolio/chat). Gợi ý của AI có nút "Áp vào bản nháp", áp xong quay về màn sửa với trường đã điền, chưa lưu. Dải mảnh trên cùng báo lượt còn lại (10 lượt mỗi khoảng thời gian); hết lượt thì khoá ô nhập và nói giờ làm mới.',
+    variants: [
+      { label: 'Đang chat', html: layout({ fixed: aiTop + quota(7), scroll: `<div style="padding:8px 14px;display:flex;flex-direction:column;gap:8px">${chat}</div>`, foot: input() }) },
+      { label: 'Mở đầu', html: layout({ fixed: aiTop + quota(10), scroll: empty({ icon: 'ai', tone: 'p', title: 'Trợ lý viết portfolio', text: 'Hỏi để được gợi ý giới thiệu, mô tả dự án, kỹ năng.', pad: 40 }) + `<div class="fc" style="flex-wrap:wrap;justify-content:center"><span>Viết phần giới thiệu</span><span>Mô tả dự án game</span><span>Gợi ý kỹ năng</span></div>`, foot: input() }) },
+      { label: 'Hết lượt', html: layout({ fixed: aiTop + `<div class="banner" style="background:var(--stkc);color:var(--stk)">${I('clock')}<div><b>Hết 10 lượt</b>Dùng tiếp lúc 21:00</div></div>`, scroll: `<div style="padding:8px 14px;display:flex;flex-direction:column;gap:8px">${chat}</div>`, foot: input(true) }) },
+    ],
+  });
+
+  // ---------- 17. Mua xu ----------
+  const pkg = (on, xu, bonus, price, old, tag) => row({ lead: rdo(on), title: `<span style="font:900 16px Nunito">${xu} xu</span>`, sub: [bonus ? `<span style="color:var(--ok);font-weight:800">+${bonus} xu thưởng</span>` : '', tag || ''].filter(Boolean).join(' · '), trail: `<div class="tr"><b>${price}</b>${old ? `<s>${old}</s>` : ''}</div>`, cls: on ? 'sel' : '' });
+  const pkgs = (on) => rows([
+    pkg(on === 0, '100', '', vnd(10000), ''),
+    pkg(on === 1, '500', '50', vnd(45000), vnd(50000), chip('Phổ biến', 'p')),
+    pkg(on === 2, '1.000', '150', vnd(85000), vnd(100000), '−15%'),
+    pkg(on === 3, '5.000', '1.000', vnd(399000), vnd(500000), '−20%'),
+  ]);
+  const bal = `<div class="hrow" style="padding-bottom:4px"><div><div class="bignum">1.250<small>xu</small></div><span>Số dư hiện tại</span></div></div>`;
+  const cTop = subTop('Mua xu', ['clock']);
+  S({
+    grp: 'other', id: 'buy-coins', no: '17 · P1', cls: 'CoinPurchaseScreen (mới)', vi: 'Mua xu',
+    note: 'Ví → Mua xu. Bỏ lưới thẻ gói: mỗi gói là dòng chọn tròn (số xu to, xu thưởng xanh, nhãn nổi bật/% giảm, giá + giá gốc gạch). Đáy: gói đã chọn + Thanh toán → POST /coins/purchases → màn QR (màn 4) → verify. Nút đồng hồ trên thanh = lịch sử mua.',
+    variants: [
+      { label: 'Chọn gói', html: layout({ fixed: cTop, scroll: bal + sec('Chọn gói', pkgs(1)), foot: payFoot('Thanh toán', vnd(45000), '550 xu') }) },
+      { label: 'Lịch sử mua', html: layout({ fixed: subTop('Lịch sử mua xu'), scroll: sec('', rows([row({ lead: tm('20/10', '2026'), title: '500 + 50 xu', sub: 'DH24102011', trail: `<div class="tr"><b>${vnd(45000)}</b>${st('Đã cộng', 'g')}</div>` }), row({ lead: tm('02/12', '2026'), title: '1.000 + 150 xu', sub: 'DH24120031', trail: `<div class="tr"><b>${vnd(85000)}</b>${st('Chờ thanh toán', 'o')}</div>` })]), { style: 'padding-top:6px' }) }) },
+      { label: 'Lỗi', html: layout({ fixed: cTop, scroll: err('Không tải được gói xu') }) },
+    ],
+  });
+
+  // ---------- 18. Tặng xu ----------
+  const gTop = subTop('Tặng xu');
+  const gForm = (amt = '100') => `<div class="sec" style="padding-top:12px"><div class="mt" style="margin-bottom:6px">Người nhận</div>${rows([row({ lead: av('LM', 'g'), title: 'Lê Mai', sub: '@lemai · bạn bè', trail: lnk('Đổi') })])}</div><div class="sec" style="padding-top:8px">${fld('Số xu', `<span style="font:900 18px Nunito">${amt}</span>`, { hint: 'Số dư 1.250 xu · còn lại sau khi tặng 1.150 xu' })}<div class="fc" style="padding:0 0 10px">${['50', '100', '200', '500'].map(v => `<span class="${v === amt ? 'on' : ''}">${v}</span>`).join('')}</div>${fld('Lời nhắn', 'Chúc mừng sinh nhật nhé!', { ta: true })}</div>`;
+  S({
+    grp: 'other', id: 'gift-coins', no: '18 · P1', cls: 'CoinGiftScreen (mới)', vi: 'Tặng xu',
+    note: 'Mở từ hồ sơ bạn bè (điền sẵn người nhận) hoặc Ví (chọn người). Số xu nhập tay hoặc chọn nhanh, dưới ô ghi số dư còn lại. Bấm Tặng → hỏi xác nhận → POST /coins/gift → màn xong hiện số dư mới. Không đủ xu thì báo đỏ ngay dưới ô và khoá nút.',
+    variants: [
+      { label: 'Nhập', html: layout({ fixed: gTop, scroll: gForm(), foot: foot(btn('Tặng 100 xu')) }) },
+      { label: 'Xác nhận', html: layout({ fixed: gTop, scroll: gForm(), foot: foot(btn('Tặng 100 xu')), overlay: sheet({ icon: 'gift', tone: 'o', title: 'Tặng 100 xu cho Lê Mai?', text: 'Không hoàn lại được sau khi tặng.', actions: `<div style="display:flex;gap:10px">${btn('Huỷ', { v: 'sec', style: 'flex:1' })}${btn('Tặng', { style: 'flex:1' })}</div>` }) }) },
+      { label: 'Không đủ xu', html: layout({ fixed: gTop, scroll: gForm('2000').replace('Số dư 1.250 xu · còn lại sau khi tặng 1.150 xu', '<span style="color:var(--err);font-weight:700">Không đủ xu, số dư 1.250 xu</span>').replace('<div class="in', '<div class="in er'), foot: foot(btn('Tặng 2.000 xu', { style: 'opacity:.45' })) }) },
+      { label: 'Xong', html: layout({ fixed: focusTop(), scroll: `<div class="empty" style="padding-top:70px"><span class="bdg g" style="width:64px;height:64px;border-radius:20px">${I('check', 'width:32px;height:32px')}</span><h4 style="font-size:20px">Đã tặng 100 xu</h4><p>Lê Mai sẽ nhận thông báo.</p></div><div class="hrow" style="justify-content:center"><div style="text-align:center"><div class="bignum">1.150<small>xu</small></div><span>Số dư mới</span></div></div>`, foot: foot(btn('Xong')) }) },
+    ],
+  });
+
+  // ---------- 19. Lịch sử quiz ----------
+  const qRow = (title, course, d, sc, tone) => row({ title, sub: `${course} · ${d}`, trail: `<div class="tr"><b style="color:var(--${tone})">${sc}</b></div>${I('chev', 'width:18px;height:18px;color:var(--tv)')}` });
+  S({
+    grp: 'other', id: 'quiz-history', no: '19 · P1', cls: 'QuizHistoryScreen (mới)', vi: 'Lịch sử quiz',
+    note: 'Hồ sơ → Lịch sử quiz. Hai số inline ở đầu (số lần làm, điểm TB). Mỗi lần làm: tên quiz, khoá · ngày, điểm bên phải theo màu (≥8 xanh, 5–8 cam, <5 đỏ). Bấm mở màn kết quả quiz đã có.',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: subTop('Lịch sử quiz'), scroll: `<div class="hrow"><div><div class="bignum">24</div><span>Lần làm</span></div><div><div class="bignum">7,8</div><span>Điểm TB</span></div></div>` + chips(['Tất cả khoá', 'Python cơ bản', 'IELTS 5.0']) + sec('', rows([qRow('Vòng lặp for', 'Python cơ bản', '02/12', '9/10', 'ok'), qRow('Listening Part 2', 'IELTS 5.0', '30/11', '6,5/10', 'stk'), qRow('Hàm và tham số', 'Python cơ bản', '28/11', '4/10', 'err'), qRow('Biến và kiểu dữ liệu', 'Python cơ bản', '21/11', '10/10', 'ok')]), { style: 'padding-top:4px' }) }) },
+      { label: 'Trống', html: layout({ fixed: subTop('Lịch sử quiz'), scroll: empty({ icon: 'doc', title: 'Chưa làm quiz nào' }) }) },
+    ],
+  });
+
+  // ---------- 20. Đánh giá buổi học ----------
+  const eRow = (title, d, kind, sc, band, tone) => row({ lead: tm(d.split(' ')[0], d.split(' ')[1]), title, sub: kind, trail: `<div class="tr"><b>${sc}</b>${st(band, tone)}</div>` });
+  const evList = sec('', rows([
+    eRow('Python · Buổi 8: Vòng lặp', '02/12 T3', 'Livestream · 90 phút', '86', 'Tốt', 'g'),
+    eRow('IELTS · Listening Part 2', '30/11 CN', 'Video · 42 phút', '71', 'Khá', 'p'),
+    eRow('Python · Buổi 7: Điều kiện', '28/11 T5', 'Livestream · 90 phút', '54', 'Cần cố gắng', 'o'),
+  ]), { style: 'padding-top:4px' });
+  S({
+    grp: 'other', id: 'evals', no: '20 · P1', cls: 'SessionEvaluationsScreen (mới)', vi: 'Đánh giá buổi học',
+    note: 'Danh sách đánh giá AI sau mỗi buổi video/livestream (GET /me/session-evaluations). Đầu màn: điểm TB 30 ngày + số buổi. Mỗi buổi: ngày ở cột trái, tiêu đề, loại + thời lượng, điểm tổng + mức (band) bên phải.',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: subTop('Đánh giá buổi học'), scroll: `<div class="hrow"><div><div class="bignum">74</div><span>Điểm TB 30 ngày</span></div><div><div class="bignum">12</div><span>Buổi đã đánh giá</span></div></div>` + evList }) },
+      { label: 'Trống', html: layout({ fixed: subTop('Đánh giá buổi học'), scroll: empty({ icon: 'trend', title: 'Chưa có đánh giá', text: 'Đánh giá xuất hiện sau khi bạn học xong một buổi video hoặc livestream.' }) }) },
+    ],
+  });
+
+  // ---------- 21. Chi tiết đánh giá ----------
+  const b5 = (l, v) => `<div class="b5"><span>${l}</span>${pb(v, v >= 80 ? 'ok' : '')}<b>${v}</b></div>`;
+  const evalBody = `<div class="hrow" style="padding-bottom:2px"><div><div class="bignum">86</div><span>Điểm tổng</span></div><div style="padding-bottom:18px">${st('Tốt', 'g')}</div></div><p class="mt" style="padding:6px 18px 0">Python · Buổi 8: Vòng lặp · Livestream 02/12</p>`
+    + sec('Thành phần', `<div class="bar5">${b5('Tập trung', 88)}${b5('Tương tác', 74)}${b5('Hiểu bài', 90)}${b5('Kỷ luật', 92)}</div>`)
+    + sec('Nhận xét', `<p style="margin:0;font-weight:800">Theo sát bài, hỏi đúng chỗ</p><p style="margin:4px 0 0;font-size:13px;line-height:1.55">Em có mặt gần trọn buổi, trả lời 3/4 câu hỏi nhanh. Nên mở camera khi thảo luận nhóm.</p>`)
+    + sec('Chỉ số', kv('Thời gian hoạt động', '84/90 phút') + kv('Số lần tua', '2') + kv('Vào trễ / ra sớm', '3 phút / 0') + kv('Tin nhắn chat', '6'));
+  S({
+    grp: 'other', id: 'eval-detail', no: '21 · P1', cls: 'SessionEvaluationDetailScreen (mới)', vi: 'Chi tiết đánh giá buổi',
+    note: 'Điểm tổng to + mức, 4 điểm thành phần dạng thanh ngang (tập trung, tương tác, hiểu bài, kỷ luật), tiêu đề + tóm tắt của AI, rồi các chỉ số thô dạng nhãn–giá trị. Không biểu đồ radar, không thẻ.',
+    html: layout({ fixed: subTop('Đánh giá buổi'), scroll: evalBody }),
+  });
+
+  // ---------- 22. Streak ----------
+  const wk = `<div class="week">${[['T2', 'on'], ['T3', 'on'], ['T4', 'fz'], ['T5', 'on'], ['T6', 'on'], ['T7', 'on'], ['CN', '']].map(([d, c]) => `<span class="${c}"><i>${I(c === 'fz' ? 'snow' : c === 'on' ? 'flame' : 'clock')}</i>${d}</span>`).join('')}</div>`;
+  const skBody = (enough = true) => `<div style="text-align:center">${I('flame', 'width:52px;height:52px;color:#E8590C')}<div class="bignum" style="font-size:40px">12<small>ngày</small></div><p class="mt" style="margin-top:4px">Chuỗi hiện tại · dài nhất 30 ngày</p></div>${wk}<div style="padding-top:8px">${kv('Lượt đóng băng', '2 / 3')}${kv('Giá 1 lượt', '200 xu')}${kv('Số dư', enough ? '1.250 xu' : '<span style="color:var(--err)">120 xu</span>')}</div><p class="mt" style="padding-top:6px">Lượt đóng băng giữ chuỗi khi bạn nghỉ một ngày.</p>`;
+  const homeBehind = layout({ fixed: tabTop('Trang chủ', ''), scroll: sec('Học tiếp', rows([row({ lead: cov('PY', 215), title: 'Python cơ bản', sub: 'Bài 9 · Vòng lặp while' })])), navTab: 'home' });
+  S({
+    grp: 'other', id: 'streak', no: '22 · P2', cls: 'StreakSheet (mới)', vi: 'Streak',
+    note: 'Sheet mở khi chạm số chuỗi ở Trang chủ (GET /gamification/streak/me). Số ngày to, dải 7 ngày (lửa = đã học, bông tuyết = dùng đóng băng), lượt đóng băng còn lại, giá lấy từ backend. Mua: POST …/freeze/purchase (có Idempotency-Key). Không đủ xu hoặc đủ 3/3 lượt thì khoá nút và nói lý do.',
+    variants: [
+      { label: 'Mua được', html: homeBehind + bsheet({ body: skBody(), act: btn('Mua 1 lượt · 200 xu', { icon: 'snow' }) }) },
+      { label: 'Không đủ xu', html: homeBehind + bsheet({ body: skBody(false), act: btn('Không đủ xu', { v: 'sec', style: 'opacity:.6' }) + btn('Mua xu') }) },
+      { label: 'Đã mua', html: homeBehind + bsheet({ body: skBody().replace('2 / 3', '3 / 3').replace('1.250 xu', '1.050 xu'), act: btn('Đã đủ 3 lượt', { v: 'sec', style: 'opacity:.6' }) }) + toast('Đã mua 1 lượt đóng băng') },
+    ],
+  });
+})();
+// ---- screens/40-parent.js
+// ===== Phụ huynh (teal, màn con nền trắng + khối tóm tắt) =====
+(function () {
+  const childRow = (who = 'Nguyễn Minh Anh', sub = 'Lớp 10A1 · THPT Chu Văn An') => row({ lead: av('MA', 'g'), title: `Mua cho ${who}`, sub, trail: lnk('Đổi') });
+  const item = (cv, hue, title, cls, price, warn = false) => row({ lead: cov(cv, hue), title, sub: (warn ? `<span style="color:#B4651C;font-weight:700">Chưa chọn lớp</span> · ${lnk('Chọn lớp')}` : `${cls} · ${lnk('Đổi lớp')}`) + `<span class="pz">${price}</span>`, trail: `<span class="cpb" style="color:var(--tv)">${I('close')}</span>` });
+  const buyBody = (warn = false, n = 2) => `<div class="sec" style="padding-top:8px">${rows([childRow()])}</div>`
+    + sec(`Khoá đã chọn (${n}/10)`, rows([
+      item('PY', 215, 'Lập trình Python cơ bản', 'Lớp PY-12 · T3, T5 19:00', vnd(1200000)),
+      item('IE', 25, 'IELTS Foundation 5.0', 'Lớp IE-03 · T7 08:00', vnd(2450000), warn),
+    ]) + `<div style="padding:10px 0 2px">${btn('Thêm khoá', { v: 'sec', sm: true, icon: 'plus', style: 'width:fit-content' })}</div>`)
+    + `<div class="sec">${fldBtn('Mã giảm giá', 'Nhập mã', 'Áp dụng', { ph: true })}${fld('Ghi chú', 'Không bắt buộc', { ph: true, ta: true })}</div>`
+    + sec('', kv('Tạm tính', vnd(3650000)) + kv('<b style="color:var(--t)">Tổng</b>', `<span style="font:900 17px Nunito">${vnd(3650000)}</span>`), { style: 'padding-top:4px' });
+  const top = subTop('Mua khoá cho con');
+  S({
+    grp: 'parent', id: 'p-buy', no: '23 · P0', cssClass: 'par', cls: 'ParentChildCheckoutScreen (mới)', vi: 'Mua khoá cho con',
+    note: 'Phụ huynh không dùng giỏ hàng. Vào từ chi tiết khoá ("Mua cho con", thay "Gợi ý con đăng ký") hoặc từ tab Học phí. Đầu màn chọn con (ẩn "Đổi" khi chỉ 1 con). Khoá đã chọn là dòng phẳng, đổi lớp qua sheet chọn lớp (màn 2), ✕ bỏ bớt, "Thêm khoá" tìm khoá; tối đa 10 khoá (đủ 10 thì ẩn nút). Tạo đơn = POST /parent/children/:id/orders kèm Idempotency-Key, rồi sang màn QR học phí đã có. Chi tiết đơn của con thêm nút "Huỷ đơn" khi đơn còn chờ.',
+    variants: [
+      { label: 'Đủ thông tin', html: layout({ fixed: top, scroll: buyBody(), foot: payFoot('Tạo đơn', vnd(3650000), 'Tổng 2 khoá') }) },
+      { label: 'Thiếu lớp', html: layout({ fixed: top, scroll: buyBody(true), foot: `<div class="foot pf"><div class="tot"><span>Chọn lớp cho 1 khoá</span><b>${vnd(3650000)}</b></div>${btn('Tạo đơn', { style: 'opacity:.45' })}</div>` }) },
+      { label: 'Chọn con', html: layout({ fixed: top, scroll: buyBody(), foot: payFoot('Tạo đơn', vnd(3650000)) }) + bsheet({ title: 'Mua cho con nào?', body: rows([row({ lead: rdo(true), title: 'Nguyễn Minh Anh', sub: 'Lớp 10A1', cls: 'sel' }), row({ lead: rdo(false), title: 'Nguyễn Gia Bảo', sub: 'Lớp 7B' })]), act: btn('Chọn') }) },
+      { label: 'Huỷ đơn chờ', html: layout({ fixed: subTop('Chi tiết đơn'), scroll: sumb('Đơn DH24120044', 'Chờ thanh toán · tạo 02/12 19:40', [[vnd(3650000).replace(' đ', ''), 'Tổng (đ)'], ['2', 'Khoá'], ['14:52', 'Hạn mã', 'o']]) + sec('Khoá học', rows([row({ lead: cov('PY', 215), title: 'Lập trình Python cơ bản', sub: 'Lớp PY-12' }), row({ lead: cov('IE', 25), title: 'IELTS Foundation 5.0', sub: 'Lớp IE-03' })])), foot: foot(btn('Huỷ đơn', { v: 'sec' }) + btn('Thanh toán')) }) },
+    ],
+  });
+
+  // ---------- 24. Đánh giá buổi của con ----------
+  const ev = (tone, title, sub, sc, risk, unread) => lrow(tone, { title: `${unread ? '<span class="ud" style="display:inline-block;margin-right:6px;vertical-align:middle"></span>' : ''}${title}`, sub, trail: `<div class="tr"><b>${sc}</b><span class="tl ${T(tone)}" style="font-size:11px">${risk}</span></div>` });
+  const evTop = subTop('Đánh giá buổi học');
+  S({
+    grp: 'parent', id: 'p-evals', no: '24 · P1', cssClass: 'par', cls: 'ParentSessionEvaluationsScreen (mới)', vi: 'Đánh giá buổi học của con',
+    note: 'Theo con đang chọn (chip con ở thanh trên khi có nhiều con). Khối tóm tắt: điểm TB, số buổi rủi ro cao, số chưa xem. Dòng có vạch trái theo mức rủi ro (đỏ cao, cam trung bình, xanh thấp), chấm teal = chưa xem. Thông báo child_session_evaluated mở thẳng màn 25.',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: evTop, scroll: sumb('Minh Anh', '30 ngày gần nhất', [['78', 'Điểm TB'], ['1', 'Rủi ro cao', 'r'], ['2', 'Chưa xem']]) + sec('Gần đây', rows([
+        ev('r', 'Python · Buổi 7: Điều kiện', 'Livestream · 28/11', '54', 'Rủi ro cao', true),
+        ev('o', 'IELTS · Listening Part 2', 'Video · 30/11', '68', 'Trung bình', true),
+        ev('g', 'Python · Buổi 8: Vòng lặp', 'Livestream · 02/12', '86', 'Thấp', false),
+      ])) }) },
+      { label: 'Trống', html: layout({ fixed: evTop, scroll: empty({ icon: 'trend', title: 'Chưa có đánh giá', text: 'Đánh giá có sau khi con học xong một buổi video hoặc livestream.' }) }) },
+    ],
+  });
+
+  // ---------- 25. Chi tiết đánh giá (phụ huynh) ----------
+  const b5 = (l, v) => `<div class="b5"><span>${l}</span>${pb(v, v >= 80 ? 'ok' : '')}<b>${v}</b></div>`;
+  const body = (regen = 2, saved = false) => sumb('Python · Buổi 7: Điều kiện', 'Livestream 28/11 · Minh Anh', [['54', 'Điểm tổng'], ['Cao', 'Rủi ro', 'r'], ['62/90', 'Phút học']])
+    + sec('Thành phần', `<div class="bar5">${b5('Tập trung', 48)}${b5('Tương tác', 40)}${b5('Hiểu bài', 66)}${b5('Kỷ luật', 62)}</div>`)
+    + sec('Nhận xét', `<p style="margin:0;font-weight:800">Rời buổi sớm, ít tương tác</p><p style="margin:4px 0 0;font-size:13px;line-height:1.55">Con vào trễ 12 phút, tua 5 lần và rời sớm 16 phút. Nên xem lại phần câu lệnh if lồng nhau.</p>`)
+    + sec('Chỉ số', kv('Vào trễ / ra sớm', '12 / 16 phút') + kv('Số lần tua', '5') + kv('Tin nhắn chat', '0'))
+    + `<div class="sec">${fld('Ghi chú của phụ huynh', saved ? 'Đã nhắc con xem lại bài, tuần sau theo dõi tiếp.' : 'Chỉ bạn và giáo viên thấy', { ph: !saved, ta: true, hint: saved ? 'Đã lưu 03/12 08:10' : '' })}</div>`
+    + `<div style="padding:0 18px 18px">${btn(regen ? `Tạo lại đánh giá · còn ${regen} lượt` : 'Hết lượt tạo lại', { v: 'sec', icon: regen ? 'replay' : '', style: regen ? '' : 'opacity:.55' })}</div>`;
+  S({
+    grp: 'parent', id: 'p-eval', no: '25 · P1', cssClass: 'par', cls: 'ParentSessionEvaluationDetailScreen (mới)', vi: 'Chi tiết đánh giá buổi (phụ huynh)',
+    note: 'Như màn 21 của học viên nhưng đầu màn là khối tóm tắt teal (điểm, mức rủi ro, phút học). Thêm ô ghi chú phụ huynh (POST …/note, lưu khi rời ô) và nút "Tạo lại đánh giá" có số lượt còn lại (POST …/regenerate); đang tạo lại thì hiện vòng xoay trong nút.',
+    variants: [
+      { label: 'Xem', html: layout({ fixed: subTop('Đánh giá buổi'), scroll: body() }) },
+      { label: 'Đã ghi chú', html: layout({ fixed: subTop('Đánh giá buổi'), scroll: body(2, true) }) },
+      { label: 'Hết lượt', html: layout({ fixed: subTop('Đánh giá buổi'), scroll: body(0, true) }) },
+    ],
+  });
+
+  // ---------- 26. Buổi live của con ----------
+  const lv = (tone, title, sub, lab) => lrow(tone, { lead: tm(sub.split('|')[0], sub.split('|')[1]), title, sub: sub.split('|')[2], trail: tl(lab, tone) });
+  S({
+    grp: 'parent', id: 'p-live', no: '26 · P1', cssClass: 'par', cls: 'ParentChildLiveSessionsScreen (mới)', vi: 'Buổi live của con',
+    note: 'Danh sách buổi livestream của con (GET /parent/children/:id/live-sessions). Dòng lịch có vạch trái + cột giờ: đỏ "Đang phát", teal "Sắp tới", xám "Đã kết thúc". Phụ huynh chỉ xem, không vào phòng. Buổi đã kết thúc có đánh giá thì bấm mở màn 25.',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: subTop('Buổi live'), scroll: sumb('Minh Anh', 'Tuần này', [['1', 'Đang phát', 'r'], ['3', 'Sắp tới'], ['5', 'Đã học']]) + sec('Hôm nay', rows([lv('r', 'Python · Buổi 9', '19:00|20:30|Vòng lặp while · PY-12', 'Đang phát')])) + sec('Sắp tới', rows([lv('p', 'IELTS · Speaking', '08:00|T7|Part 1 · IE-03', 'Sắp tới'), lv('p', 'Python · Buổi 10', '19:00|T5|Lớp PY-12', 'Sắp tới')])) + sec('Đã kết thúc', rows([lv('n', 'Python · Buổi 8', '19:00|02/12|Có đánh giá · PY-12', 'Xem')])) }) },
+      { label: 'Trống', html: layout({ fixed: subTop('Buổi live'), scroll: empty({ icon: 'video', title: 'Con chưa có buổi live nào' }) }) },
+    ],
+  });
+
+  // ---------- S8. Quản lý liên kết con ----------
+  const lk = (tone, name, sub, trail) => lrow(tone, { lead: av(name.split(' ').slice(-1)[0].slice(0, 2).toUpperCase(), tone === 'g' ? 'g' : 'n'), title: name, sub, trail });
+  S({
+    grp: 'parent', id: 'p-links', no: 'S8', cssClass: 'par', cls: 'ManageChildrenScreen (thêm trạng thái)', vi: 'Liên kết con: bị từ chối / đã huỷ',
+    note: 'Yêu cầu bị từ chối hoặc đã huỷ không biến mất nữa: dòng vạch đỏ (từ chối) hoặc xám (huỷ), dòng phụ nói ngày + lý do ngắn, nút "Gửi lại" nhỏ tạo yêu cầu mới. Có thể vuốt để ẩn khỏi danh sách.',
+    html: layout({ fixed: subTop('Con của tôi', ['plus']), scroll: sec('Đã liên kết', rows([lk('g', 'Nguyễn Minh Anh', 'Lớp 10A1 · liên kết 09/2025', tl('Chi tiết', 'n'))])) + sec('Yêu cầu', rows([
+      lk('o', 'Nguyễn Gia Bảo', 'Gửi 01/12 · chờ con xác nhận', `<span class="tl o">Đang chờ</span>`),
+      lk('r', 'Trần Bảo Ngọc', 'Bị từ chối 28/11', btn('Gửi lại', { sm: true, v: 'ton' })),
+      lk('n', 'Lê Quang Huy', 'Bạn đã huỷ 20/11', btn('Gửi lại', { sm: true, v: 'ton' })),
+    ])) }),
+  });
+})();
+// ---- screens/50-teacher.js
+// ===== Giáo viên =====
+(function () {
+  // ---------- 27. Tài liệu đính kèm ----------
+  const fRow = (ext, hue, name, sub, trail = `<span class="cpb" style="color:var(--tv)">${I('more')}</span>`) => row({ lead: `<div class="cov" style="--h:${hue};width:40px;height:40px;font-size:11px">${ext}</div>`, title: name, sub, trail });
+  const files = (up = false) => rows([
+    fRow('PDF', 5, 'Slide buổi 8 – Vòng lặp.pdf', 'PDF · 2,4 MB · 02/12'),
+    fRow('DOC', 215, 'Bài tập về nhà.docx', 'Word · 180 KB · 02/12'),
+    ...(up ? [fRow('ZIP', 280, 'code-mau.zip', `<div class="prog" style="--v:62%;max-width:160px"><b></b></div><span>62% · 3,1/5 MB</span>`, `<span class="cpb" style="color:var(--tv)">${I('close')}</span>`)] : []),
+  ]);
+  const editorBehind = (inner) => layout({ fixed: subTop('Buổi 8: Vòng lặp', ['eye']), scroll: `<div class="sec">${fld('Tên bài học', 'Buổi 8: Vòng lặp for và while')}</div>` + sec('Nội dung', rows([row({ lead: bdg('video'), title: 'Video bài giảng', sub: '18:40' }), row({ lead: bdg('doc'), title: 'Quiz cuối bài', sub: '10 câu' })]), { link: 'Thêm' }) + inner, foot: foot(btn('Lưu bài học')) });
+  const att = (up) => sec(`Tài liệu (${up ? 3 : 2})`, files(up) + `<div style="padding:10px 0 4px">${btn('Tải lên tài liệu', { v: 'sec', sm: true, icon: 'upload', style: 'width:fit-content' })}</div>`);
+  S({
+    grp: 'teacher', id: 't-attach', no: '27 · P0', cls: 'LessonAttachmentsSection (mới, trong trình soạn bài học)', vi: 'Tài liệu đính kèm bài học',
+    note: 'Mục "Tài liệu" ngay dưới phần nội dung của trình soạn bài học. Mỗi file một dòng: loại, tên, dung lượng + ngày; ⋯ có Đổi tên/Xoá. "Tải lên tài liệu" mở trình chọn file; file đang tải hiện thanh tiến độ trong dòng, ✕ để huỷ. Xoá có xác nhận. Quá dung lượng/định dạng thì báo lỗi ngay trong dòng.',
+    variants: [
+      { label: 'Có file', html: editorBehind(att(false)) },
+      { label: 'Đang tải lên', html: editorBehind(att(true)) },
+      { label: 'Xoá', html: editorBehind(att(false)).replace('</div></div><div class="foot">', '</div></div><div class="foot">') + sheet({ icon: 'trash', tone: 'r', title: 'Xoá tài liệu?', text: '"Bài tập về nhà.docx" sẽ bị gỡ khỏi bài học.', actions: `<div style="display:flex;gap:10px">${btn('Huỷ', { v: 'sec', style: 'flex:1' })}${btn('Xoá', { v: 'dng', style: 'flex:1' })}</div>` }) },
+      { label: 'Trống', html: editorBehind(sec('Tài liệu', muted('Chưa có tài liệu.') + `<div style="padding:10px 0 4px">${btn('Tải lên tài liệu', { v: 'sec', sm: true, icon: 'upload', style: 'width:fit-content' })}</div>`)) },
+    ],
+  });
+
+  // ---------- 28. Soạn bài viết ----------
+  const typeSheet = bsheet({ title: 'Thêm nội dung', body: rows([['video', 'Video', 'Tải video hoặc dán link'], ['doc', 'Quiz', 'Câu hỏi trắc nghiệm'], ['code', 'Bài tập', 'Bài code hoặc tự luận'], ['note', 'Bài viết', 'Văn bản có ảnh, code'], ['wifi', 'Livestream', 'Buổi học trực tiếp']].map(([ic, t, s]) => row({ lead: bdg(ic, t === 'Bài viết' ? '' : 'n'), title: t, sub: s, trail: t === 'Bài viết' ? chip('Mới', 'p') : '' }))) });
+  const fmt = `<div class="fmt"><span class="on">B</span><span style="font-style:italic">I</span><span>H</span><span>•</span><span>1.</span><span>${I('link')}</span><span>${I('image')}</span><span>${I('code')}</span></div>`;
+  const draft = `<div class="sec" style="padding-bottom:10px">${fld('Tiêu đề', 'Vòng lặp while: khi nào dùng?')}</div>${fmt}<div class="art" style="min-height:200px"><p><b>while</b> lặp tới khi điều kiện sai. Dùng khi chưa biết trước số lần lặp.</p><ul><li>Đọc dữ liệu tới khi gặp số 0</li><li>Đoán số tới khi đúng</li></ul>${mono('while n != 0:\n    n = int(input())')}<p style="color:var(--tv)">|</p></div>`;
+  const preview = `<div class="art"><h2>Vòng lặp while: khi nào dùng?</h2><p><b>while</b> lặp tới khi điều kiện sai. Dùng khi chưa biết trước số lần lặp.</p><ul><li>Đọc dữ liệu tới khi gặp số 0</li><li>Đoán số tới khi đúng</li></ul>${mono('while n != 0:\n    n = int(input())')}</div>`;
+  const aTop = (on) => subTop('Bài viết') + `<div style="padding:0 18px 6px">${seg3(['Soạn', 'Xem trước'], on)}</div>`;
+  S({
+    grp: 'teacher', id: 't-article', no: '28 · P1', cls: 'ArticleEditorScreen (mới)', vi: 'Soạn bài viết (article)',
+    note: 'Sheet "Thêm nội dung" có đủ 5 loại của backend (thêm Bài viết, Livestream). Editor: tiêu đề, thanh định dạng cơ bản (đậm, nghiêng, tiêu đề, danh sách, link, ảnh, khối code) dính trên bàn phím, thân bài. Segmented Soạn / Xem trước. Lưu = API nội dung bài học với type: article.',
+    variants: [
+      { label: 'Chọn loại', html: editorBehind(sec('Tài liệu', muted('Chưa có tài liệu.'))) + typeSheet },
+      { label: 'Soạn', html: layout({ fixed: aTop(0), scroll: draft, foot: foot(btn('Lưu bài viết')) }) },
+      { label: 'Xem trước', html: layout({ fixed: aTop(1), scroll: preview, foot: foot(btn('Lưu bài viết')) }) },
+    ],
+  });
+
+  // ---------- 29. Đánh giá buổi bằng AI ----------
+  const sRow = (ini, name, sc, risk, tone, par) => row({ lead: av(ini, tone === 'err' ? 'o' : '', 'sm'), title: name, sub: par, trail: `<div class="tr"><b>${sc}</b><span style="font:800 11px 'Be Vietnam Pro';color:var(--${tone})">${risk}</span></div>` });
+  const ended = `<div class="hrow" style="padding-bottom:6px"><div style="flex:1"><span style="margin:0 0 4px">Đã kết thúc 20:30 · 02/12</span><div class="ttl2">Python · Buổi 8: Vòng lặp</div></div></div>` + sec('', kv('Có mặt', '28/32') + kv('Thời lượng', '90 phút') + kv('Bản ghi', '1'));
+  S({
+    grp: 'teacher', id: 't-ai-eval', no: '29 · P1', cls: 'LiveSessionEvaluationSection (mới)', vi: 'Đánh giá buổi bằng AI',
+    note: 'Trong chi tiết buổi live đã kết thúc: nút "Đánh giá buổi học" (POST /livestreams/:id/evaluate). Đang xử lý: vòng xoay + "Đang đánh giá 28 học viên", rời màn được. Xong: 3 số inline (điểm TB, rủi ro cao, phụ huynh đã báo) + danh sách học viên xếp rủi ro cao lên trên, điểm và mức ở bên phải; bấm mở chi tiết như màn 21.',
+    variants: [
+      { label: 'Chưa đánh giá', html: layout({ fixed: subTop('Chi tiết buổi'), scroll: ended + sec('Đánh giá AI', muted('Chấm mức tập trung, tương tác của từng học viên và báo phụ huynh khi có rủi ro.')), foot: foot(btn('Đánh giá buổi học', { icon: 'ai' })) }) },
+      { label: 'Đang xử lý', html: layout({ fixed: subTop('Chi tiết buổi'), scroll: ended + sec('Đánh giá AI', `<div class="pst2" style="justify-content:flex-start;padding:4px 0"><i class="spin"></i><span><b>Đang đánh giá 28 học viên…</b><br><span class="mt">Có thể rời màn, xong sẽ có thông báo.</span></span></div>`) }) },
+      { label: 'Kết quả', html: layout({ fixed: subTop('Chi tiết buổi'), scroll: ended + `<div class="hrow" style="padding-top:8px"><div><div class="bignum">74</div><span>Điểm TB</span></div><div><div class="bignum" style="color:var(--err)">3</div><span>Rủi ro cao</span></div><div><div class="bignum">3</div><span>PH đã báo</span></div></div>` + sec('Học viên', rows([sRow('KH', 'Phạm Đức Khang', '41', 'Rủi ro cao', 'err', 'Đã báo phụ huynh'), sRow('NT', 'Ngô Thảo', '52', 'Rủi ro cao', 'err', 'Đã báo phụ huynh'), sRow('MA', 'Nguyễn Minh Anh', '86', 'Thấp', 'ok', ''), sRow('GL', 'Trần Gia Linh', '91', 'Thấp', 'ok', '')]), { link: 'Xem tất cả 28' }) }) },
+    ],
+  });
+
+  // ---------- 30. Bản ghi livestream ----------
+  const rec = (title, sub, s, tone) => row({ lead: bdg('video', 'n'), title, sub: `${sub}<br>${st(s, tone)}`, trail: `<span class="cpb" style="color:var(--tv)">${I('more')}</span>` });
+  S({
+    grp: 'teacher', id: 't-recordings', no: '30 · P2', cls: 'LiveRecordingsSection (mới)', vi: 'Quản lý bản ghi livestream',
+    note: 'Trong chi tiết buổi đã kết thúc, dưới mục Đánh giá AI. Mỗi bản ghi một dòng: nguồn, thời lượng, trạng thái import (Đang nhập %, Đã nhập kho, Lỗi). ⋯ có "Nhập về kho" và "Xoá". "Thêm link ngoài" mở sheet nhập URL.',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: subTop('Chi tiết buổi'), scroll: ended + sec('Bản ghi', rows([rec('Bản ghi phòng live', '52:10 · tự động', 'Đã nhập kho', 'g'), rec('YouTube · phần 2', '38:05 · link ngoài', 'Đang nhập 40%', 'p'), rec('Drive · bản dự phòng', 'link ngoài', 'Lỗi', 'r')]) + `<div style="padding:10px 0">${btn('Thêm link ngoài', { v: 'sec', sm: true, icon: 'link', style: 'width:fit-content' })}</div>`) }) },
+      { label: 'Thêm link', html: layout({ fixed: subTop('Chi tiết buổi'), scroll: ended }) + bsheet({ title: 'Thêm bản ghi ngoài', body: fld('Link video', 'https://youtube.com/watch?v=…') + fld('Tên hiển thị', 'Phần 2', { hint: 'Hỗ trợ YouTube, Google Drive, Vimeo' }), act: btn('Huỷ', { v: 'sec' }) + btn('Thêm') }) },
+      { label: 'Trống', html: layout({ fixed: subTop('Chi tiết buổi'), scroll: ended + sec('Bản ghi', muted('Chưa có bản ghi.') + `<div style="padding:10px 0">${btn('Thêm link ngoài', { v: 'sec', sm: true, icon: 'link', style: 'width:fit-content' })}</div>`) }) },
+    ],
+  });
+
+  // ---------- S9. Ví giáo viên ----------
+  const tx = (dir, title, sub, net, fee) => row({ lead: `<span class="bdg ${dir === 'in' ? 'g' : 'r'}">${I(dir)}</span>`, title, sub, trail: `<div class="tr"><b style="color:var(--${dir === 'in' ? 'ok' : 'err'})">${net}</b><s style="text-decoration:none">${fee}</s></div>` });
+  S({
+    grp: 'teacher', id: 't-wallet', no: 'S9', cls: 'TeacherWalletScreen (thêm trạng thái)', vi: 'Ví giáo viên: chi tiết giao dịch + Đơn chờ',
+    note: 'Mỗi dòng: mũi tên vào (xanh) hoặc hoàn tiền (đỏ), tên khoá + học viên, ngày phát sinh; bên phải số thực nhận và phí nền tảng. Thêm tab "Đơn chờ" cho đơn đã đặt chưa thanh toán xong (chưa cộng vào ví).',
+    variants: [
+      { label: 'Giao dịch', html: layout({ fixed: subTop('Ví') + tabs(['Giao dịch', 'Đơn chờ (2)', 'Rút tiền']), scroll: `<div class="hrow"><div><div class="bignum">12,4<small>tr</small></div><span>Số dư khả dụng</span></div><div><div class="bignum">2,1<small>tr</small></div><span>Đang chờ</span></div></div>` + sec('Tháng 12', rows([tx('in', 'Python cơ bản · Minh Anh', '02/12 19:07', '+1.020.000', 'phí 180.000'), tx('out', 'Hoàn tiền · Toán 9 · Gia Bảo', '01/12 10:12', '−756.500', 'trả phí 133.500'), tx('in', 'IELTS 5.0 · Ngô Thảo', '30/11 21:40', '+2.082.500', 'phí 367.500')])) }) },
+      { label: 'Đơn chờ', html: layout({ fixed: subTop('Ví') + tabs(['Giao dịch', 'Đơn chờ (2)', 'Rút tiền'], 1), scroll: sec('', rows([row({ title: 'Python cơ bản · Trần Khoa', sub: 'Đặt 02/12 20:01 · chờ học viên chuyển', trail: `<div class="tr"><b>${vnd(1020000)}</b>${st('Chờ', 'o')}</div>` }), row({ title: 'Python cơ bản · Lê Mai', sub: 'Đặt 02/12 18:44 · đang đối soát', trail: `<div class="tr"><b>${vnd(1020000)}</b>${st('Đối soát', 'p')}</div>` })]), { style: 'padding-top:6px' }) }) },
+    ],
+  });
+
+  // ---------- S10. Sổ điểm đã chốt ----------
+  const gRow = (name, a, b, c, t) => `<div class="r" style="gap:0"><div class="tx"><b>${name}</b></div>${[a, b, c].map(v => `<span style="width:40px;text-align:center;font:800 13px Nunito">${v}</span>`).join('')}<span style="width:44px;text-align:right;font:900 14px Nunito">${t}</span></div>`;
+  S({
+    grp: 'teacher', id: 't-grades', no: 'S10', cls: 'TeacherGradebookScreen (thêm trạng thái)', vi: 'Sổ điểm đã chốt',
+    note: 'Sổ đã chốt: dải mảnh "Đã chốt điểm" có ngày + người chốt ngay dưới thanh trên; ô điểm và nút thêm cột bị khoá (bấm vào ô thì nhắc đã chốt). Không đổi màu cả màn.',
+    html: layout({ fixed: subTop('Sổ điểm · PY-12', ['dl']) + `<div class="banner">${I('lock')}<div><b>Đã chốt điểm</b>03/12 08:00 · cô Thu Hà · không sửa được</div></div>`, scroll: sec('', `<div class="r" style="gap:0;min-height:0;padding:6px 0"><div class="tx"><span>Học viên</span></div>${['KT1', 'GK', 'CK'].map(v => `<span style="width:40px;text-align:center;font-size:11px;color:var(--tv)">${v}</span>`).join('')}<span style="width:44px;text-align:right;font-size:11px;color:var(--tv)">TB</span></div>` + rows([gRow('Nguyễn Minh Anh', '9', '8,5', '9', '8,8'), gRow('Trần Gia Linh', '10', '9', '9,5', '9,4'), gRow('Phạm Đức Khang', '6', '5,5', '6', '5,9'), gRow('Ngô Thảo', '7', '7,5', '8', '7,6')]), { style: 'padding-top:4px' }) }),
+  });
+
+  // ---------- S11. Lớp dạy thay chưa tới giờ ----------
+  S({
+    grp: 'teacher', id: 't-classes', no: 'S11', cls: 'TeacherClassesScreen (thêm trạng thái)', vi: 'Lớp dạy thay chưa mở',
+    note: 'Lớp dạy thay chưa tới giờ mở: dòng mờ, chip "Dạy thay", dòng phụ "Mở lúc 19:00 05/12", không có ›. Bấm vào chỉ hiện thông báo ngắn, không vào chi tiết.',
+    html: layout({ fixed: tabTop('Lớp học', ''), scroll: sec('Đang dạy', rows([row({ lead: cov('PY', 215), title: 'Python cơ bản · PY-12', sub: '32 học viên · T3, T5 19:00', trail: `<span class="ch">${I('chev')}</span>` }), row({ lead: cov('PY', 215), title: 'Python cơ bản · PY-14', sub: '18 học viên · T7, CN 09:00', trail: `<span class="ch">${I('chev')}</span>` })])) + sec('Dạy thay', rows([row({ lead: cov('IE', 25), title: `IELTS 5.0 · IE-03 ${chip('Dạy thay', 'o')}`, sub: `${I('lock', 'width:12px;height:12px;vertical-align:-2px')} Mở lúc 19:00 05/12`, cls: 'dis' })])) + toast('Lớp mở lúc 19:00 05/12'), navTab: '' }),
+  });
+})();
+// ---- screens/60-common.js
+// ===== Chung mọi vai trò =====
+(function () {
+  // ---------- 31. Xoá tài khoản ----------
+  const lose = `<div class="art" style="padding:0"><ul style="margin:0"><li>Tài khoản bị vô hiệu hoá, không đăng nhập lại được.</li><li>Khoá học đã mua, xu, chứng chỉ không dùng được nữa.</li><li>Liên kết phụ huynh – con bị gỡ.</li></ul></div>`;
+  const delBody = (pw, bad = false) => `<div class="hrow" style="padding-bottom:4px"><div><span class="bdg r" style="width:48px;height:48px;border-radius:14px">${I('trash', 'width:24px;height:24px')}</span></div></div><div class="sec" style="padding-top:10px"><div class="ttl2">Xoá tài khoản vĩnh viễn</div><p class="mt" style="margin-top:4px">nguyen.minhanh@… · Học viên</p></div>` + sec('Bạn sẽ mất', lose) + `<div class="sec">${fld('Nhập mật khẩu để xác nhận', pw, { ph: !pw || pw === 'Mật khẩu', hint: bad ? '<span style="color:var(--err);font-weight:700">Mật khẩu không đúng</span>' : '' }).replace(bad ? '<div class="in' : '§', '<div class="in er')}</div><p class="mt" style="padding:0 18px">Nội dung chính xác chờ backend xác nhận.</p>`;
+  const dTop = subTop('Xoá tài khoản');
+  const dFoot = (on) => foot(btn('Xoá vĩnh viễn', { v: 'dng', style: on ? '' : 'opacity:.45' }));
+  S({
+    grp: 'common', id: 'delete-account', no: '31 · P0', cls: 'DeleteAccountScreen (mới)', vi: 'Xoá tài khoản',
+    note: 'Cài đặt → Bảo mật → Xoá tài khoản (bắt buộc với App Store và Google Play). Cảnh báo rõ những gì mất, ô mật khẩu, nút đỏ "Xoá vĩnh viễn" chỉ bật khi đã nhập. Bấm → hỏi lần cuối → DELETE /auth/me → đăng xuất về màn đăng nhập. Sai mật khẩu báo dưới ô. Tài khoản đăng nhập bằng Google/Facebook không có mật khẩu: cần backend chốt cách xác nhận.',
+    variants: [
+      { label: 'Chưa nhập', html: layout({ fixed: dTop, scroll: delBody('Mật khẩu'), foot: dFoot(false) }) },
+      { label: 'Đã nhập', html: layout({ fixed: dTop, scroll: delBody('••••••••••'), foot: dFoot(true) }) },
+      { label: 'Xác nhận cuối', html: layout({ fixed: dTop, scroll: delBody('••••••••••'), foot: dFoot(true), overlay: sheet({ icon: 'trash', tone: 'r', title: 'Xoá tài khoản ngay?', text: 'Không khôi phục được.', actions: `<div style="display:flex;gap:10px">${btn('Giữ tài khoản', { v: 'sec', style: 'flex:1' })}${btn('Xoá', { v: 'dng', style: 'flex:1' })}</div>` }) }) },
+      { label: 'Sai mật khẩu', html: layout({ fixed: dTop, scroll: delBody('••••••', true), foot: dFoot(true) }) },
+    ],
+  });
+
+  // ---------- 32. Quyền riêng tư ----------
+  const opt = (t, on, sub = '') => row({ title: t, sub, trail: rdo(on) });
+  const priv = group('Ai xem được hồ sơ', [opt('Công khai', false, 'Mọi người, kể cả khách'), opt('Bạn bè', true), opt('Riêng tư', false, 'Chỉ mình bạn'), opt('Ẩn hoàn toàn', false, 'Không xuất hiện khi tìm kiếm')])
+    + group('Trạng thái hoạt động', [opt('Mọi người', true), opt('Bạn bè', false), opt('Không ai', false)])
+    + group('Tên trên bảng xếp hạng', [opt('Họ tên', false, 'Nguyễn Minh Anh'), opt('Tên đăng nhập', true, '@minhanh'), opt('Ẩn danh', false, 'Học viên #4821')]) + '<div style="height:16px"></div>';
+  S({
+    grp: 'common', id: 'privacy', no: '32 · P1', cls: 'PrivacySettingsScreen (mới)', vi: 'Quyền riêng tư',
+    note: 'Cài đặt → Quyền riêng tư. Ba nhóm chọn một (GET/PUT /preferences/privacy), lưu ngay khi chọn và hiện "Đã lưu" ngắn. Mỗi lựa chọn có một dòng phụ giải thích khi cần. Lỗi lưu thì trả về lựa chọn cũ và báo lỗi. Các lựa chọn của "Trạng thái hoạt động" cần kiểm lại với backend.',
+    variants: [
+      { label: 'Mặc định', html: layout({ fixed: subTop('Quyền riêng tư'), scroll: priv }) },
+      { label: 'Đã lưu', html: layout({ fixed: subTop('Quyền riêng tư'), scroll: priv }) + toast('Đã lưu') },
+    ],
+  });
+})();
+// ---- screens/70-states.js
+// ===== Trạng thái bổ sung trên màn có sẵn (học viên) =====
+(function () {
+  // S1. Bài bị khoá khi học tuần tự
+  const les = (n, t, sub, s) => row({ lead: tm(String(n).padStart(2, '0'), ''), title: t, sub, trail: s });
+  const lessonList = sec('Chương 2 · Vòng lặp', rows([
+    les(7, 'Vòng lặp for', 'Video 12:30 · đã học', st('Xong', 'g')),
+    les(8, 'Vòng lặp while', 'Video 14:05 · đang học', `<span class="ch">${I('chev')}</span>`),
+    row({ lead: tm('09', ''), title: 'Bài tập vòng lặp', sub: `<span class="lockr">${I('lock')}Học xong bài 8 để mở</span>`, cls: 'dis', trail: '' }),
+    row({ lead: tm('10', ''), title: 'Quiz chương 2', sub: `<span class="lockr">${I('lock')}Mở ngày 10/12</span>`, cls: 'dis', trail: '' }),
+  ]));
+  S({
+    grp: 'states', id: 's1', no: 'S1', cls: 'CourseLessonsTab', vi: 'Bài bị khoá khi học tuần tự',
+    note: 'Bài khoá: dòng mờ, ổ khoá nhỏ + lý do (lock_reason) ngay ở dòng phụ. Chạm vào không mở bài, chỉ hiện thông báo lý do.',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: subTop('Python cơ bản') + tabs(['Tổng quan', 'Bài học', 'Giảng viên', 'Đánh giá'], 1), scroll: lessonList }) },
+      { label: 'Chạm bài khoá', html: layout({ fixed: subTop('Python cơ bản') + tabs(['Tổng quan', 'Bài học', 'Giảng viên', 'Đánh giá'], 1), scroll: lessonList }) + `<div class="tst">${I('lock')}Học xong bài 8 để mở</div>` },
+    ],
+  });
+
+  // S2. Xem tiếp
+  const vids = sec('Bài trong chương', rows([
+    row({ lead: cov('▶', 215), title: 'Vòng lặp for', sub: `12:30 · đã xem hết<div class="prog" style="--v:100%"><b></b></div>`, trail: st('Xong', 'g') }),
+    row({ lead: cov('▶', 215), title: 'Vòng lặp while', sub: `14:05 · đã xem 06:12<div class="prog" style="--v:44%"><b></b></div>` }),
+    row({ lead: cov('▶', 215), title: 'break và continue', sub: '09:40' }),
+  ]));
+  S({
+    grp: 'states', id: 's2', no: 'S2', cls: 'VideoLessonScreen + thẻ bài', vi: 'Xem tiếp từ mm:ss',
+    note: 'Mở lại bài đã xem dở: nút nổi "Xem tiếp từ 06:12" ở góc video trong 5 giây (chạm để tua, bỏ qua thì phát từ đầu). Thẻ/dòng bài có thanh tiến độ mảnh dưới dòng phụ.',
+    html: layout({ fixed: subTop('Vòng lặp while'), scroll: `<div style="position:relative">${media({ v: 0, time: '00:00 / 14:05' })}<div class="resume">${I('replay')}Xem tiếp từ 06:12</div></div>` + vids }),
+  });
+
+  // S3. Quiz không giới hạn thời gian
+  const qBody = `<div class="art"><p class="mt">Câu 3/10</p><h2 style="font-size:17px">Vòng lặp nào chạy ít nhất một lần?</h2></div><div class="sec" style="padding-top:0">${rows(['for', 'while', 'do…while', 'Không có'].map((t, i) => row({ lead: rdo(i === 2), title: t, cls: i === 2 ? 'sel' : '' })))}</div>`;
+  S({
+    grp: 'states', id: 's3', no: 'S3', cls: 'QuizScreen', vi: 'Quiz không giới hạn thời gian',
+    note: 'Quiz không có time_limit: bỏ đồng hồ, chỗ đó là nhãn "Không giới hạn" màu xám. Không cảnh báo hết giờ.',
+    variants: [
+      { label: 'Không giới hạn', html: layout({ fixed: focusTop(segProg(10, 2, 2), `<span class="timer" style="color:var(--tv)">${I('clock')}Không giới hạn</span>`), scroll: qBody, foot: foot(btn('Câu tiếp')) }) },
+      { label: 'Có giới hạn (cũ)', html: layout({ fixed: focusTop(segProg(10, 2, 2), timer('08:42')), scroll: qBody, foot: foot(btn('Câu tiếp')) }) },
+    ],
+  });
+
+  // S4. Ẩn đáp án
+  S({
+    grp: 'states', id: 's4', no: 'S4', cls: 'QuizResultScreen', vi: 'Kết quả quiz khi giáo viên ẩn đáp án',
+    note: 'Chỉ hiện điểm tổng, số câu đúng và ghi chú "Giáo viên đã ẩn đáp án". Danh sách câu không tô đúng/sai, không có "Xem lời giải".',
+    html: layout({ fixed: focusTop(), scroll: `<div class="verd" style="padding-top:40px"><div class="bignum" style="font-size:48px">8<small>/10</small></div><p>Quiz chương 2 · Vòng lặp</p></div>` + note({ icon: 'eye', text: '<b>Giáo viên đã ẩn đáp án</b>Bạn chỉ xem được điểm của lần làm này.' }) + sec('Câu hỏi', rows([1, 2, 3, 4].map(n => row({ lead: `<span class="ltr">${n}</span>`, title: ['Vòng lặp nào chạy ít nhất một lần?', 'Kết quả của range(3)?', 'break dùng để làm gì?', 'Lỗi vòng lặp vô hạn xảy ra khi?'][n - 1], sub: 'Đã trả lời' })))), foot: foot(btn('Về bài học')) }),
+  });
+
+  // S5. Lịch: huỷ + học bù
+  S({
+    grp: 'states', id: 's5', no: 'S5', cls: 'StudentScheduleScreen', vi: 'Buổi bị huỷ và học bù',
+    note: 'Buổi huỷ: giờ và tên gạch ngang màu xám, chữ "Đã huỷ" đỏ bên phải, dòng phụ nói lý do nếu có. Buổi học bù/đột xuất: chip nhỏ "Học bù" hoặc "Đột xuất" cạnh tên.',
+    html: layout({ fixed: tabTop('Lịch học', ''), scroll: sec('Thứ Năm 04/12', rows([
+      row({ lead: tm('19:00', '20:30'), title: 'Python · Buổi 9', sub: 'Lớp PY-12 · cô Thu Hà', trail: `<span class="ch">${I('chev')}</span>` }),
+      row({ lead: tm('<s>17:00</s>', '18:00'), title: '<s style="color:var(--tv)">IELTS · Speaking</s>', sub: 'Giáo viên ốm', trail: st('Đã huỷ', 'r') }),
+    ])) + sec('Thứ Bảy 06/12', rows([
+      row({ lead: tm('08:00', '09:30'), title: `IELTS · Speaking ${chip('Học bù', 'p')}`, sub: 'Bù buổi 04/12 · phòng 203', trail: `<span class="ch">${I('chev')}</span>` }),
+      row({ lead: tm('14:00', '15:00'), title: `Python · Ôn thi ${chip('Đột xuất', 'o')}`, sub: 'Lớp PY-12 · online', trail: `<span class="ch">${I('chev')}</span>` }),
+    ])), navTab: 'schedule' }),
+  });
+
+  // S6. Check-in / check-out
+  const ses = (act, stt) => layout({ fixed: subTop('Buổi học'), scroll: `<div class="hrow" style="padding-bottom:4px"><div style="flex:1"><span style="margin:0 0 4px">Thứ Năm 04/12 · 19:00–20:30</span><div class="ttl2">Python · Buổi 9: Vòng lặp while</div></div></div>` + sec('', kv('Lớp', 'PY-12') + kv('Giáo viên', 'Cô Nguyễn Thu Hà') + kv('Phòng', '203 · cơ sở Cầu Giấy') + kv('Điểm danh', stt)), foot: act ? foot(act) : '' });
+  S({
+    grp: 'states', id: 's6', no: 'S6', cls: 'StudentSessionDetailScreen', vi: 'Check-in / check-out',
+    note: 'Nút ở đáy đổi theo giờ: "Check-in" khi buổi bắt đầu, sau đó dòng Điểm danh ghi "Đã check-in 19:03" và nút đổi thành "Check-out" khi gần hết giờ. Ngoài khung giờ thì không có nút.',
+    variants: [
+      { label: 'Check-in', html: ses(btn('Check-in', { icon: 'check' }), 'Chưa điểm danh') },
+      { label: 'Đã check-in', html: ses('', `<span style="color:var(--ok)">Đã check-in 19:03</span>`) },
+      { label: 'Check-out', html: ses(btn('Check-out', { v: 'sec', icon: 'logout' }), `<span style="color:var(--ok)">Đã check-in 19:03</span>`) },
+      { label: 'Xong', html: ses('', `<span style="color:var(--ok)">19:03 – 20:28</span>`) },
+    ],
+  });
+
+  // S7. Học thử
+  S({
+    grp: 'states', id: 's7', no: 'S7', cls: 'CourseDetailScreen (chưa ghi danh)', vi: 'Bài học thử',
+    note: 'Người chưa ghi danh: bài cho học thử có chip "Học thử" và ▶, mở trình xem trước (video/bài viết, không lưu tiến độ). Các bài khác hiện ổ khoá. Đáy giữ giá + "Thêm vào giỏ" / "Mua ngay".',
+    html: layout({ fixed: subTop('Python cơ bản', ['share']) + tabs(['Tổng quan', 'Bài học', 'Giảng viên', 'Đánh giá'], 1), scroll: sec('Chương 1 · Làm quen', rows([
+      row({ lead: tm('01', ''), title: `Python là gì? ${chip('Học thử', 'p')}`, sub: 'Video 08:20', trail: `<span class="ch" style="color:var(--p)">${I('play')}</span>` }),
+      row({ lead: tm('02', ''), title: `Cài đặt môi trường ${chip('Học thử', 'p')}`, sub: 'Bài viết', trail: `<span class="ch" style="color:var(--p)">${I('play')}</span>` }),
+      row({ lead: tm('03', ''), title: 'Biến và kiểu dữ liệu', sub: 'Video 15:10', trail: `<span class="ch">${I('lock')}</span>` }),
+      row({ lead: tm('04', ''), title: 'Quiz chương 1', sub: '10 câu', trail: `<span class="ch">${I('lock')}</span>` }),
+    ])), foot: `<div class="foot pf"><div class="tot"><span><s>${vnd(1500000)}</s></span><b>${vnd(1200000)}</b></div>${sq('cart')}${btn('Mua ngay')}</div>` }),
+  });
+})();
+// ---- screens/80-ai.js
+// ===== Học viên: thẻ hành động AI trong chat =====
+(function () {
+  const aTop = subTop('Trợ lý học tập', ['more']);
+  const acts = (list) => `<div class="acts2">${list.map(([ic, t, st2]) => `<div class="act ${st2 || ''}">${I(ic)}<span>${t}</span>${st2 === 'done' ? I('check') : st2 === 'off' ? '' : I('chev')}</div>`).join('')}</div>`;
+  const aiMsg = (text, cards = '') => `<div class="aim">${av('AI', '', 'sm')}<div style="flex:1;min-width:0">${bub(text)}${cards}</div></div>`;
+  const ctxChip = `<div class="ctxc">${I('book')}<span>Bài 9 · Vòng lặp while</span>${I('close')}</div>`;
+  const composer = (chip = true) => `<div class="foot" style="flex-direction:column;align-items:stretch;gap:8px">${chip ? ctxChip : ''}<div style="display:flex;gap:10px;align-items:center"><div class="in ph2" style="flex:1;border:1.5px solid var(--o);border-radius:12px;padding:11px 12px;font-size:13px">Hỏi trợ lý…</div>${sq('send')}</div></div>`;
+  const thread = (cards) => `<div style="padding:10px 14px;display:flex;flex-direction:column;gap:10px">${day('Hôm nay')}${bub('Em chưa hiểu khi nào dùng while thay cho for, với lại bài tập vòng lặp em làm sai hoài.', true, '20:31')}${aiMsg('Dùng <b>while</b> khi chưa biết trước số lần lặp, ví dụ đọc tới khi gặp số 0. Em nên xem lại phần 2 của bài 9, rồi hỏi cô Hà về lỗi trong bài tập nhé.', cards)}</div>`;
+  const cardsOn = acts([['play', 'Mở bài 9 · Vòng lặp while'], ['book', 'Mở khoá Lập trình Python cơ bản'], ['chat', 'Nhắn cô Nguyễn Thu Hà']]);
+  const sendSheet = (state) => bsheet({
+    title: 'Nhắn cô Nguyễn Thu Hà', sub: 'Trợ lý soạn sẵn, bạn sửa được trước khi gửi.',
+    body: fld('Tin nhắn', 'Em chào cô, em làm bài tập vòng lặp (bài 9) bị sai test 2 và 4 dù đã thử nhiều lần. Cô xem giúp em lỗi ở đâu được không ạ?', { ta: true, hint: state === 'err' ? '<span style="color:var(--err);font-weight:700">Chưa gửi được. Thử lại nhé.</span>' : 'Gửi qua tin nhắn với giáo viên' }),
+    act: state === 'sending' ? btn('Huỷ', { v: 'sec' }) + btn('<i class="spin" style="border-top-color:#fff"></i>Đang gửi') : btn('Huỷ', { v: 'sec' }) + btn(state === 'err' ? 'Thử lại' : 'Gửi', { icon: 'send' }),
+  });
+  const thinking = `<div style="padding:10px 14px;display:flex;flex-direction:column;gap:10px">${day('Hôm nay')}${bub('Em chưa hiểu khi nào dùng while thay cho for…', true, '20:31')}<div class="aim">${av('AI', '', 'sm')}<div class="pst2" style="justify-content:flex-start;padding:8px 0"><i class="spin"></i><span>Đang xem bài 9 của bạn…</span></div></div></div>`;
+  S({
+    grp: 'ai', id: 'ai-actions', no: 'AI · mới', cls: 'AiAssistantScreen (thêm thẻ hành động)', vi: 'Thẻ hành động trong chat AI',
+    note: 'Backend trả `actions` ở cuối câu trả lời (POST /api/ai/chat hoặc event cuối của /chat/stream). Mỗi thẻ là một nút viền gọn ngay dưới bong bóng AI (không phải card): icon + nhãn từ backend + ›. open_course / open_lesson → mở màn khoá học / bài học bằng target_id (không mở href web). message_teacher → sheet xem trước tin soạn sẵn (sửa được) → Gửi qua API nhắn tin có sẵn tới recipient_user_id; gửi xong thẻ đổi thành "Đã nhắn cô Hà ✓" và không gửi lại được. Thẻ chỉ hiện khi câu trả lời đã xong (không hiện lúc đang stream). Khi mở từ bài học, chip "Bài 9 · Vòng lặp while" trên ô nhập (đã có) giờ được gửi làm attachments + page; bấm ✕ để bỏ. message_child chỉ dành cho phụ huynh, mobile phụ huynh chưa có chat AI nên chưa dùng.',
+    variants: [
+      { label: 'Có thẻ', html: layout({ fixed: aTop, scroll: thread(cardsOn), foot: composer() }) },
+      { label: 'Đang trả lời', html: layout({ fixed: aTop, scroll: thinking, foot: composer() }) },
+      { label: 'Nhắn giáo viên', html: layout({ fixed: aTop, scroll: thread(cardsOn), foot: composer() }) + sendSheet('') },
+      { label: 'Đang gửi', html: layout({ fixed: aTop, scroll: thread(cardsOn), foot: composer() }) + sendSheet('sending') },
+      { label: 'Đã gửi', html: layout({ fixed: aTop, scroll: thread(acts([['play', 'Mở bài 9 · Vòng lặp while'], ['book', 'Mở khoá Lập trình Python cơ bản'], ['chat', 'Đã nhắn cô Nguyễn Thu Hà', 'done']])), foot: composer() }) + toast('Đã gửi tin cho cô Hà') },
+      { label: 'Gửi lỗi', html: layout({ fixed: aTop, scroll: thread(cardsOn), foot: composer() }) + sendSheet('err') },
+      { label: 'Không mở được', html: layout({ fixed: aTop, scroll: thread(cardsOn), foot: composer() }) + `<div class="tst" style="background:var(--err)">${I('info')}Bạn chưa có quyền xem bài này</div>` },
+    ],
+  });
+})();
+const GROUPS = [
+  ['buy', 'Học viên: mua khoá và thanh toán', 'P0 · 8 màn · VietQR trong app'],
+  ['code', 'Học viên: nộp bài code và cuộc thi', '9–11 P0, 12 P1 · một editor dùng chung'],
+  ['other', 'Học viên: các màn khác', '13–14 P0, 15–21 P1, 22 P2'],
+  ['parent', 'Phụ huynh', '23 P0, 24–26 P1, S8 · màu teal, màn con có khối tóm tắt'],
+  ['teacher', 'Giáo viên', '27 P0, 28–29 P1, 30 P2, S9–S11'],
+  ['common', 'Chung mọi vai trò', '31 P0, 32 P1'],
+  ['states', 'Trạng thái bổ sung (học viên)', 'S1–S7 trên màn đã có'],
+  ['ai', 'Học viên: thẻ hành động AI', 'Mới 04/12 · chờ duyệt'],
+];
+(function () {
+  const host = document.getElementById('groups');
+  const navEl = document.getElementById('gnav');
+  let n = 0;
+  for (const [g, name, desc] of GROUPS) {
+    const list = SCREENS.filter(s => s.grp === g);
+    if (!list.length) continue;
+    navEl.insertAdjacentHTML('beforeend', `<a href="#g-${g}">${name.replace(/^[^:]+: /, '')}<b>${list.length}</b></a>`);
+    const shots = list.map(s => {
+      n++;
+      const vs = s.variants && s.variants.length ? s.variants : null;
+      const tg = vs ? `<div class="tg">${vs.map((v, i) => `<button aria-pressed="${i === 0}" data-i="${i}">${v.label}</button>`).join('')}</div>` : '';
+      return `<div class="shot" id="s-${s.id}"><span class="tpl">${s.no}</span><h3>${s.vi}</h3><p class="cls">${s.cls}</p><p class="note">${s.note || ''}</p>${tg}<div class="ph play ${s.cssClass || ''}">${vs ? vs[0].html : s.html}</div></div>`;
+    }).join('');
+    host.insertAdjacentHTML('beforeend', `<section class="band" id="g-${g}" style="padding-top:12px"><div class="gh"><h2>${name}</h2><p>${desc}</p></div><div class="grid">${shots}</div></section>`);
+    list.forEach(s => {
+      if (!s.variants) return;
+      const el = document.getElementById('s-' + s.id);
+      el.querySelectorAll('.tg button').forEach(b => b.onclick = () => {
+        el.querySelectorAll('.tg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+        const ph = el.querySelector('.ph'); ph.innerHTML = s.variants[+b.dataset.i].html;
+        ph.classList.remove('play'); void ph.offsetWidth; ph.classList.add('play');
+      });
+    });
+  }
+  document.getElementById('count').textContent = n;
+  document.addEventListener('click', e => {
+    const t = e.target.closest('.tabs span,.fc span,.seg3 span');
+    if (!t) return;
+    [...t.parentElement.children].forEach(x => x.classList.toggle('on', x === t));
+  });
+  const root = document.documentElement, th = document.getElementById('th');
+  th.onclick = () => { const d = th.getAttribute('aria-pressed') !== 'true'; th.setAttribute('aria-pressed', d); root.classList.toggle('dk', d); root.dataset.theme = d ? 'dark' : 'light'; };
+})();
+</script>
+
+</html>
