@@ -1,8 +1,4 @@
-<!doctype html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!DOCTYPE html>
 <title>Màn mới 40Study</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1972,6 +1968,93 @@ const cpRow = (k, v) => `<div class="kv cp"><span>${k}</span><b>${v}</b><span cl
     ],
   });
 })();
+// ---- screens/94-parent-ai.js
+// ===== Phụ huynh: trợ lý AI (chat + thẻ hành động) =====
+(function () {
+  const top = subTop('Trợ lý', ['more']);
+  const acts = (list) => `<div class="acts2">${list.map(([ic, t, st2]) => `<div class="act ${st2 || ''}">${I(ic)}<span>${t}</span>${st2 === 'done' ? I('check') : I('chev')}</div>`).join('')}</div>`;
+  const aiMsg = (text, cards = '') => `<div class="aim">${av('AI', '', 'sm')}<div style="flex:1;min-width:0">${bub(text)}${cards}</div></div>`;
+  const childChip = (name = 'Minh Anh') => `<div class="ctxc">${I('person')}<span>Đang hỏi về ${name}</span>${I('chev')}</div>`;
+  const composer = (chip = true) => `<div class="foot" style="flex-direction:column;align-items:stretch;gap:8px">${chip ? childChip() : ''}<div style="display:flex;gap:10px;align-items:center"><div class="in ph2" style="flex:1;border:1.5px solid var(--o);border-radius:12px;padding:11px 12px;font-size:13px">Hỏi về việc học của con…</div>${sq('send')}</div></div>`;
+  const wrap = (inner) => `<div style="padding:10px 14px;display:flex;flex-direction:column;gap:10px">${day('Hôm nay')}${inner}</div>`;
+
+  // Hội thoại mẫu
+  const q1 = bub('Tuần này Minh Anh học thế nào? Có bài nào chưa nộp không?', true, '21:05');
+  const a1 = 'Tuần này Minh Anh dự <strong>3/3</strong> buổi, điểm trung bình <strong>8,2</strong>. Còn <strong>1</strong> bài chưa nộp: <strong>Two Pointers cơ bản</strong> (PY-12), hạn 22:00 mai. Buổi 8 thầy Khoa nhận xét con còn chậm ở phần vòng lặp lồng.';
+  const cards1 = acts([['chat', 'Nhắn Minh Anh nhắc nộp bài'], ['note', 'Gửi lời nhắn cho giảng viên về buổi "Buổi 8 · Vòng lặp"'], ['cal', 'Thêm vào lịch cá nhân: Kèm con ôn vòng lặp (T7, 9:00–10:00)']]);
+  const cards1Done = acts([['chat', 'Đã nhắn Minh Anh', 'done'], ['note', 'Gửi lời nhắn cho giảng viên về buổi "Buổi 8 · Vòng lặp"'], ['cal', 'Thêm vào lịch cá nhân: Kèm con ôn vòng lặp (T7, 9:00–10:00)']]);
+  const q2 = bub('Tháng này còn phải đóng học phí gì không? Có khoá nào hợp để con học thêm?', true, '21:08');
+  const a2 = 'Còn <strong>1</strong> đơn chờ thanh toán: IELTS Foundation, <strong>1.200.000 đ</strong>. Với mức của con, khoá <strong>Cấu trúc dữ liệu cơ bản</strong> nối tiếp Python khá hợp.';
+  const cards2 = acts([['doc', 'Xem học phí của Minh Anh'], ['book', 'Xem khoá học Cấu trúc dữ liệu cơ bản'], ['chat', 'Nhắn thầy Trần Minh Khoa']]);
+
+  const thinking = wrap(`${q1}<div class="aim">${av('AI', '', 'sm')}<div class="pst2" style="justify-content:flex-start;padding:8px 0"><i class="spin"></i><span>Đang xem điểm và bài tập của Minh Anh…</span></div></div>`);
+
+  // Trống: gợi ý câu hỏi
+  const sugg = (list) => `<div style="display:flex;flex-direction:column;gap:8px;padding:0 18px">${list.map(t => `<div class="act">${I('chat')}<span>${t}</span>${I('chev')}</div>`).join('')}</div>`;
+  const emptyBody = `<div style="padding:28px 18px 14px">${av('AI', '', '')}<h2 style="margin:12px 0 4px;font-size:20px">Hỏi về việc học của Minh Anh</h2>${muted('Trợ lý chỉ xem phần bạn được con cho phép: lịch, điểm, chuyên cần, bài tập, học phí.', 'margin:0')}</div>` +
+    sugg(['Tuần này con học thế nào?', 'Con còn bài nào chưa nộp?', 'Giảng viên nhận xét gì về buổi gần nhất?', 'Tháng này còn học phí nào cần đóng?']);
+
+  // Sheet chọn con
+  const pickSheet = bsheet({
+    title: 'Hỏi về con nào?', sub: 'Đổi con sẽ bắt đầu cuộc trò chuyện mới.',
+    body: rows([row({ lead: rdo(true), title: 'Nguyễn Minh Anh', sub: 'PY-12 · IE-03', cls: 'sel' }), row({ lead: rdo(false), title: 'Nguyễn Gia Bảo', sub: 'Toán 6 · TO-06' })]),
+    act: btn('Chọn'),
+  });
+
+  // Sheet xem trước các thẻ gửi
+  const sendSheet = (kind, state = '') => {
+    const cfg = {
+      child: ['Nhắn Minh Anh', 'Trợ lý soạn sẵn, bạn sửa được trước khi gửi.', 'Con ơi, bài Two Pointers cơ bản hạn 22:00 mai rồi, tối nay con làm cho xong nhé. Cần gì cứ nhắn nhé.', 'Gửi qua tin nhắn với con'],
+      note: ['Lời nhắn cho giảng viên', 'Gắn vào phiếu đánh giá Buổi 8 · Vòng lặp (thầy Trần Minh Khoa).', 'Cảm ơn thầy đã nhận xét. Ở nhà con vẫn lúng túng với vòng lặp lồng, thầy cho con thêm vài bài luyện được không ạ?', 'Tối đa 500 ký tự'],
+    }[kind];
+    return bsheet({
+      title: cfg[0], sub: cfg[1],
+      body: fld('Nội dung', cfg[2], { ta: true, hint: state === 'err' ? '<span style="color:var(--err);font-weight:700">Chưa gửi được. Thử lại nhé.</span>' : cfg[3] }),
+      act: state === 'sending' ? btn('Huỷ', { v: 'sec' }) + btn('<i class="spin" style="border-top-color:#fff"></i>Đang gửi') : btn('Huỷ', { v: 'sec' }) + btn(state === 'err' ? 'Thử lại' : 'Gửi', { icon: 'send' }),
+    });
+  };
+  const eventSheet = bsheet({
+    title: 'Thêm vào lịch cá nhân', sub: 'Chỉ bạn thấy sự kiện này.',
+    body: `${fld('Tiêu đề', 'Kèm con ôn vòng lặp')}${fld('Ngày', 'Thứ Bảy 07/12')}<div style="display:flex;gap:10px"><div style="flex:1;min-width:0">${fld('Từ', '09:00')}</div><div style="flex:1;min-width:0">${fld('Đến', '10:00')}</div></div>${fld('Ghi chú', 'Làm lại bài 3, 4 buổi 8', { ta: true })}`,
+    act: btn('Huỷ', { v: 'sec' }) + btn('Thêm', { icon: 'cal' }),
+  });
+
+  const conv = (cards) => wrap(`${q1}${aiMsg(a1, cards)}`);
+  const conv2 = wrap(`${q1}${aiMsg(a1, cards1Done)}${q2}${aiMsg(a2, cards2)}`);
+
+  // Lối vào
+  const childTop = subTop('Nguyễn Minh Anh', ['more']);
+  const entryBody = `<div class="sec">${kv('Lớp', 'PY-12 · IE-03')}${kv('Chuyên cần tuần này', '3/3 buổi')}${kv('Điểm TB', '8,2')}</div>` +
+    sec('', rows([row({ lead: bdg('bolt', 'o'), title: 'Hỏi trợ lý về Minh Anh', sub: 'Tóm tắt tuần, bài chưa nộp, nhận xét, học phí', trail: chev })])) +
+    sec('Tiếp theo', rows([row({ lead: tm('06/12', 'T6'), title: 'Buổi 9 · Hàm và tham số', sub: '18:00 · PY-12', trail: chev })]));
+
+  S({
+    grp: 'pai', id: 'pai-chat', no: 'AI · PH 1', cssClass: 'par', cls: 'ParentAiAssistantScreen (mới, dùng lại khung chat AI học viên)', vi: 'Trợ lý AI của phụ huynh',
+    note: 'POST /api/ai/chat(/stream) với vai PARENT và page {kind: "parent_child", child_id}. Mỗi cuộc trò chuyện gắn một con: chip "Đang hỏi về Minh Anh" trên ô nhập, bấm để đổi con (có từ 2 con mới hiện mũi tên; đổi con = cuộc mới). Trợ lý chỉ đọc dữ liệu backend cho phép theo quyền con đã bật (can_view_*); phần bị tắt thì trợ lý tự nói không xem được. Màn trống có 4 câu gợi ý, bấm là gửi. Lịch sử do server giữ (như học viên). Lối vào: dòng "Hỏi trợ lý về {con}" trong chi tiết con, và nút trợ lý trên thanh đầu Trang chủ (mở với con đang chọn).',
+    variants: [
+      { label: 'Trống', html: layout({ fixed: top, scroll: emptyBody, foot: composer() }) },
+      { label: 'Đang trả lời', html: layout({ fixed: top, scroll: thinking, foot: composer() }) },
+      { label: 'Có thẻ', html: layout({ fixed: top, scroll: conv(cards1), foot: composer() }) },
+      { label: 'Học phí, khoá học', html: layout({ fixed: top, scroll: conv2, foot: composer() }) },
+      { label: 'Chọn con', html: layout({ fixed: top, scroll: emptyBody, foot: composer() }) + pickSheet },
+      { label: 'Lối vào', html: layout({ fixed: childTop, scroll: entryBody }) },
+    ],
+  });
+
+  S({
+    grp: 'pai', id: 'pai-actions', no: 'AI · PH 2', cssClass: 'par', cls: 'Thẻ hành động phụ huynh (6 loại)', vi: 'Thẻ hành động AI của phụ huynh',
+    note: 'Cùng kiểu nút viền như học viên, chỉ hiện khi câu trả lời xong. message_child / message_teacher: sheet xem trước tin soạn sẵn (sửa được) rồi gửi qua API tin nhắn tới recipient_user_id; gửi xong thẻ thành "Đã nhắn … ✓". add_evaluation_note: sheet tương tự, gửi POST /parent/children/:child_id/session-evaluations/:evaluation_id/note (≤500 ký tự). create_personal_event: sheet điền sẵn tiêu đề, giờ, ghi chú → POST /me/events. open_tuition → tab Học phí của con. open_course → chi tiết khoá học (phụ huynh không mua được cho chính mình). Thẻ lỗi hoặc hết quyền: toast đỏ, thẻ giữ nguyên.',
+    variants: [
+      { label: 'Nhắn con', html: layout({ fixed: top, scroll: conv(cards1), foot: composer() }) + sendSheet('child') },
+      { label: 'Đang gửi', html: layout({ fixed: top, scroll: conv(cards1), foot: composer() }) + sendSheet('child', 'sending') },
+      { label: 'Đã gửi', html: layout({ fixed: top, scroll: conv(cards1Done), foot: composer(), overlay: toast('Đã gửi tin cho Minh Anh') }) },
+      { label: 'Nhắn về buổi học', html: layout({ fixed: top, scroll: conv(cards1), foot: composer() }) + sendSheet('note') },
+      { label: 'Thêm lịch', html: layout({ fixed: top, scroll: conv(cards1), foot: composer() }) + eventSheet },
+      { label: 'Gửi lỗi', html: layout({ fixed: top, scroll: conv(cards1), foot: composer() }) + sendSheet('note', 'err') },
+      { label: 'Hết quyền', html: layout({ fixed: top, scroll: conv(cards1), foot: composer() }) + `<div class="tst" style="background:var(--err)">${I('info')}Minh Anh đã tắt quyền xem tiến độ</div>` },
+    ],
+  });
+})();
 const GROUPS = [
   ['buy', 'Học viên: mua khoá và thanh toán', 'P0 · 8 màn · VietQR trong app'],
   ['code', 'Học viên: nộp bài code và cuộc thi', '9–11 P0, 12 P1 · một editor dùng chung'],
@@ -1984,7 +2067,8 @@ const GROUPS = [
   ['sync2', 'Sync backend 04/12 (P0)', 'Đã duyệt, đã code'],
   ['absence', 'Học viên tự xin phép vắng (P4)', 'Đã duyệt, đã code'],
   ['tp3', 'Giáo viên: việc bài tập, Dạy ngay (P3)', 'Đã duyệt, đang code'],
-  ['tp3b', 'Giáo viên: quản lý bài tập, duyệt nghỉ, theo dõi học viên (P3)', 'Chờ duyệt · 3 màn'],
+  ['tp3b', 'Giáo viên: quản lý bài tập, duyệt nghỉ, theo dõi học viên (P3)', 'Đã duyệt, đang code'],
+  ['pai', 'Phụ huynh: trợ lý AI', 'Mới 05/12 · chờ duyệt · 2 màn'],
 ];
 (function () {
   const host = document.getElementById('groups');
