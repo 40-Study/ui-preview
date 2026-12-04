@@ -2055,6 +2055,73 @@ const cpRow = (k, v) => `<div class="kv cp"><span>${k}</span><b>${v}</b><span cl
     ],
   });
 })();
+// ---- screens/95-easy.js
+// ===== Học viên: chuỗi ngày học + lịch sử làm quiz =====
+(function () {
+  // ---------- Chuỗi ngày học (sheet chuỗi hiện có, thêm phần học tập) ----------
+  const DOW = ['T6', 'T7', 'CN', 'T2', 'T3', 'T4', 'Nay'];
+  const strip = (on, todayOn) => `<div style="display:flex;justify-content:space-between;gap:6px;margin:6px 0 2px">${DOW.map((d, i) => {
+    const last = i === 6;
+    const a = last ? todayOn : on[i];
+    const ring = last && !todayOn ? 'border:2px dashed var(--o);background:transparent;' : '';
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:1"><span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;${a ? 'background:var(--o);color:#fff' : 'background:var(--line,#e5e7eb);color:var(--mt)'};${ring}">${a ? I('check', 'width:15px;height:15px') : ''}</span><small style="font-size:11px;color:var(--mt);font-weight:${last ? 700 : 500}">${d}</small></div>`;
+  }).join('')}</div>`;
+  const big = (n, longest) => `<div style="display:flex;align-items:baseline;gap:8px;margin:2px 0 6px"><b style="font-size:44px;line-height:1;letter-spacing:-.02em">${n}</b><span style="font-weight:700">ngày liên tiếp</span><span class="mt" style="margin-left:auto;font-size:13px">Dài nhất <strong>${longest}</strong></span></div>`;
+  const acts = `<details style="margin-top:10px"><summary style="font-weight:700;font-size:13px;cursor:pointer">Thế nào là một ngày học?</summary>${muted('Xem bài giảng, làm quiz, nộp bài tập, vào buổi live hoặc luyện code. Chỉ cần một việc trong ngày.', 'margin:6px 0 0')}</details>`;
+  const freeze = rows([row({ lead: bdg('shield', 'n'), title: 'Bảo vệ chuỗi', sub: 'Còn <strong>1</strong> lượt · tự dùng khi bạn lỡ một ngày', trail: tl('Mua 50 xu', 'o') })]);
+  const sheet = ({ n, longest, on, today, nudge = '' }) => bsheet({
+    title: 'Chuỗi ngày học',
+    body: big(n, longest) + strip(on, today) + (nudge ? `<div style="margin-top:10px">${nudge}</div>` : '') + acts + `<div style="margin-top:8px">${freeze}</div>`,
+    act: today ? '' : btn('Học ngay', { icon: 'play' }),
+  });
+  const homeBg = layout({ fixed: tabTop('Trang chủ'), scroll: sec('Tiếp tục học', rows([row({ lead: bdg('play'), title: 'Bài 9 · Vòng lặp while', sub: 'Python cơ bản · 60%', trail: chev })])), navTab: 'home' });
+  const chipAtRisk = `<div style="padding:10px 18px">${rows([row({ lead: bdg('flame', 'o'), title: 'Chuỗi 12 ngày sắp đứt', sub: 'Học một bài trước 24:00 để giữ chuỗi', trail: chev })])}</div>`;
+
+  S({
+    grp: 'easy', id: 'ez-streak', no: 'Dễ · 1', cls: 'StreakSheet (thêm phần chuỗi ngày học)', vi: 'Chuỗi ngày học',
+    note: 'GET /student/learning-streak (chỉ học viên đang hoạt động). Sheet chuỗi đang có (mở từ chip lửa ở Trang chủ, thông báo streak) thêm: số ngày liên tiếp + dài nhất (current/longest của learning-streak), dải 7 ngày từ last_7_days (ô hôm nay viền đứt khi chưa học), dòng "Thế nào là một ngày học?" giải thích từ activities. Nhắc theo reminder_stage: at_risk → khối cam "Học trước 24:00 để giữ chuỗi" + nút "Học ngay" (mở bài đang học dở); gentle (nghỉ 1–2 ngày) và strong (≥3 ngày) → câu nhắc nhẹ/mạnh, không trách. Phần "Bảo vệ chuỗi" (mua bằng xu, /gamification/streak/*) giữ như cũ. Trang chủ: khi at_risk hiện một dòng "Chuỗi 12 ngày sắp đứt" dưới thanh đầu, bấm mở sheet; ngày khác không hiện.',
+    variants: [
+      { label: 'Hôm nay đã học', html: homeBg + sheet({ n: 12, longest: 21, on: [1, 1, 1, 1, 1, 1], today: true }) },
+      { label: 'Sắp đứt', html: homeBg + sheet({ n: 12, longest: 21, on: [1, 1, 1, 1, 1, 1], today: false, nudge: note({ tone: 'o', icon: 'flame', title: 'Hôm nay bạn chưa học', text: 'Học một việc bất kỳ trước 24:00 để giữ chuỗi 12 ngày.' }) }) },
+      { label: 'Nghỉ 2 ngày', html: homeBg + sheet({ n: 0, longest: 21, on: [1, 1, 1, 1, 0, 0], today: false, nudge: muted('Bạn nghỉ 2 ngày rồi. Học một bài ngắn hôm nay để bắt đầu chuỗi mới nhé.', 'margin:0') }) },
+      { label: 'Nghỉ lâu', html: homeBg + sheet({ n: 0, longest: 21, on: [0, 0, 0, 0, 0, 0], today: false, nudge: note({ tone: 'n', icon: 'info', title: 'Lâu rồi chưa gặp bạn', text: 'Đã 9 ngày bạn chưa học. Mở lại bài đang dở, chỉ cần 10 phút.' }) }) },
+      { label: 'Trang chủ sắp đứt', html: layout({ fixed: tabTop('Trang chủ'), scroll: chipAtRisk + sec('Tiếp tục học', rows([row({ lead: bdg('play'), title: 'Bài 9 · Vòng lặp while', sub: 'Python cơ bản · 60%', trail: chev })])), navTab: 'home' }) },
+    ],
+  });
+
+  // ---------- Lịch sử làm quiz ----------
+  const qRow = (title, sub, score, status, tone, extra = '') => lrow(tone, { title, sub, trail: `<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><b style="font-size:15px">${score}</b>${status}</span>`, extra });
+  const tag = (t) => `<span class="chip" style="font-size:11px;padding:1px 7px;margin-left:6px">${t}</span>`;
+  const listBody = (filter = 0) => chips(['Tất cả', 'Chính thức', 'Luyện tập'], filter) +
+    sec('Tháng 12', rows([
+      qRow('Quiz vòng lặp', 'Python cơ bản · Bài 9 · 04/12 20:41 · 6 phút', '85%', st('Đạt', 'g'), 'g'),
+      qRow('Quiz vòng lặp', 'Python cơ bản · Bài 9 · 04/12 20:20 · 8 phút', '60%', st('Luyện tập', 'n'), 'n'),
+      qRow('Từ vựng Unit 3', 'IELTS Foundation · Bài 5 · 02/12 08:15 · 12 phút', '45%', st('Chưa đạt', 'r'), 'r'),
+      qRow('Kiểm tra hàm', 'Python cơ bản · Bài 8 · hôm nay 19:02', '—', st('Đang làm', 'o'), 'o'),
+    ])) +
+    sec('Tháng 11', rows([
+      qRow('Biến và kiểu dữ liệu', 'Python cơ bản · Bài 2 · 28/11 21:10 · 5 phút', '100%', st('Đạt', 'g'), 'g'),
+      qRow('Quiz làm quen', 'Quiz độc lập · 20/11 09:30 · 3 phút', '70%', st('Đạt', 'g'), 'g'),
+    ])) + `<div style="padding:4px 18px 18px">${btn('Xem thêm', { v: 'sec' })}</div>`;
+  const hTop = subTop('Lịch sử làm quiz');
+  const acctBody = sec('Học tập', rows([
+    row({ lead: bdg('doc'), title: 'Đơn xin phép vắng', trail: chev }),
+    row({ lead: bdg('check'), title: 'Lịch sử làm quiz', sub: '24 lượt · gần nhất 04/12', trail: chev }),
+    row({ lead: bdg('star'), title: 'Bảng điểm', trail: chev }),
+  ]));
+
+  S({
+    grp: 'easy', id: 'ez-quiz', no: 'Dễ · 2', cls: 'StudentQuizHistoryScreen (mới)', vi: 'Lịch sử làm quiz',
+    note: 'GET /me/quiz-history?page&page_size=20 (mới nhất trước, không gồm lượt thi cuộc thi). Nhóm theo tháng; mỗi dòng: tên quiz, khoá · bài (hoặc "Quiz độc lập" khi không có course), giờ nộp, thời gian làm; bên phải % và trạng thái (Đạt / Chưa đạt theo is_passed, "Luyện tập" khi mode=practice, "Đang làm" khi chưa có completed_at). Lọc Tất cả / Chính thức / Luyện tập ngay trên máy. Bấm lượt đã nộp → màn kết quả quiz có sẵn (chi tiết lượt làm, tôn trọng answers_hidden); lượt đang làm → mở lại bài để làm tiếp. "Xem thêm" tải trang kế khi còn (total). Kéo xuống để tải lại. Lối vào: Tài khoản → Học tập → "Lịch sử làm quiz".',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: hTop, scroll: listBody(0) }) },
+      { label: 'Lọc luyện tập', html: layout({ fixed: hTop, scroll: chips(['Tất cả', 'Chính thức', 'Luyện tập'], 2) + sec('Tháng 12', rows([qRow('Quiz vòng lặp', 'Python cơ bản · Bài 9 · 04/12 20:20 · 8 phút', '60%', st('Luyện tập', 'n'), 'n')])) }) },
+      { label: 'Trống', html: layout({ fixed: hTop, scroll: empty({ icon: 'check', title: 'Chưa làm quiz nào', text: 'Quiz trong các bài học sẽ hiện ở đây sau khi bạn làm.' }) }) },
+      { label: 'Lỗi', html: layout({ fixed: hTop, scroll: empty({ icon: 'info', tone: 'r', title: 'Không tải được lịch sử', text: 'Kiểm tra mạng rồi thử lại.', action: btn('Thử lại', { v: 'sec' }) }) }) },
+      { label: 'Lối vào', html: layout({ fixed: subTop('Tài khoản'), scroll: acctBody }) },
+    ],
+  });
+})();
 const GROUPS = [
   ['buy', 'Học viên: mua khoá và thanh toán', 'P0 · 8 màn · VietQR trong app'],
   ['code', 'Học viên: nộp bài code và cuộc thi', '9–11 P0, 12 P1 · một editor dùng chung'],
@@ -2068,7 +2135,8 @@ const GROUPS = [
   ['absence', 'Học viên tự xin phép vắng (P4)', 'Đã duyệt, đã code'],
   ['tp3', 'Giáo viên: việc bài tập, Dạy ngay (P3)', 'Đã duyệt, đang code'],
   ['tp3b', 'Giáo viên: quản lý bài tập, duyệt nghỉ, theo dõi học viên (P3)', 'Đã duyệt, đang code'],
-  ['pai', 'Phụ huynh: trợ lý AI', 'Mới 05/12 · chờ duyệt · 2 màn'],
+  ['pai', 'Phụ huynh: trợ lý AI', 'Đã duyệt 05/12, đã code (PR #185)'],
+  ['easy', 'Học viên: chuỗi ngày học, lịch sử làm quiz', 'Mới 05/12 · chờ duyệt · 2 màn'],
 ];
 (function () {
   const host = document.getElementById('groups');
