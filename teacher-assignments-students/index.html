@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe — Bài tập &amp; Học viên (giảng viên) · ForteX</title>
+<style>
+/* Token lấy từ web/src/app/globals.css + tailwind.config.ts (light mode) */
+:root{
+  --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --bg:#f8fafc; --fg:#1e293b; --card:#fff; --muted:#f1f5f9; --muted-fg:#52617a;
+  --border:#e2e8f0; --input:#cbd5e1; --primary:#2563eb; --p50:#eff6ff; --p100:#dbeafe; --p700:#1d4ed8;
+  --red:#b91c1c; --amber:#b45309; --green:#15803d; --streak:#c2410c;
+  --radius:10px; --shadow-xs:0 1px 2px rgb(15 23 42/.05);
+  --shadow-card:0 1px 2px rgb(15 23 42/.04),0 2px 8px rgb(15 23 42/.04);
+  --shadow-raised:0 4px 12px rgb(15 23 42/.06),0 12px 32px rgb(15 23 42/.08);
+}
+*{box-sizing:border-box;border-color:var(--border)}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:14px;line-height:22px}
+h1,h2,h3{margin:0;line-height:1.25}
+h1{font-size:24px;font-weight:700}
+h2{font-size:16px;font-weight:600}
+h3{font-size:14px;font-weight:600}
+p{margin:0}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.icon{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon-sm{width:16px;height:16px}
+
+/* Thanh chuyển màn của wireframe (không thuộc sản phẩm) */
+.wf-bar{position:sticky;top:0;z-index:60;background:#0f172a;color:#e2e8f0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 16px;font-size:12px}
+.wf-bar strong{color:#fff;letter-spacing:.04em}
+.wf-group{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.wf-group span{color:#94a3b8;margin-right:2px}
+.wf-bar button{background:transparent;border:1px solid #334155;color:#e2e8f0;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px}
+.wf-bar button[aria-pressed=true]{background:#e2e8f0;color:#0f172a;border-color:#e2e8f0}
+.wf-note{border-left:3px solid #94a3b8;background:#fff;padding:8px 12px;color:var(--muted-fg);font-size:12px;margin-top:24px}
+.wf-note b{color:var(--fg)}
+
+/* App shell — khớp header.tsx / teacher-sidebar.tsx */
+.app-header{position:sticky;top:41px;z-index:50;height:64px;background:rgb(248 250 252/.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr minmax(0,600px) 1fr;align-items:center;gap:16px;padding:0 32px}
+.logo{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.logo-mark{width:32px;height:32px;border-radius:8px;background:var(--fg);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800}
+.search{display:flex;align-items:center;gap:8px;height:40px;border:1px solid var(--input);background:#fff;border-radius:9999px;padding:0 14px;color:var(--muted-fg)}
+.search input{border:0;outline:0;flex:1;background:transparent}
+.header-right{display:flex;justify-content:flex-end;align-items:center;gap:16px}
+.icon-btn{position:relative;background:none;border:0;padding:8px;border-radius:9999px;color:var(--muted-fg);cursor:pointer}
+.icon-btn:hover{background:var(--muted)}
+.notif-count{position:absolute;top:2px;right:2px;min-width:16px;height:16px;border-radius:9999px;background:var(--primary);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 3px}
+.avatar{width:32px;height:32px;border-radius:9999px;background:var(--p100);color:var(--p700);display:grid;place-items:center;font-size:12px;font-weight:600;flex-shrink:0}
+.layout{display:flex}
+.sidebar{width:256px;flex-shrink:0;border-right:1px solid var(--border);background:var(--bg);position:sticky;top:105px;height:calc(100vh - 105px);display:flex;flex-direction:column}
+.sidebar nav{flex:1;overflow-y:auto;padding:8px}
+.nav-item{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 12px;border-radius:8px;color:var(--muted-fg);font-weight:500;margin-bottom:4px}
+.nav-item:hover{background:var(--muted);color:var(--fg);text-decoration:none}
+.nav-item[aria-current=page]{background:var(--p100);color:var(--p700)}
+.nav-item .count{margin-left:auto;font-size:12px;font-weight:600;color:var(--p700);min-width:22px;text-align:right}
+.nav-item .count.warn{color:var(--red)}
+.side-user{border-top:1px solid var(--border);padding:12px;display:flex;gap:12px;align-items:center}
+.side-user small{display:block;color:var(--muted-fg);font-size:12px;line-height:18px}
+main{flex:1;min-width:0;padding:24px;max-width:1400px}
+
+/* Primitives — khớp ui/button.tsx, tabs.tsx, table.tsx */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;height:40px;padding:0 20px;border-radius:var(--radius);font-size:15px;font-weight:500;border:1px solid transparent;cursor:pointer;background:var(--primary);color:#fff;box-shadow:var(--shadow-xs)}
+.btn:hover{background:var(--p700)}
+.btn-sm{height:36px;padding:0 14px;font-size:14px}
+.btn-xs{height:30px;padding:0 10px;font-size:13px;border-radius:8px}
+.btn-outline{background:#fff;border-color:var(--border);color:var(--fg)}
+.btn-outline:hover{background:var(--muted)}
+.btn-secondary{background:var(--p50);color:var(--p700);box-shadow:none}
+.btn-secondary:hover{background:var(--p100)}
+.btn-ghost{background:transparent;color:var(--fg);box-shadow:none}
+.btn-ghost:hover{background:var(--muted)}
+.btn-danger{background:transparent;color:#dc2626;box-shadow:none}
+.btn-danger:hover{background:#fef2f2;color:var(--red)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.link-btn{background:none;border:0;padding:0;color:var(--primary);cursor:pointer;font-weight:500}
+.link-btn:hover{text-decoration:underline}
+.tabs{display:inline-flex;height:40px;align-items:center;border-radius:9999px;background:var(--muted);padding:4px;gap:2px;color:var(--muted-fg)}
+.tab{border:0;background:transparent;border-radius:9999px;padding:6px 14px;font-size:14px;font-weight:500;cursor:pointer;color:inherit;white-space:nowrap}
+.tab:hover{color:var(--fg)}
+.tab[aria-selected=true]{background:var(--bg);color:var(--fg);box-shadow:var(--shadow-xs)}
+.tab .n{color:var(--muted-fg);font-weight:400;margin-left:4px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-card)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{height:48px;padding:0 16px;text-align:left;font-weight:500;color:var(--muted-fg);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgb(241 245 249/.5)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+.sort{background:none;border:0;padding:0;cursor:pointer;color:inherit;font-weight:500;display:inline-flex;gap:4px;align-items:center}
+.sort:hover{color:var(--fg)}
+.sort .arr{font-size:11px;opacity:.6}
+input[type=text],input[type=number],input[type=date],input[type=datetime-local],select,textarea{height:40px;border:1px solid var(--input);border-radius:var(--radius);background:#fff;padding:0 12px;box-shadow:var(--shadow-xs)}
+textarea{height:auto;padding:10px 12px;resize:vertical;width:100%}
+input[type=number]{width:84px}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--primary)}
+label.field{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}
+
+/* Pattern phẳng: section + hàng có divider */
+.page-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.page-head .sub{color:var(--muted-fg);margin-top:4px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.toolbar .grow{flex:1}
+.section{margin-top:32px}
+.section-head{display:flex;align-items:baseline;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.section-head .cnt{color:var(--muted-fg);font-weight:400}
+.section-head .aside{margin-left:auto;font-size:13px}
+.rows{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)}
+.row .main{flex:1;min-width:0}
+.row .title{font-weight:500}
+.row .meta{color:var(--muted-fg);font-size:13px;line-height:20px}
+.row .actions{display:flex;gap:6px;flex-shrink:0;align-items:center}
+.row.sub{padding:10px 0 10px 24px}
+.done-text{color:var(--muted-fg);font-size:13px}
+.muted{color:var(--muted-fg)}
+.small{font-size:13px}
+.xs{font-size:12px;line-height:18px}
+.mono{font-family:var(--mono)}
+.t-red{color:var(--red)} .t-amber{color:var(--amber)} .t-green{color:var(--green)} .t-blue{color:var(--p700)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:9999px;margin-right:6px;vertical-align:1px;background:#94a3b8}
+.dot.red{background:#dc2626}.dot.amber{background:#f59e0b}.dot.green{background:#16a34a}.dot.blue{background:var(--primary)}.dot.gray{background:#94a3b8}
+.stats{display:flex;flex-wrap:wrap;gap:0;align-items:flex-end;margin:4px 0 0}
+.stat{padding:0 28px;border-left:1px solid var(--border)}
+.stat:first-child{padding-left:0;border-left:0}
+.stat .big{font-size:30px;line-height:36px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .big small{font-size:16px;font-weight:500;color:var(--muted-fg)}
+.stat .lbl{color:var(--muted-fg);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--muted-fg);font-size:13px;margin-top:8px}
+.legend b{color:var(--fg);font-weight:600}
+.progress{display:flex;align-items:center;gap:10px;min-width:150px}
+.bar{flex:1;height:6px;background:var(--muted);border-radius:9999px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:9999px}
+.crumbs{font-size:13px;color:var(--muted-fg);margin-bottom:8px}
+.crumbs a{color:var(--muted-fg)}
+.kv{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted-fg);font-size:13px;margin-top:6px}
+.tabpanel{margin-top:20px}
+.hist{display:grid;grid-template-columns:72px 1fr 40px;gap:8px 12px;align-items:center;max-width:560px;margin-top:12px;font-size:13px}
+.hist .bar{height:14px;border-radius:4px}
+.hist .bar i{border-radius:4px}
+.set-row{display:grid;grid-template-columns:minmax(220px,1.1fr) 1.4fr;gap:24px;padding:18px 0;border-bottom:1px solid var(--border);align-items:start}
+.set-row .desc{color:var(--muted-fg);font-size:13px;margin-top:2px}
+.inline-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.switch{position:relative;width:36px;height:20px;flex-shrink:0}
+.switch input{opacity:0;width:100%;height:100%;margin:0;position:absolute;cursor:pointer;z-index:1}
+.switch span{position:absolute;inset:0;background:var(--input);border-radius:9999px;transition:.15s}
+.switch span::after{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;background:#fff;border-radius:9999px;transition:.15s}
+.switch input:checked+span{background:var(--primary)}
+.switch input:checked+span::after{transform:translateX(16px)}
+.switch input:focus-visible+span{outline:2px solid var(--primary);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--input);border-radius:var(--radius);overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 16px;cursor:pointer;border-left:1px solid var(--input);font-weight:500}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--p50);color:var(--p700)}
+.note{border-left:3px solid var(--primary);padding:8px 12px;background:var(--p50);color:var(--fg);font-size:13px;border-radius:0 8px 8px 0}
+.inherit{font-size:12px;color:var(--muted-fg)}
+.override{font-size:12px;color:var(--p700);font-weight:500}
+.reason{display:block;font-size:13px;line-height:21px}
+.reason::before{content:"";display:inline-block;width:4px;height:4px;border-radius:9999px;background:var(--muted-fg);margin:0 8px 2px 0;vertical-align:middle}
+code,pre{font-family:var(--mono);font-size:13px}
+pre{margin:0;padding:16px;overflow:auto;line-height:21px;counter-reset:ln}
+pre .ln{display:block}
+pre .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:28px;color:#94a3b8;text-align:right;margin-right:16px;user-select:none}
+.grade-layout{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:24px;align-items:start}
+.queue{border-right:1px solid var(--border);padding-right:16px}
+.queue a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:8px;color:var(--fg);font-size:13px}
+.queue a:hover{background:var(--muted);text-decoration:none}
+.queue a[aria-current=true]{background:var(--p100);color:var(--p700);font-weight:500}
+.kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--input);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--muted-fg)}
+.tree{list-style:none;padding:0;margin:0}
+.tree ul{list-style:none;padding-left:24px;margin:0;border-left:1px solid var(--border);margin-left:8px}
+.tree li>div{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.tree .lvl{font-size:12px;color:var(--muted-fg);width:52px;flex-shrink:0}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary .chev{display:inline-block;transition:.15s;color:var(--muted-fg);margin-right:4px}
+details[open]>summary .chev{transform:rotate(90deg)}
+.popover{position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-raised);padding:14px 16px;width:260px;z-index:5;font-size:13px}
+.week{display:flex;gap:6px;margin-top:10px}
+.week span{flex:1;text-align:center;font-size:11px;color:var(--muted-fg)}
+.week span i{display:block;width:10px;height:10px;border-radius:9999px;margin:0 auto 4px;border:1.5px solid var(--input)}
+.week span i.on{background:var(--streak);border-color:var(--streak)}
+.frame{border:1px dashed var(--input);border-radius:12px;padding:0;margin-top:12px;background:var(--bg);overflow:visible}
+.frame-label{font-size:12px;color:var(--muted-fg);margin-top:20px}
+[hidden]{display:none!important}
+@media (max-width:1100px){.grade-layout{grid-template-columns:1fr}.queue{border-right:0;padding-right:0}.app-header{grid-template-columns:auto 1fr auto;padding:0 16px}}
+@media (max-width:900px){.sidebar{display:none}.set-row{grid-template-columns:1fr}.stat{padding:0 16px}}
+</style>
+</head>
+<body>
+
+<!-- Sprite icon kiểu lucide (nét 2px), dùng chung -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 3v4M21 5h-4"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-calx" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 14l4 4M14 14l-4 4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4a2 2 0 0 1 0-4h2M18 9h2a2 2 0 0 0 0-4h-2M6 3h12v6a6 6 0 0 1-12 0zM9 21h6M12 15v6"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17V9M13 17V5M18 17v-3"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2zM8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.2.3 1.4 1.3 2.7 2.5 2.7z"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.3 18M7 6h1v4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+</svg>
+
+<!-- ====== THANH WIREFRAME (không thuộc sản phẩm) ====== -->
+<nav class="wf-bar" aria-label="Chọn màn wireframe">
+  <strong>WIREFRAME</strong>
+  <div class="wf-group" role="group" aria-label="Bài tập">
+    <span>Bài tập:</span>
+    <button data-go="a1">A1 Việc cần làm</button>
+    <button data-go="a2">A2 Tất cả bài tập</button>
+    <button data-go="a3">A3 Chi tiết bài</button>
+    <button data-go="a4">A4 Chấm nhanh</button>
+  </div>
+  <div class="wf-group" role="group" aria-label="Học viên">
+    <span>Học viên:</span>
+    <button data-go="b1">B1 Cần chú ý</button>
+    <button data-go="b2">B2 Danh sách</button>
+    <button data-go="b3">B3 Hồ sơ</button>
+    <button data-go="b4">B4 Ngưỡng cảnh báo</button>
+    <button data-go="b5">B5 Streak (học viên)</button>
+  </div>
+</nav>
+
+<!-- ====== HEADER (giống components/layout/header.tsx) ====== -->
+<header class="app-header">
+  <div class="logo"><span class="logo-mark" aria-hidden="true">FX</span>ForteX</div>
+  <label class="search"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Tìm kiếm</span><input type="text" placeholder="Tìm khoá học, học viên, bài tập..."></label>
+  <div class="header-right">
+    <button class="icon-btn" aria-label="Thông báo, 5 chưa đọc"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="notif-count">5</span></button>
+    <span class="avatar" aria-hidden="true">TH</span>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- ====== SIDEBAR GIẢNG VIÊN (teacher-menu.ts) ====== -->
+  <aside class="sidebar" aria-label="Thanh điều hướng giáo viên">
+    <nav aria-label="Menu giáo viên">
+      <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>AI Studio</a>
+      <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Lịch giảng dạy</a>
+      <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Quản lý khoá học</a>
+      <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg>Lớp học</a>
+      <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-calx"/></svg>Đơn xin vắng</a>
+      <a class="nav-item" href="#b1" data-nav="b"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Quản lý học viên<span class="count warn" aria-label="6 học viên cần chú ý">6</span></a>
+      <a class="nav-item" href="#a1" data-nav="a"><svg class="icon" aria-hidden="true"><use href="#i-clip"/></svg>Quản lý bài tập<span class="count" aria-label="14 việc cần làm">14</span></a>
+      <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg>Cuộc thi</a>
+      <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-msg"/></svg>Tin nhắn</a>
+      <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Thống kê</a>
+      <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>Ví</a>
+      <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-receipt"/></svg>Phí sàn</a>
+    </nav>
+    <div class="side-user"><span class="avatar" aria-hidden="true">TH</span><div><span style="font-weight:500">Trần Minh Hà</span><small>Giảng viên</small></div></div>
+  </aside>
+
+  <main id="main-content">
+
+<!-- =========================================================
+     A1 — VIỆC CẦN LÀM (mặc định của Bài tập)
+     ========================================================= -->
+<section id="a1" data-screen aria-labelledby="a1-h">
+  <div class="page-head">
+    <div>
+      <h1 id="a1-h">Bài tập</h1>
+      <p class="sub">Những việc cần bạn xử lý, sắp theo mức gấp.</p>
+    </div>
+    <button class="btn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>Tạo bài tập</button>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Chế độ xem bài tập">
+    <button class="tab" role="tab" aria-selected="true">Việc cần làm<span class="n">14</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-go="a2">Tất cả bài tập</button>
+  </div>
+
+  <div style="margin-top:24px">
+    <div class="stats">
+      <div class="stat"><div class="big">14</div><div class="lbl">việc đang chờ</div></div>
+      <div class="stat"><div class="big">18</div><div class="lbl">bài nộp chờ chốt điểm</div></div>
+      <div class="stat"><div class="big">3</div><div class="lbl">bài hết hạn trong 48 giờ</div></div>
+    </div>
+    <div class="legend">
+      <span><span class="dot red"></span><b>3</b> gia hạn chờ duyệt</span>
+      <span><span class="dot red"></span><b>2</b> bài quá hạn còn HS chưa nộp</span>
+      <span><span class="dot amber"></span><b>2</b> bài nộp lỗi chấm</span>
+      <span><span class="dot gray"></span><b>3</b> bài nháp / hẹn giờ</span>
+    </div>
+  </div>
+
+  <!-- 1. Gia hạn chờ duyệt -->
+  <div class="section">
+    <div class="section-head"><h2>Gia hạn chờ duyệt</h2><span class="cnt">3</span><span class="aside"><button class="link-btn">Duyệt tất cả</button></span></div>
+    <ul class="rows">
+      <li class="row"><div class="main">
+          <div class="title">Nguyễn Gia Bảo <span class="muted small">· xin đến 06/12, 23:59 (+1 ngày)</span></div>
+          <div class="meta">Two Pointers cơ bản · Lớp K12-A · Lý do: “Em bị sốt, có giấy của phụ huynh”</div>
+        </div>
+        <div class="actions" data-actions><button class="btn btn-outline btn-xs" data-done="Đã duyệt đến 06/12">Duyệt</button><button class="btn btn-ghost btn-xs" data-done="Đã từ chối">Từ chối</button></div></li>
+      <li class="row"><div class="main">
+          <div class="title">Lê Thảo Vy <span class="muted small">· xin đến 07/12, 12:00 (+2 ngày)</span></div>
+          <div class="meta">Two Pointers cơ bản · Lớp K12-A · Lý do: “Nhà mất mạng 2 hôm”</div>
+        </div>
+        <div class="actions" data-actions><button class="btn btn-outline btn-xs" data-done="Đã duyệt đến 07/12">Duyệt</button><button class="btn btn-ghost btn-xs" data-done="Đã từ chối">Từ chối</button></div></li>
+      <li class="row"><div class="main">
+          <div class="title">Phạm Đức Anh <span class="muted small">· xin đến 05/12, 23:59 (+3 ngày, đã quá hạn)</span></div>
+          <div class="meta">Mảng cộng dồn · Lớp K11-B · Không ghi lý do</div>
+        </div>
+        <div class="actions" data-actions><button class="btn btn-outline btn-xs" data-done="Đã duyệt đến 05/12">Duyệt</button><button class="btn btn-ghost btn-xs" data-done="Đã từ chối">Từ chối</button></div></li>
+    </ul>
+  </div>
+
+  <!-- 2. Chờ chốt điểm -->
+  <div class="section">
+    <div class="section-head"><h2>Chờ chốt điểm</h2><span class="cnt">18 bài nộp · 3 bài tập</span><span class="aside"><button class="link-btn" data-go="a4">Mở Chấm nhanh</button></span></div>
+    <ul class="rows">
+      <li>
+        <details class="row" style="display:block">
+          <summary style="display:flex;align-items:center;gap:16px">
+            <div class="main"><div class="title"><span class="chev" aria-hidden="true">›</span>Two Pointers cơ bản</div>
+              <div class="meta">K12-A · 9 bài chờ chốt · điểm máy chấm TB 7,4 · 6 Accepted</div></div>
+            <div class="actions"><button class="btn btn-ghost btn-xs" data-go="a3">Xem từng bài</button><button class="btn btn-outline btn-xs" data-done="Đã chốt 9 bài theo điểm máy chấm">Chốt hàng loạt</button></div>
+          </summary>
+          <ul class="rows" style="margin-top:6px">
+            <li class="row sub"><div class="main">Hoàng Minh Khôi <span class="muted small">· Accepted · 10/10 test</span></div><span class="small">10</span></li>
+            <li class="row sub"><div class="main">Đỗ Ngọc Hân <span class="muted small">· Wrong Answer · 7/10 test</span></div><span class="small">7</span></li>
+            <li class="row sub"><div class="main">Vũ Quang Huy <span class="muted small">· Time Limit · 8/10 test</span></div><span class="small">8</span></li>
+            <li class="row sub" style="border-bottom:0"><div class="main muted small">+ 6 bài khác</div></li>
+          </ul>
+        </details>
+      </li>
+      <li class="row"><div class="main"><div class="title">Mảng cộng dồn</div><div class="meta">K11-B · 6 bài chờ chốt · điểm máy chấm TB 8,1</div></div>
+        <div class="actions"><button class="btn btn-ghost btn-xs" data-go="a3">Xem từng bài</button><button class="btn btn-outline btn-xs" data-done="Đã chốt 6 bài">Chốt hàng loạt</button></div></li>
+      <li class="row"><div class="main"><div class="title">Viết luận: Độ phức tạp thuật toán</div><div class="meta">K12-A · 3 bài chờ chấm tay (bài tự luận, không có điểm máy chấm)</div></div>
+        <div class="actions"><button class="btn btn-outline btn-xs" data-go="a4">Chấm</button></div></li>
+    </ul>
+  </div>
+
+  <!-- 3. Quá hạn -->
+  <div class="section">
+    <div class="section-head"><h2>Quá hạn, còn học viên chưa nộp</h2><span class="cnt">2</span></div>
+    <ul class="rows">
+      <li class="row"><div class="main"><div class="title">Đệ quy cơ bản</div><div class="meta">K11-B · hết hạn 02/12, 23:59 · <span class="t-red">5/28 chưa nộp</span> · đã nhắc 1 lần (01/12)</div></div>
+        <div class="actions" data-actions><button class="btn btn-outline btn-xs" data-done="Đã gửi nhắc cho 5 HS">Nhắc nộp</button><button class="btn btn-ghost btn-xs" data-go="a3" data-tab="a3-settings">Gia hạn chung</button><button class="btn btn-danger btn-xs" data-confirm="Cho 0 điểm 5 học viên chưa nộp bài “Đệ quy cơ bản”? Có thể hoàn tác trong 24 giờ.">Cho 0 điểm</button></div></li>
+      <li class="row"><div class="main"><div class="title">Quiz: Vòng lặp</div><div class="meta">K10-C · hết hạn 30/11, 20:00 · <span class="t-red">2/24 chưa nộp</span> · chưa nhắc</div></div>
+        <div class="actions" data-actions><button class="btn btn-outline btn-xs" data-done="Đã gửi nhắc cho 2 HS">Nhắc nộp</button><button class="btn btn-ghost btn-xs" data-go="a3" data-tab="a3-settings">Gia hạn chung</button><button class="btn btn-danger btn-xs" data-confirm="Cho 0 điểm 2 học viên chưa nộp bài “Quiz: Vòng lặp”?">Cho 0 điểm</button></div></li>
+    </ul>
+  </div>
+
+  <!-- 4. Sắp hạn -->
+  <div class="section">
+    <div class="section-head"><h2>Sắp hết hạn (trong 48 giờ)</h2><span class="cnt">3</span></div>
+    <ul class="rows">
+      <li class="row"><div class="main"><div class="title">Two Pointers cơ bản</div><div class="meta">K12-A · còn <span class="t-amber">20 giờ</span> (05/12, 23:59)</div></div>
+        <div class="progress" style="width:200px"><div class="bar"><i style="width:80%"></i></div><span class="small">24/30</span></div>
+        <div class="actions" data-actions><button class="btn btn-outline btn-xs" data-done="Đã nhắc 6 HS">Nhắc 6 HS</button></div></li>
+      <li class="row"><div class="main"><div class="title">Sắp xếp nổi bọt</div><div class="meta">K10-C · còn <span class="t-amber">31 giờ</span> (06/12, 11:00)</div></div>
+        <div class="progress" style="width:200px"><div class="bar"><i style="width:46%"></i></div><span class="small">11/24</span></div>
+        <div class="actions" data-actions><button class="btn btn-outline btn-xs" data-done="Đã nhắc 13 HS">Nhắc 13 HS</button></div></li>
+      <li class="row"><div class="main"><div class="title">Quiz: Hàm và tham số</div><div class="meta">K11-B · còn 44 giờ (06/12, 23:00)</div></div>
+        <div class="progress" style="width:200px"><div class="bar"><i style="width:18%"></i></div><span class="small">5/28</span></div>
+        <div class="actions" data-actions><button class="btn btn-outline btn-xs" data-done="Đã nhắc 23 HS">Nhắc 23 HS</button></div></li>
+    </ul>
+  </div>
+
+  <!-- 5. Lỗi chấm -->
+  <div class="section">
+    <div class="section-head"><h2>Bài nộp treo hoặc lỗi chấm</h2><span class="cnt">2</span></div>
+    <ul class="rows">
+      <li class="row"><div class="main"><div class="title">Trịnh Bảo Ngọc <span class="muted small">· Two Pointers cơ bản</span></div><div class="meta"><span class="t-amber">Đang chấm quá 15 phút</span> · nộp 14:02 hôm nay</div></div>
+        <div class="actions" data-actions><button class="btn btn-outline btn-xs" data-done="Đã đưa vào hàng chấm lại">Chấm lại</button><button class="btn btn-ghost btn-xs" data-go="a4">Xem bài</button></div></li>
+      <li class="row"><div class="main"><div class="title">Bùi Tiến Dũng <span class="muted small">· Mảng cộng dồn</span></div><div class="meta"><span class="t-red">Lỗi máy chấm: hết thời gian biên dịch</span> · nộp 03/12, 21:40</div></div>
+        <div class="actions" data-actions><button class="btn btn-outline btn-xs" data-done="Đã đưa vào hàng chấm lại">Chấm lại</button><button class="btn btn-ghost btn-xs" data-go="a4">Chấm tay</button></div></li>
+    </ul>
+  </div>
+
+  <!-- 6. Nháp / hẹn giờ -->
+  <div class="section">
+    <div class="section-head"><h2>Nháp và hẹn giờ giao</h2><span class="cnt">3</span></div>
+    <ul class="rows">
+      <li class="row"><div class="main"><div class="title">Tìm kiếm nhị phân</div><div class="meta">K12-A · Hẹn giao 08:00, 06/12 · hạn 13/12</div></div>
+        <div class="actions"><button class="btn btn-ghost btn-xs">Sửa</button><button class="btn btn-outline btn-xs" data-done="Đã giao">Giao ngay</button></div></li>
+      <li class="row"><div class="main"><div class="title">Quiz: Chuỗi ký tự</div><div class="meta">K10-C · Nháp, sửa lần cuối 2 ngày trước · chưa có hạn nộp</div></div>
+        <div class="actions"><button class="btn btn-ghost btn-xs">Sửa</button></div></li>
+      <li class="row"><div class="main"><div class="title">Bài code: Ngăn xếp</div><div class="meta">K11-B · Nháp · còn thiếu test case</div></div>
+        <div class="actions"><button class="btn btn-ghost btn-xs">Sửa</button></div></li>
+    </ul>
+  </div>
+  <p class="wf-note"><b>Ghi chú wireframe:</b> nhóm nào trống thì ẩn hẳn. Khi tất cả trống: một dòng “Không còn việc cần làm” + link sang Tất cả bài tập. Badge số ở menu = tổng số việc (không tính nháp). “Cho 0 điểm” luôn có hộp xác nhận.</p>
+</section>
+
+<!-- =========================================================
+     A2 — TẤT CẢ BÀI TẬP
+     ========================================================= -->
+<section id="a2" data-screen aria-labelledby="a2-h" hidden>
+  <div class="page-head">
+    <div><h1 id="a2-h">Bài tập</h1><p class="sub">Mọi bài tập bạn đã giao, ở mọi lớp.</p></div>
+    <button class="btn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>Tạo bài tập</button>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Chế độ xem bài tập">
+    <button class="tab" role="tab" aria-selected="false" data-go="a1">Việc cần làm<span class="n">14</span></button>
+    <button class="tab" role="tab" aria-selected="true">Tất cả bài tập</button>
+  </div>
+
+  <div class="toolbar" style="margin-top:20px">
+    <label class="search" style="width:260px"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Tìm bài tập</span><input type="text" placeholder="Tìm tên bài tập"></label>
+    <label><span class="sr-only">Lớp</span><select><option>Tất cả lớp</option><option>K12-A</option><option>K11-B</option><option>K10-C</option></select></label>
+    <label><span class="sr-only">Trạng thái</span><select><option>Mọi trạng thái</option><option>Đang mở</option><option>Quá hạn</option><option>Đã đóng</option><option>Nháp</option><option>Hẹn giờ</option></select></label>
+    <label><span class="sr-only">Loại</span><select><option>Mọi loại</option><option>Code</option><option>Trắc nghiệm</option><option>Tự luận</option></select></label>
+    <label><span class="sr-only">Khoảng hạn</span><select><option>Mọi hạn nộp</option><option>Hôm nay</option><option>7 ngày tới</option><option>Đã qua 7 ngày</option><option>Tuỳ chọn...</option></select></label>
+    <span class="grow"></span>
+    <div class="seg" role="group" aria-label="Cách xem">
+      <button aria-pressed="true" data-view="flat">Danh sách</button>
+      <button aria-pressed="false" data-view="tree">Khoá → Lớp → Buổi</button>
+    </div>
+  </div>
+
+  <div class="card" data-viewpanel="flat" style="overflow-x:auto">
+    <table style="min-width:900px">
+      <caption class="sr-only">Danh sách bài tập</caption>
+      <thead><tr><th scope="col">Bài tập</th><th scope="col">Lớp</th><th scope="col">Hạn nộp</th><th scope="col">Đã nộp</th><th scope="col" class="num">Chờ chốt</th><th scope="col">Trạng thái</th><th scope="col"><span class="sr-only">Thao tác</span></th></tr></thead>
+      <tbody>
+        <tr><td><a href="#a3" data-go="a3" style="font-weight:500;color:var(--fg)">Two Pointers cơ bản</a><div class="xs muted">Code · Buổi 8</div></td><td>K12-A</td><td>05/12, 23:59<div class="xs t-amber">còn 20 giờ</div></td>
+          <td><div class="progress"><div class="bar"><i style="width:80%"></i></div><span class="small">24/30</span></div></td><td class="num">9</td><td><span class="dot blue"></span>Đang mở</td><td><button class="icon-btn" aria-label="Thao tác khác"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
+        <tr><td><span style="font-weight:500">Đệ quy cơ bản</span><div class="xs muted">Code · Buổi 6</div></td><td>K11-B</td><td>02/12, 23:59</td>
+          <td><div class="progress"><div class="bar"><i style="width:82%"></i></div><span class="small">23/28</span></div></td><td class="num">0</td><td><span class="dot red"></span>Quá hạn</td><td><button class="icon-btn" aria-label="Thao tác khác"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
+        <tr><td><span style="font-weight:500">Mảng cộng dồn</span><div class="xs muted">Code · Buổi 5</div></td><td>K11-B</td><td>01/12, 23:59</td>
+          <td><div class="progress"><div class="bar"><i style="width:100%"></i></div><span class="small">28/28</span></div></td><td class="num">6</td><td><span class="dot gray"></span>Đã đóng</td><td><button class="icon-btn" aria-label="Thao tác khác"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
+        <tr><td><span style="font-weight:500">Sắp xếp nổi bọt</span><div class="xs muted">Code · Buổi 4</div></td><td>K10-C</td><td>06/12, 11:00<div class="xs t-amber">còn 31 giờ</div></td>
+          <td><div class="progress"><div class="bar"><i style="width:46%"></i></div><span class="small">11/24</span></div></td><td class="num">0</td><td><span class="dot blue"></span>Đang mở</td><td><button class="icon-btn" aria-label="Thao tác khác"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
+        <tr><td><span style="font-weight:500">Viết luận: Độ phức tạp thuật toán</span><div class="xs muted">Tự luận · cả lớp</div></td><td>K12-A</td><td>10/12, 23:59</td>
+          <td><div class="progress"><div class="bar"><i style="width:30%"></i></div><span class="small">9/30</span></div></td><td class="num">3</td><td><span class="dot blue"></span>Đang mở</td><td><button class="icon-btn" aria-label="Thao tác khác"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
+        <tr><td><span style="font-weight:500">Tìm kiếm nhị phân</span><div class="xs muted">Code · Buổi 9</div></td><td>K12-A</td><td>13/12, 23:59</td>
+          <td class="muted small">Giao lúc 08:00, 06/12</td><td class="num muted">—</td><td><span class="dot gray"></span>Hẹn giờ</td><td><button class="icon-btn" aria-label="Thao tác khác"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
+        <tr><td><span style="font-weight:500">Quiz: Chuỗi ký tự</span><div class="xs muted">Trắc nghiệm · Buổi 5</div></td><td>K10-C</td><td class="muted">—</td>
+          <td class="muted small">—</td><td class="num muted">—</td><td><span class="dot gray"></span>Nháp</td><td><button class="icon-btn" aria-label="Thao tác khác"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-more"/></svg></button></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div data-viewpanel="tree" hidden>
+    <ul class="tree" aria-label="Bài tập theo khoá, lớp, buổi">
+      <li><div><span class="lvl">Khoá</span><b>Lập trình C++ nâng cao</b><span class="muted small">· 2 lớp · 9 bài</span></div>
+        <ul>
+          <li><div><span class="lvl">Lớp</span><b>K12-A</b><span class="muted small">· 30 HS · 9 chờ chốt</span></div>
+            <ul>
+              <li><div><span class="lvl">Buổi 8</span><span style="flex:1">Two Pointers cơ bản</span><div class="progress" style="width:180px"><div class="bar"><i style="width:80%"></i></div><span class="small">24/30</span></div></div></li>
+              <li><div><span class="lvl">Buổi 9</span><span style="flex:1">Tìm kiếm nhị phân <span class="muted small">· hẹn giờ</span></span></div></li>
+              <li><div><span class="lvl">Cả lớp</span><span style="flex:1">Viết luận: Độ phức tạp thuật toán</span><div class="progress" style="width:180px"><div class="bar"><i style="width:30%"></i></div><span class="small">9/30</span></div></div></li>
+            </ul></li>
+          <li><div><span class="lvl">Lớp</span><b>K11-B</b><span class="muted small">· 28 HS</span></div></li>
+        </ul></li>
+      <li><div><span class="lvl">Khoá</span><b>Nhập môn lập trình</b><span class="muted small">· 1 lớp · 4 bài</span></div></li>
+    </ul>
+    <p class="muted small" style="margin-top:12px">Đây là cách xem phụ, thay cho luồng chọn Khoá → Lớp → Buổi hiện tại; bộ lọc phía trên vẫn áp dụng.</p>
+  </div>
+</section>
+
+<!-- =========================================================
+     A3 — CHI TIẾT BÀI TẬP
+     ========================================================= -->
+<section id="a3" data-screen aria-labelledby="a3-h" hidden>
+  <div class="crumbs"><a href="#a2" data-go="a2">Bài tập</a> / Two Pointers cơ bản</div>
+  <div class="page-head" style="margin-bottom:12px">
+    <div>
+      <h1 id="a3-h">Two Pointers cơ bản</h1>
+      <div class="kv"><span>Lập trình C++ nâng cao</span><span>K12-A · Buổi 8</span><span>Code (C++, Python)</span><span>Hạn 05/12, 23:59</span><span><span class="dot blue"></span>Đang mở</span></div>
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn btn-outline btn-sm">Sửa đề</button><button class="btn btn-sm" data-go="a4">Chấm nhanh (9)</button></div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Chi tiết bài tập" data-tabs="a3">
+    <button class="tab" role="tab" aria-selected="true" aria-controls="a3-overview" id="t-a3-overview">Tổng quan</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="a3-subs" id="t-a3-subs">Bài nộp<span class="n">24</span></button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="a3-missing" id="t-a3-missing">Chưa nộp<span class="n">6</span></button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="a3-ext" id="t-a3-ext">Gia hạn<span class="n">2</span></button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="a3-settings" id="t-a3-settings">Cài đặt</button>
+  </div>
+
+  <!-- Tổng quan -->
+  <div class="tabpanel" role="tabpanel" id="a3-overview" aria-labelledby="t-a3-overview">
+    <div class="stats">
+      <div class="stat"><div class="big">80% <small>24/30</small></div><div class="lbl">đã nộp</div></div>
+      <div class="stat"><div class="big">63% <small>15/24</small></div><div class="lbl">Accepted (trên bài đã nộp)</div></div>
+      <div class="stat"><div class="big">7,2</div><div class="lbl">điểm trung bình</div></div>
+      <div class="stat"><div class="big">9</div><div class="lbl">chờ chốt điểm</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Phân bố điểm</h2><span class="cnt">24 bài, theo điểm hiện tại (đã chốt hoặc máy chấm)</span></div>
+      <div class="hist" role="img" aria-label="Phân bố điểm: 0 đến dưới 2: 1 bài; 2 đến dưới 4: 2; 4 đến dưới 6: 3; 6 đến dưới 8: 6; 8 đến 10: 12">
+        <span class="muted">0 – &lt;2</span><div class="bar"><i style="width:8%"></i></div><span class="num">1</span>
+        <span class="muted">2 – &lt;4</span><div class="bar"><i style="width:17%"></i></div><span class="num">2</span>
+        <span class="muted">4 – &lt;6</span><div class="bar"><i style="width:25%"></i></div><span class="num">3</span>
+        <span class="muted">6 – &lt;8</span><div class="bar"><i style="width:50%"></i></div><span class="num">6</span>
+        <span class="muted">8 – 10</span><div class="bar"><i style="width:100%"></i></div><span class="num">12</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2>Test sai nhiều nhất</h2></div>
+      <ul class="rows">
+        <li class="row"><div class="main"><div class="title">Test 7 <span class="muted small">· n = 100 000, mảng tăng dần</span></div><div class="meta">Chủ yếu Time Limit Exceeded — lời giải O(n²)</div></div><span class="small"><b>9</b> <span class="muted">bài sai</span></span></li>
+        <li class="row"><div class="main"><div class="title">Test 3 <span class="muted small">· mảng rỗng</span></div><div class="meta">Wrong Answer — không xử lý n = 0</div></div><span class="small"><b>5</b> <span class="muted">bài sai</span></span></li>
+        <li class="row"><div class="main"><div class="title">Test 9 <span class="muted small">· số âm</span></div><div class="meta">Wrong Answer</div></div><span class="small"><b>3</b> <span class="muted">bài sai</span></span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Bài nộp -->
+  <div class="tabpanel" role="tabpanel" id="a3-subs" aria-labelledby="t-a3-subs" hidden>
+    <div class="toolbar">
+      <label><span class="sr-only">Lọc kết quả</span><select><option>Mọi kết quả</option><option>Accepted</option><option>Wrong Answer</option><option>Time Limit</option><option>Lỗi biên dịch</option></select></label>
+      <label><span class="sr-only">Lọc trạng thái chấm</span><select><option>Chờ chốt</option><option>Đã chốt</option><option>Tất cả</option></select></label>
+      <span class="grow"></span>
+      <span class="muted small">Đã chọn 2</span><button class="btn btn-outline btn-sm">Chốt điểm đã chọn</button>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table style="min-width:820px">
+        <caption class="sr-only">Bài nộp</caption>
+        <thead><tr><th scope="col"><input type="checkbox" aria-label="Chọn tất cả"></th><th scope="col">Học viên</th><th scope="col">Nộp lúc</th><th scope="col">Kết quả</th><th scope="col" class="num">Điểm máy chấm</th><th scope="col" class="num">Điểm chốt</th><th scope="col"><span class="sr-only">Thao tác</span></th></tr></thead>
+        <tbody>
+          <tr><td><input type="checkbox" checked aria-label="Chọn Hoàng Minh Khôi"></td><td>Hoàng Minh Khôi</td><td>04/12, 09:12</td><td><span class="t-green">Accepted</span> <span class="muted small">10/10</span></td><td class="num">10</td><td class="num muted">chờ chốt</td><td><button class="btn btn-ghost btn-xs" data-go="a4">Xem</button></td></tr>
+          <tr><td><input type="checkbox" checked aria-label="Chọn Đỗ Ngọc Hân"></td><td>Đỗ Ngọc Hân</td><td>04/12, 08:40</td><td><span class="t-red">Wrong Answer</span> <span class="muted small">7/10</span></td><td class="num">7</td><td class="num muted">chờ chốt</td><td><button class="btn btn-ghost btn-xs" data-go="a4">Xem</button></td></tr>
+          <tr><td><input type="checkbox" aria-label="Chọn Vũ Quang Huy"></td><td>Vũ Quang Huy</td><td>03/12, 22:05 <span class="xs muted">· lần 3</span></td><td><span class="t-amber">Time Limit</span> <span class="muted small">8/10</span></td><td class="num">8</td><td class="num muted">chờ chốt</td><td><button class="btn btn-ghost btn-xs" data-go="a4">Xem</button></td></tr>
+          <tr><td><input type="checkbox" aria-label="Chọn Ngô Thanh Tâm"></td><td>Ngô Thanh Tâm</td><td>03/12, 20:30</td><td><span class="t-green">Accepted</span> <span class="muted small">10/10</span></td><td class="num">10</td><td class="num">9,5 <span class="xs muted">(trừ trình bày)</span></td><td><button class="btn btn-ghost btn-xs" data-go="a4">Xem</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Chưa nộp -->
+  <div class="tabpanel" role="tabpanel" id="a3-missing" aria-labelledby="t-a3-missing" hidden>
+    <div class="toolbar">
+      <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked> Chọn tất cả (6)</label>
+      <span class="grow"></span>
+      <button class="btn btn-sm" data-done-target="miss-status">Nhắc nộp (6)</button>
+    </div>
+    <p id="miss-status" class="small t-green" role="status"></p>
+    <ul class="rows">
+      <li class="row"><input type="checkbox" checked aria-label="Chọn Trần Hải Long"><div class="main"><div class="title">Trần Hải Long</div><div class="meta">Lần học cuối 27/11 · chưa mở đề · đã nhắc 1 lần (03/12)</div></div><span class="small muted">Có PH liên kết</span></li>
+      <li class="row"><input type="checkbox" checked aria-label="Chọn Mai Phương Linh"><div class="main"><div class="title">Mai Phương Linh</div><div class="meta">Đã mở đề, có bản nháp lúc 03/12 · chưa nhắc</div></div><span class="small muted">Có PH liên kết</span></li>
+      <li class="row"><input type="checkbox" checked aria-label="Chọn Đinh Công Sơn"><div class="main"><div class="title">Đinh Công Sơn</div><div class="meta">Chưa mở đề · chưa nhắc</div></div><span class="small t-amber">Chưa liên kết PH</span></li>
+      <li class="row"><input type="checkbox" checked aria-label="Chọn Lê Thảo Vy"><div class="main"><div class="title">Lê Thảo Vy</div><div class="meta">Đang xin gia hạn đến 07/12 (chờ duyệt)</div></div><span class="small muted">Có PH liên kết</span></li>
+      <li class="row" style="border-bottom:0"><div class="main muted small" style="padding-left:32px">+ 2 học viên khác</div></li>
+    </ul>
+    <p class="muted small" style="margin-top:8px">Nhắc nộp gửi thông báo trong app cho học viên; có tuỳ chọn gửi kèm phụ huynh ở hộp xác nhận.</p>
+  </div>
+
+  <!-- Gia hạn -->
+  <div class="tabpanel" role="tabpanel" id="a3-ext" aria-labelledby="t-a3-ext" hidden>
+    <div class="section" style="margin-top:0">
+      <div class="section-head"><h2>Chờ duyệt</h2><span class="cnt">2</span></div>
+      <ul class="rows">
+        <li class="row"><div class="main"><div class="title">Nguyễn Gia Bảo <span class="muted small">· xin đến 06/12, 23:59</span></div><div class="meta">“Em bị sốt, có giấy của phụ huynh” · gửi 04/12, 07:30</div></div>
+          <div class="actions" data-actions><button class="btn btn-outline btn-xs" data-done="Đã duyệt">Duyệt</button><button class="btn btn-ghost btn-xs" data-done="Đã từ chối">Từ chối</button></div></li>
+        <li class="row"><div class="main"><div class="title">Lê Thảo Vy <span class="muted small">· xin đến 07/12, 12:00</span></div><div class="meta">“Nhà mất mạng 2 hôm” · gửi 04/12, 06:10</div></div>
+          <div class="actions" data-actions><button class="btn btn-outline btn-xs" data-done="Đã duyệt">Duyệt</button><button class="btn btn-ghost btn-xs" data-done="Đã từ chối">Từ chối</button></div></li>
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-head"><h2>Đã xử lý</h2><span class="cnt">3</span><span class="aside"><button class="link-btn">Gia hạn riêng cho một học viên</button></span></div>
+      <ul class="rows">
+        <li class="row"><div class="main"><div class="title">Phan Hữu Nghĩa</div><div class="meta">Đến 06/12, 23:59 · Đã duyệt bởi bạn, 02/12</div></div></li>
+        <li class="row"><div class="main"><div class="title">Cao Mỹ Duyên</div><div class="meta">Đến 05/12, 12:00 · Từ chối, 01/12 · “Hạn đã đủ dài”</div></div></li>
+        <li class="row"><div class="main"><div class="title">Cả lớp</div><div class="meta">Gia hạn chung từ 03/12 → 05/12 · 30/11</div></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Cài đặt -->
+  <div class="tabpanel" role="tabpanel" id="a3-settings" aria-labelledby="t-a3-settings" hidden>
+    <div class="set-row"><div><h3>Gia hạn chung</h3><p class="desc">Dời hạn nộp cho cả lớp. Học viên đã có gia hạn riêng muộn hơn vẫn giữ hạn riêng.</p></div>
+      <div class="inline-ctrl"><label><span class="sr-only">Hạn mới</span><input type="datetime-local" value="2026-12-07T23:59"></label>
+        <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" checked> Chỉ cho HS chưa nộp</label>
+        <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" checked> Báo cho học viên</label>
+        <button class="btn btn-outline btn-sm">Áp dụng</button></div></div>
+    <div class="set-row"><div><h3>Đóng sớm</h3><p class="desc">Ngừng nhận bài ngay bây giờ. Bài nộp đang chấm vẫn được chấm tiếp.</p></div>
+      <div class="inline-ctrl"><button class="btn btn-outline btn-sm" data-confirm="Đóng bài “Two Pointers cơ bản” ngay? 6 học viên chưa nộp sẽ không nộp được nữa.">Đóng nhận bài</button></div></div>
+    <div class="set-row"><div><h3>Nhân bản / giao cho lớp khác</h3><p class="desc">Tạo bản sao gồm đề và test case. Không sao chép bài nộp.</p></div>
+      <div class="inline-ctrl">
+        <label><span class="sr-only">Lớp đích</span><select><option>Chọn lớp...</option><option>K11-B</option><option>K10-C</option></select></label>
+        <label><span class="sr-only">Buổi</span><select><option>Không gắn buổi (cả lớp)</option><option>Buổi 7</option><option>Buổi 8</option></select></label>
+        <label><span class="sr-only">Hạn nộp mới</span><input type="datetime-local"></label>
+        <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox"> Lưu dạng nháp</label>
+        <button class="btn btn-outline btn-sm">Nhân bản</button></div></div>
+    <div class="set-row" style="border-bottom:0"><div><h3 class="t-red">Xoá bài tập</h3><p class="desc">Chỉ xoá được khi chưa có bài nộp; nếu đã có, dùng “Đóng nhận bài”.</p></div>
+      <div class="inline-ctrl"><button class="btn btn-danger btn-sm" disabled>Xoá bài tập</button><span class="small muted">Đã có 24 bài nộp</span></div></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     A4 — CHẤM NHANH
+     ========================================================= -->
+<section id="a4" data-screen aria-labelledby="a4-h" hidden>
+  <div class="crumbs"><a href="#a2" data-go="a2">Bài tập</a> / <a href="#a3" data-go="a3">Two Pointers cơ bản</a> / Chấm nhanh</div>
+  <div class="page-head" style="margin-bottom:16px">
+    <div><h1 id="a4-h">Chấm nhanh</h1><p class="sub">Còn 9 bài chờ chốt · đang ở bài 2/9</p></div>
+    <p class="small muted"><span class="kbd">J</span> / <span class="kbd">K</span> bài trước / sau · <span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> lưu &amp; sang bài kế</p>
+  </div>
+  <div class="grade-layout">
+    <nav class="queue" aria-label="Hàng chờ chấm">
+      <label class="small" style="display:block;margin-bottom:8px"><span class="sr-only">Lọc hàng chờ</span><select style="width:100%"><option>Chờ chốt (9)</option><option>Tất cả (24)</option><option>Đã chốt (15)</option></select></label>
+      <a href="#"><span>Hoàng Minh Khôi</span><span class="xs t-green">Đã chốt</span></a>
+      <a href="#" aria-current="true"><span>Đỗ Ngọc Hân</span><span class="xs">7/10</span></a>
+      <a href="#"><span>Vũ Quang Huy</span><span class="xs muted">8/10</span></a>
+      <a href="#"><span>Trịnh Bảo Ngọc</span><span class="xs t-amber">đang chấm</span></a>
+      <a href="#"><span>Phan Hữu Nghĩa</span><span class="xs muted">10/10</span></a>
+      <a href="#"><span>Cao Mỹ Duyên</span><span class="xs muted">4/10</span></a>
+      <a href="#"><span>Lý Hoàng Nam</span><span class="xs muted">10/10</span></a>
+      <a href="#"><span>Tạ Khánh Linh</span><span class="xs muted">9/10</span></a>
+      <a href="#"><span>Hồ Văn Toàn</span><span class="xs muted">6/10</span></a>
+    </nav>
+
+    <div style="min-width:0">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+        <h2>Đỗ Ngọc Hân</h2>
+        <span class="small muted">Nộp 04/12, 08:40 · lần nộp 2/3 · C++17 · <a href="#">Xem lần nộp trước</a></span>
+      </div>
+      <div class="card" style="margin-top:12px;overflow:hidden">
+        <pre aria-label="Mã nguồn bài nộp"><span class="ln">#include &lt;bits/stdc++.h&gt;</span><span class="ln">using namespace std;</span><span class="ln"></span><span class="ln">int main() {</span><span class="ln">    int n; long long k; cin &gt;&gt; n &gt;&gt; k;</span><span class="ln">    vector&lt;long long&gt; a(n);</span><span class="ln">    for (auto &amp;x : a) cin &gt;&gt; x;</span><span class="ln">    int l = 0, r = n - 1, cnt = 0;</span><span class="ln">    while (l &lt; r) {</span><span class="ln">        if (a[l] + a[r] == k) { cnt++; l++; r--; }</span><span class="ln">        else if (a[l] + a[r] &lt; k) l++;</span><span class="ln">        else r--;</span><span class="ln">    }</span><span class="ln">    cout &lt;&lt; cnt;</span><span class="ln">}</span></pre>
+      </div>
+      <div class="section" style="margin-top:20px">
+        <div class="section-head"><h2>Kết quả test</h2><span class="cnt">7/10 đạt</span></div>
+        <table>
+          <caption class="sr-only">Kết quả từng test</caption>
+          <thead><tr><th scope="col">Test</th><th scope="col">Kết quả</th><th scope="col" class="num">Thời gian</th><th scope="col" class="num">Bộ nhớ</th></tr></thead>
+          <tbody>
+            <tr><td>1 – 2</td><td class="t-green">Đạt</td><td class="num">4 ms</td><td class="num">3,1 MB</td></tr>
+            <tr><td>3 <span class="muted small">· mảng rỗng</span></td><td class="t-red">Sai kết quả <button class="link-btn small">so sánh output</button></td><td class="num">2 ms</td><td class="num">3,0 MB</td></tr>
+            <tr><td>4 – 8</td><td class="t-green">Đạt</td><td class="num">≤ 41 ms</td><td class="num">≤ 5,2 MB</td></tr>
+            <tr><td>9 <span class="muted small">· số âm, trùng nhau</span></td><td class="t-red">Sai kết quả <button class="link-btn small">so sánh output</button></td><td class="num">3 ms</td><td class="num">3,1 MB</td></tr>
+            <tr><td>10</td><td class="t-red">Sai kết quả <button class="link-btn small">so sánh output</button></td><td class="num">5 ms</td><td class="num">3,2 MB</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <form onsubmit="return false" aria-labelledby="grade-h" style="position:sticky;top:125px">
+      <h2 id="grade-h">Chấm điểm</h2>
+      <label class="field" style="margin-top:14px">Điểm (thang 10)
+        <span style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="number" value="7" min="0" max="10" step="0.25"><span class="small muted">Máy chấm gợi ý: 7</span></span></label>
+      <label class="field" style="margin-top:16px">Nhận xét cho học viên
+        <textarea rows="5" placeholder="Viết nhận xét...">Thiếu trường hợp n = 0 và các phần tử trùng nhau. Thử đếm số cặp khi a[l] == a[r].</textarea></label>
+      <p class="xs muted" style="margin-top:6px">Mẫu nhanh: <button class="link-btn xs">Thiếu biên</button> · <button class="link-btn xs">Độ phức tạp cao</button> · <button class="link-btn xs">Tốt</button></p>
+      <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox"> Cho phép nộp lại (còn 1 lượt)</label>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:20px">
+        <button class="btn">Lưu &amp; bài kế tiếp</button>
+        <button class="btn btn-ghost btn-sm">Bỏ qua bài này</button>
+      </div>
+    </form>
+  </div>
+  <p class="wf-note"><b>Ưu tiên 2.</b> Hàng chờ mặc định chỉ gồm bài chờ chốt của một bài tập; mở từ “Việc cần làm” thì hàng chờ là toàn bộ bài chờ chốt của mọi bài.</p>
+</section>
+
+<!-- =========================================================
+     B1 — HỌC VIÊN CẦN CHÚ Ý
+     ========================================================= -->
+<section id="b1" data-screen aria-labelledby="b1-h" hidden>
+  <div class="page-head">
+    <div><h1 id="b1-h">Học viên</h1><p class="sub">Học viên có dấu hiệu cần bạn liên hệ, cập nhật mỗi sáng và sau mỗi buổi học.</p></div>
+    <button class="btn btn-outline btn-sm" data-go="b4"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-settings"/></svg>Ngưỡng cảnh báo</button>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Chế độ xem học viên">
+    <button class="tab" role="tab" aria-selected="true">Cần chú ý<span class="n">6</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-go="b2">Danh sách học viên</button>
+  </div>
+
+  <div style="margin-top:24px">
+    <div class="stats"><div class="stat"><div class="big">6 <small>/ 82 học viên</small></div><div class="lbl">đang cần chú ý</div></div></div>
+    <div class="legend">
+      <span><b>2</b> vắng liên tiếp</span><span><b>2</b> bỏ bài liên tiếp</span><span><b>1</b> điểm tụt</span><span><b>2</b> lâu không học</span><span><b>1</b> AI đánh dấu</span><span><b>3</b> chưa liên kết PH</span>
+    </div>
+  </div>
+
+  <div class="toolbar" style="margin-top:20px">
+    <label><span class="sr-only">Lớp</span><select><option>Tất cả lớp</option><option>K12-A</option><option>K11-B</option><option>K10-C</option></select></label>
+    <label><span class="sr-only">Tín hiệu</span><select><option>Mọi tín hiệu</option><option>Vắng liên tiếp</option><option>Bỏ bài liên tiếp</option><option>Điểm tụt</option><option>Lâu không học</option><option>AI đánh dấu</option><option>Chưa liên kết PH</option></select></label>
+    <label><span class="sr-only">Mức</span><select><option>Mọi mức</option><option>Cao</option><option>Trung bình</option><option>Thấp</option></select></label>
+  </div>
+
+  <ul class="rows" style="border-top:1px solid var(--border)">
+    <li class="row" style="align-items:flex-start">
+      <div class="main">
+        <div class="title"><a href="#b3" data-go="b3" style="color:var(--fg)">Trần Hải Long</a> <span class="muted small">· K11-B</span> <span class="small t-red" style="margin-left:6px"><span class="dot red"></span>Cao</span></div>
+        <span class="reason">Vắng 2 buổi liên tiếp: 28/11, 02/12</span>
+        <span class="reason">Bỏ 3 bài liên tiếp: Mảng cộng dồn, Đệ quy cơ bản, Quiz: Hàm</span>
+        <span class="reason">7 ngày chưa vào học (lần cuối 27/11)</span>
+      </div>
+      <div class="actions" data-actions><button class="btn btn-outline btn-xs">Nhắn HS</button><button class="btn btn-outline btn-xs">Nhắn PH</button><button class="btn btn-ghost btn-xs" data-done="Đã gỡ · tự bật lại nếu có tín hiệu mới">Gỡ cảnh báo</button></div>
+    </li>
+    <li class="row" style="align-items:flex-start">
+      <div class="main">
+        <div class="title"><a href="#b3" data-go="b3" style="color:var(--fg)">Mai Phương Linh</a> <span class="muted small">· K12-A</span> <span class="small t-red" style="margin-left:6px"><span class="dot red"></span>Cao</span></div>
+        <span class="reason">Điểm TB tụt 24% trong 2 tuần (8,1 → 6,2)</span>
+        <span class="reason">AI đánh giá cần chú ý: “hay bỏ dở bài code dài, thời gian làm bài giảm rõ”</span>
+      </div>
+      <div class="actions" data-actions><button class="btn btn-outline btn-xs">Nhắn HS</button><button class="btn btn-outline btn-xs">Nhắn PH</button><button class="btn btn-ghost btn-xs" data-done="Đã gỡ">Gỡ cảnh báo</button></div>
+    </li>
+    <li class="row" style="align-items:flex-start">
+      <div class="main">
+        <div class="title"><a href="#b3" data-go="b3" style="color:var(--fg)">Đinh Công Sơn</a> <span class="muted small">· K12-A</span> <span class="small t-amber" style="margin-left:6px"><span class="dot amber"></span>Trung bình</span></div>
+        <span class="reason">Bỏ 2 bài liên tiếp: Two Pointers cơ bản, Viết luận</span>
+        <span class="reason">Chưa liên kết phụ huynh (đã nhập học 21 ngày)</span>
+      </div>
+      <div class="actions" data-actions><button class="btn btn-outline btn-xs">Nhắn HS</button><button class="btn btn-outline btn-xs" title="Chưa có phụ huynh liên kết">Mời PH liên kết</button><button class="btn btn-ghost btn-xs" data-done="Đã gỡ">Gỡ cảnh báo</button></div>
+    </li>
+    <li class="row" style="align-items:flex-start">
+      <div class="main">
+        <div class="title"><a href="#b3" data-go="b3" style="color:var(--fg)">Bùi Tiến Dũng</a> <span class="muted small">· K11-B</span> <span class="small t-amber" style="margin-left:6px"><span class="dot amber"></span>Trung bình</span></div>
+        <span class="reason">Vắng 2 buổi liên tiếp: 25/11, 28/11 <span class="muted">(1 buổi có đơn xin nghỉ)</span></span>
+      </div>
+      <div class="actions" data-actions><button class="btn btn-outline btn-xs">Nhắn HS</button><button class="btn btn-outline btn-xs">Nhắn PH</button><button class="btn btn-ghost btn-xs" data-done="Đã gỡ">Gỡ cảnh báo</button></div>
+    </li>
+    <li class="row" style="align-items:flex-start">
+      <div class="main">
+        <div class="title"><a href="#b3" data-go="b3" style="color:var(--fg)">Hồ Văn Toàn</a> <span class="muted small">· K10-C</span> <span class="small muted" style="margin-left:6px"><span class="dot gray"></span>Thấp</span></div>
+        <span class="reason">8 ngày chưa vào học (lần cuối 26/11)</span>
+      </div>
+      <div class="actions" data-actions><button class="btn btn-outline btn-xs">Nhắn HS</button><button class="btn btn-outline btn-xs">Nhắn PH</button><button class="btn btn-ghost btn-xs" data-done="Đã gỡ">Gỡ cảnh báo</button></div>
+    </li>
+    <li class="row" style="align-items:flex-start">
+      <div class="main">
+        <div class="title"><a href="#b3" data-go="b3" style="color:var(--fg)">Cao Mỹ Duyên</a> <span class="muted small">· K10-C</span> <span class="small muted" style="margin-left:6px"><span class="dot gray"></span>Thấp</span></div>
+        <span class="reason">Chưa liên kết phụ huynh (đã nhập học 14 ngày)</span>
+      </div>
+      <div class="actions" data-actions><button class="btn btn-outline btn-xs">Nhắn HS</button><button class="btn btn-outline btn-xs">Mời PH liên kết</button><button class="btn btn-ghost btn-xs" data-done="Đã gỡ">Gỡ cảnh báo</button></div>
+    </li>
+  </ul>
+  <details style="margin-top:20px"><summary class="small muted"><span class="chev" aria-hidden="true">›</span>Đã gỡ trong 14 ngày qua (2)</summary>
+    <ul class="rows"><li class="row"><div class="main"><div class="title">Ngô Thanh Tâm</div><div class="meta">Gỡ 30/11 bởi bạn · “Đã gọi PH, em ốm” · tín hiệu: vắng 2 buổi</div></div><button class="btn btn-ghost btn-xs">Bật lại</button></li></ul>
+  </details>
+  <p class="wf-note"><b>Mức:</b> Cao = từ 2 tín hiệu trở lên hoặc vắng/bỏ bài vượt ngưỡng ×1,5; Trung bình = 1 tín hiệu chính; Thấp = chỉ tín hiệu phụ (lâu không học, chưa liên kết PH). Quy tắc này cần chủ dự án chốt.</p>
+</section>
+
+<!-- =========================================================
+     B2 — DANH SÁCH HỌC VIÊN
+     ========================================================= -->
+<section id="b2" data-screen aria-labelledby="b2-h" hidden>
+  <div class="page-head">
+    <div><h1 id="b2-h">Học viên</h1><p class="sub">82 học viên trong 3 lớp bạn dạy.</p></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-outline btn-sm">Xuất CSV</button><button class="btn btn-outline btn-sm" data-go="b4"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-settings"/></svg>Ngưỡng cảnh báo</button></div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Chế độ xem học viên">
+    <button class="tab" role="tab" aria-selected="false" data-go="b1">Cần chú ý<span class="n">6</span></button>
+    <button class="tab" role="tab" aria-selected="true">Danh sách học viên</button>
+  </div>
+  <div class="toolbar" style="margin-top:20px">
+    <label class="search" style="width:280px"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Tìm học viên</span><input type="text" placeholder="Tìm theo tên, mã HS hoặc phụ huynh"></label>
+    <label><span class="sr-only">Khoá</span><select><option>Tất cả khoá</option><option>Lập trình C++ nâng cao</option><option>Nhập môn lập trình</option></select></label>
+    <label><span class="sr-only">Lớp</span><select><option>Tất cả lớp</option><option>K12-A</option><option>K11-B</option><option>K10-C</option></select></label>
+    <label><span class="sr-only">Mức cảnh báo</span><select><option>Mọi mức cảnh báo</option><option>Cao</option><option>Trung bình</option><option>Thấp</option><option>Không cảnh báo</option></select></label>
+  </div>
+  <div class="card" style="overflow-x:auto">
+    <table id="student-table" style="min-width:880px">
+      <caption class="sr-only">Danh sách học viên, bấm tiêu đề cột để sắp xếp</caption>
+      <thead><tr>
+        <th scope="col" aria-sort="none"><button class="sort" data-col="0" data-type="text">Học viên <span class="arr" aria-hidden="true">↕</span></button></th>
+        <th scope="col">Lớp</th>
+        <th scope="col" class="num" aria-sort="ascending"><button class="sort" data-col="2" data-type="num">Chuyên cần <span class="arr" aria-hidden="true">↑</span></button></th>
+        <th scope="col" class="num" aria-sort="none"><button class="sort" data-col="3" data-type="num">Tỉ lệ nộp <span class="arr" aria-hidden="true">↕</span></button></th>
+        <th scope="col" class="num" aria-sort="none"><button class="sort" data-col="4" data-type="num">Điểm TB <span class="arr" aria-hidden="true">↕</span></button></th>
+        <th scope="col" aria-sort="none"><button class="sort" data-col="5" data-type="num">Cảnh báo <span class="arr" aria-hidden="true">↕</span></button></th>
+        <th scope="col" aria-sort="none"><button class="sort" data-col="6" data-type="num">Học gần nhất <span class="arr" aria-hidden="true">↕</span></button></th>
+      </tr></thead>
+      <tbody>
+        <tr><td data-v="Trần Hải Long"><a href="#b3" data-go="b3" style="color:var(--fg);font-weight:500">Trần Hải Long</a><div class="xs muted">HS-1042</div></td><td>K11-B</td><td class="num t-red" data-v="62">62%</td><td class="num t-red" data-v="55">55%</td><td class="num" data-v="5.8">5,8</td><td data-v="3"><span class="dot red"></span>Cao</td><td data-v="7">7 ngày trước</td></tr>
+        <tr><td data-v="Bùi Tiến Dũng"><a href="#b3" data-go="b3" style="color:var(--fg);font-weight:500">Bùi Tiến Dũng</a><div class="xs muted">HS-1051</div></td><td>K11-B</td><td class="num" data-v="75">75%</td><td class="num" data-v="88">88%</td><td class="num" data-v="7.1">7,1</td><td data-v="2"><span class="dot amber"></span>Trung bình</td><td data-v="1">hôm qua</td></tr>
+        <tr><td data-v="Mai Phương Linh"><a href="#b3" data-go="b3" style="color:var(--fg);font-weight:500">Mai Phương Linh</a><div class="xs muted">HS-0987</div></td><td>K12-A</td><td class="num" data-v="88">88%</td><td class="num" data-v="80">80%</td><td class="num t-red" data-v="6.2">6,2 <span class="xs">↓24%</span></td><td data-v="3"><span class="dot red"></span>Cao</td><td data-v="0">hôm nay</td></tr>
+        <tr><td data-v="Đinh Công Sơn"><a href="#b3" data-go="b3" style="color:var(--fg);font-weight:500">Đinh Công Sơn</a><div class="xs muted">HS-1110</div></td><td>K12-A</td><td class="num" data-v="90">90%</td><td class="num t-red" data-v="60">60%</td><td class="num" data-v="6.9">6,9</td><td data-v="2"><span class="dot amber"></span>Trung bình</td><td data-v="2">2 ngày trước</td></tr>
+        <tr><td data-v="Hoàng Minh Khôi"><a href="#b3" data-go="b3" style="color:var(--fg);font-weight:500">Hoàng Minh Khôi</a><div class="xs muted">HS-0950</div></td><td>K12-A</td><td class="num" data-v="100">100%</td><td class="num" data-v="100">100%</td><td class="num" data-v="9.4">9,4</td><td data-v="0" class="muted">—</td><td data-v="0">hôm nay</td></tr>
+        <tr><td data-v="Hồ Văn Toàn"><a href="#b3" data-go="b3" style="color:var(--fg);font-weight:500">Hồ Văn Toàn</a><div class="xs muted">HS-1203</div></td><td>K10-C</td><td class="num" data-v="92">92%</td><td class="num" data-v="85">85%</td><td class="num" data-v="7.6">7,6</td><td data-v="1"><span class="dot gray"></span>Thấp</td><td data-v="8">8 ngày trước</td></tr>
+        <tr><td data-v="Ngô Thanh Tâm"><a href="#b3" data-go="b3" style="color:var(--fg);font-weight:500">Ngô Thanh Tâm</a><div class="xs muted">HS-0961</div></td><td>K12-A</td><td class="num" data-v="96">96%</td><td class="num" data-v="95">95%</td><td class="num" data-v="8.8">8,8</td><td data-v="0" class="muted">—</td><td data-v="0">hôm nay</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small" style="margin-top:10px">Chữ đỏ ở ô số = dưới ngưỡng cảnh báo đang áp dụng cho học viên đó. Hiển thị 7/82 · <a href="#">Xem thêm</a></p>
+</section>
+
+<!-- =========================================================
+     B3 — HỒ SƠ HỌC VIÊN
+     ========================================================= -->
+<section id="b3" data-screen aria-labelledby="b3-h" hidden>
+  <div class="crumbs"><a href="#b2" data-go="b2">Học viên</a> / Trần Hải Long</div>
+  <div class="page-head" style="margin-bottom:12px">
+    <div style="display:flex;gap:16px;align-items:center">
+      <span class="avatar" style="width:56px;height:56px;font-size:18px" aria-hidden="true">HL</span>
+      <div>
+        <h1 id="b3-h">Trần Hải Long</h1>
+        <div class="kv"><span>HS-1042</span><span>K11-B · Lập trình C++ nâng cao</span><span>Phụ huynh: Trần Văn Hùng (đã liên kết)</span><span>Nhập học 02/09</span></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn btn-outline btn-sm">Nhắn HS</button><button class="btn btn-outline btn-sm">Nhắn PH</button></div>
+  </div>
+  <p class="small" style="margin-bottom:16px"><span class="t-red"><span class="dot red"></span>Cảnh báo mức Cao:</span> vắng 2 buổi liên tiếp (28/11, 02/12) · bỏ 3 bài liên tiếp · 7 ngày chưa vào học. <button class="link-btn small">Gỡ cảnh báo</button> · <button class="link-btn small" data-go="b4">Ngưỡng riêng cho HS này</button></p>
+
+  <div class="tabs" role="tablist" aria-label="Hồ sơ học viên" data-tabs="b3">
+    <button class="tab" role="tab" aria-selected="true" aria-controls="b3-ov" id="t-b3-ov">Tổng quan</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="b3-as" id="t-b3-as">Bài tập</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="b3-at" id="t-b3-at">Điểm danh</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="b3-sc" id="t-b3-sc">Điểm số</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="b3-pr" id="t-b3-pr">Tiến độ học</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="b3-ai" id="t-b3-ai">Đánh giá AI</button>
+  </div>
+
+  <div class="tabpanel" role="tabpanel" id="b3-ov" aria-labelledby="t-b3-ov">
+    <div class="stats">
+      <div class="stat"><div class="big t-red">62%</div><div class="lbl">chuyên cần (8/13 buổi)</div></div>
+      <div class="stat"><div class="big t-red">55%</div><div class="lbl">tỉ lệ nộp (6/11 bài)</div></div>
+      <div class="stat"><div class="big">5,8</div><div class="lbl">điểm TB · lớp 7,4</div></div>
+      <div class="stat"><div class="big">0 <small>ngày</small></div><div class="lbl">chuỗi học · dài nhất 9</div></div>
+    </div>
+    <div class="section">
+      <div class="section-head"><h2>Hoạt động gần đây</h2></div>
+      <ul class="rows">
+        <li class="row"><span class="small muted" style="width:90px">02/12</span><div class="main">Vắng buổi 12 “Đệ quy” — không có đơn xin nghỉ</div></li>
+        <li class="row"><span class="small muted" style="width:90px">02/12</span><div class="main">Không nộp “Đệ quy cơ bản” (hết hạn 23:59)</div></li>
+        <li class="row"><span class="small muted" style="width:90px">29/11</span><div class="main">Bạn đã nhắn phụ huynh: “Anh/chị kiểm tra giúp em Long…”</div></li>
+        <li class="row"><span class="small muted" style="width:90px">27/11</span><div class="main">Học bài “Mảng 2 chiều” 18 phút — lần vào học gần nhất</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tabpanel" role="tabpanel" id="b3-as" aria-labelledby="t-b3-as" hidden>
+    <p class="small muted" style="margin-bottom:12px">Chỉ xem. Để chấm, gia hạn hay nhắc nộp, mở bài trong trang Bài tập.</p>
+    <table>
+      <caption class="sr-only">Bài tập của học viên</caption>
+      <thead><tr><th scope="col">Bài tập</th><th scope="col">Hạn</th><th scope="col">Trạng thái</th><th scope="col" class="num">Điểm</th><th scope="col"><span class="sr-only">Liên kết</span></th></tr></thead>
+      <tbody>
+        <tr><td>Two Pointers cơ bản</td><td>05/12</td><td class="muted">Chưa nộp</td><td class="num muted">—</td><td><a href="#a3" data-go="a3">Mở trong Bài tập →</a></td></tr>
+        <tr><td>Đệ quy cơ bản</td><td>02/12</td><td class="t-red">Quá hạn, chưa nộp</td><td class="num muted">—</td><td><a href="#a3" data-go="a3">Mở trong Bài tập →</a></td></tr>
+        <tr><td>Quiz: Hàm và tham số</td><td>29/11</td><td class="t-red">Không nộp</td><td class="num">0</td><td><a href="#a3" data-go="a3">Mở trong Bài tập →</a></td></tr>
+        <tr><td>Mảng cộng dồn</td><td>25/11</td><td class="t-red">Không nộp</td><td class="num">0</td><td><a href="#a3" data-go="a3">Mở trong Bài tập →</a></td></tr>
+        <tr><td>Mảng 2 chiều</td><td>20/11</td><td>Đã chốt · nộp muộn 1 ngày</td><td class="num">6,5</td><td><a href="#a3" data-go="a3">Mở trong Bài tập →</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tabpanel" role="tabpanel" id="b3-at" aria-labelledby="t-b3-at" hidden>
+    <p class="legend" style="margin:0 0 8px"><span><b>8</b> có mặt</span><span><b>4</b> vắng</span><span><b>1</b> vắng có phép</span></p>
+    <table>
+      <caption class="sr-only">Điểm danh</caption>
+      <thead><tr><th scope="col">Ngày</th><th scope="col">Buổi</th><th scope="col">Trạng thái</th><th scope="col">Ghi chú</th></tr></thead>
+      <tbody>
+        <tr><td>02/12</td><td>Buổi 12 · Đệ quy</td><td class="t-red">Vắng</td><td class="muted">—</td></tr>
+        <tr><td>28/11</td><td>Buổi 11 · Hàm</td><td class="t-red">Vắng</td><td class="muted">—</td></tr>
+        <tr><td>25/11</td><td>Buổi 10 · Mảng cộng dồn</td><td>Có mặt <span class="muted small">· vào muộn 12 phút</span></td><td class="muted">—</td></tr>
+        <tr><td>21/11</td><td>Buổi 9 · Mảng 2 chiều</td><td class="t-amber">Vắng có phép</td><td><a href="#">Đơn xin nghỉ</a></td></tr>
+      </tbody>
+    </table>
+    <div class="section">
+      <div class="section-head"><h2>Đơn xin nghỉ</h2><span class="cnt">1</span></div>
+      <ul class="rows"><li class="row"><div class="main"><div class="title">Buổi 9, 21/11 <span class="muted small">· phụ huynh gửi 20/11, 21:05</span></div><div class="meta">“Cháu đi khám răng, xin phép cô cho nghỉ một buổi.” · Đã duyệt</div></div></li></ul>
+    </div>
+  </div>
+
+  <div class="tabpanel" role="tabpanel" id="b3-sc" aria-labelledby="t-b3-sc" hidden>
+    <div class="section" style="margin-top:0">
+      <div class="section-head"><h2>Xu hướng điểm</h2><span class="cnt">8 bài gần nhất · đường xám là TB lớp</span></div>
+      <svg viewBox="0 0 560 140" width="100%" style="max-width:560px;margin-top:12px" role="img" aria-label="Điểm 8 bài gần nhất: 8,0; 7,5; 8,5; 7,0; 6,5; 6,5; 0; 0. Trung bình lớp khoảng 7,4">
+        <line x1="30" y1="10" x2="30" y2="120" stroke="#e2e8f0"/><line x1="30" y1="120" x2="550" y2="120" stroke="#e2e8f0"/>
+        <text x="0" y="16" font-size="11" fill="#52617a">10</text><text x="8" y="124" font-size="11" fill="#52617a">0</text>
+        <polyline fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4" points="40,39 110,37 180,40 250,38 320,41 390,39 460,40 530,38"/>
+        <polyline fill="none" stroke="#2563eb" stroke-width="2" points="40,32 110,37 180,26 250,43 320,48 390,48 460,120 530,120"/>
+        <g fill="#2563eb"><circle cx="40" cy="32" r="3"/><circle cx="110" cy="37" r="3"/><circle cx="180" cy="26" r="3"/><circle cx="250" cy="43" r="3"/><circle cx="320" cy="48" r="3"/><circle cx="390" cy="48" r="3"/><circle cx="460" cy="120" r="3"/><circle cx="530" cy="120" r="3"/></g>
+      </svg>
+    </div>
+    <div class="section">
+      <div class="section-head"><h2>Theo loại bài</h2></div>
+      <ul class="rows">
+        <li class="row"><div class="main">Code</div><span class="small">TB <b>6,1</b> <span class="muted">· lớp 7,2</span></span></li>
+        <li class="row"><div class="main">Trắc nghiệm</div><span class="small">TB <b>5,0</b> <span class="muted">· lớp 7,8</span></span></li>
+        <li class="row"><div class="main">Tự luận</div><span class="small">TB <b>7,0</b> <span class="muted">· lớp 7,1</span></span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tabpanel" role="tabpanel" id="b3-pr" aria-labelledby="t-b3-pr" hidden>
+    <div class="stats"><div class="stat"><div class="big">18 <small>/ 32 bài học</small></div><div class="lbl">đã hoàn thành · lớp trung bình 22</div></div></div>
+    <div class="section">
+      <div class="section-head"><h2>Theo chương</h2></div>
+      <ul class="rows">
+        <li class="row"><div class="main">1. Nhập xuất và biến</div><div class="progress" style="width:220px"><div class="bar"><i style="width:100%"></i></div><span class="small">6/6</span></div></li>
+        <li class="row"><div class="main">2. Mảng</div><div class="progress" style="width:220px"><div class="bar"><i style="width:87%"></i></div><span class="small">7/8</span></div></li>
+        <li class="row"><div class="main">3. Hàm và đệ quy</div><div class="progress" style="width:220px"><div class="bar"><i style="width:50%"></i></div><span class="small">5/10</span></div></li>
+        <li class="row"><div class="main">4. Hai con trỏ, tìm kiếm nhị phân</div><div class="progress" style="width:220px"><div class="bar"><i style="width:0"></i></div><span class="small">0/8</span></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tabpanel" role="tabpanel" id="b3-ai" aria-labelledby="t-b3-ai" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+      <p class="small muted">Tạo tự động 03/12, 06:00 từ điểm danh, bài nộp và thời gian học 4 tuần gần nhất.</p>
+      <button class="btn btn-outline btn-xs">Tạo lại</button>
+    </div>
+    <p class="small t-red" style="margin-top:12px"><span class="dot red"></span>AI đánh dấu: cần chú ý</p>
+    <div style="max-width:720px;margin-top:8px">
+      <h3>Nhận định</h3>
+      <p style="margin-top:4px">Mức tham gia giảm mạnh từ giữa tháng 11: vắng 2 buổi gần nhất, không nộp 3 bài liên tiếp. Trước đó em làm tốt phần mảng (TB 8,0). Phần hàm và đệ quy mới hoàn thành 5/10 bài học, có thể là điểm vướng.</p>
+      <h3 style="margin-top:16px">Gợi ý cho giảng viên</h3>
+      <ul style="margin:4px 0 0;padding-left:20px"><li>Liên hệ phụ huynh để hỏi lý do vắng.</li><li>Giao lại “Đệ quy cơ bản” với hạn riêng và gợi ý từng bước.</li></ul>
+    </div>
+    <p class="xs muted" style="margin-top:16px">Đánh giá AI chỉ để tham khảo. <button class="link-btn xs">Báo đánh giá sai</button> · <button class="link-btn xs">Xem các lần trước (4)</button></p>
+  </div>
+</section>
+
+<!-- =========================================================
+     B4 — CÀI ĐẶT NGƯỠNG CẢNH BÁO
+     ========================================================= -->
+<section id="b4" data-screen aria-labelledby="b4-h" hidden>
+  <div class="crumbs"><a href="#b1" data-go="b1">Học viên</a> / Ngưỡng cảnh báo</div>
+  <div class="page-head"><div><h1 id="b4-h">Ngưỡng cảnh báo</h1><p class="sub">Khi nào một học viên được đưa vào danh sách “Cần chú ý”.</p></div></div>
+
+  <div class="toolbar" style="gap:12px">
+    <span class="small" style="font-weight:500" id="scope-l">Áp dụng cho</span>
+    <div class="seg" role="group" aria-labelledby="scope-l">
+      <button aria-pressed="false" data-scope="all">Toàn bộ</button>
+      <button aria-pressed="true" data-scope="class">Lớp</button>
+      <button aria-pressed="false" data-scope="student">Học viên</button>
+    </div>
+    <label data-scope-pick="class"><span class="sr-only">Chọn lớp</span><select><option>K11-B</option><option>K12-A</option><option>K10-C</option></select></label>
+    <label data-scope-pick="student" hidden><span class="sr-only">Chọn học viên</span><select><option>Trần Hải Long (K11-B)</option><option>Mai Phương Linh (K12-A)</option></select></label>
+  </div>
+  <p class="note" style="max-width:760px">Thứ tự ưu tiên: <b>Học viên &gt; Lớp &gt; Toàn bộ</b>. Ô để trống nghĩa là dùng giá trị của cấp trên (ghi “kế thừa”). Đang sửa: <b data-scope-name>Lớp K11-B</b>.</p>
+
+  <form class="card" style="padding:4px 24px;margin-top:20px;max-width:960px" onsubmit="return false">
+    <div class="set-row"><div><h3><label for="th1">Vắng liên tiếp</label></h3><p class="desc">Số buổi vắng không phép liền nhau. Vắng có phép không tính.</p></div>
+      <div class="inline-ctrl"><span class="switch"><input type="checkbox" checked aria-label="Bật tín hiệu vắng liên tiếp"><span></span></span><input id="th1" type="number" value="2" min="1"> buổi <span class="override">ghi đè (Toàn bộ: 3)</span></div></div>
+    <div class="set-row"><div><h3><label for="th2">Bỏ bài liên tiếp</label></h3><p class="desc">Số bài tập liền nhau không nộp đến hết hạn.</p></div>
+      <div class="inline-ctrl"><span class="switch"><input type="checkbox" checked aria-label="Bật tín hiệu bỏ bài"><span></span></span><input id="th2" type="number" placeholder="2" min="1"> bài <span class="inherit">kế thừa từ Toàn bộ: 2</span></div></div>
+    <div class="set-row"><div><h3><label for="th3">Điểm tụt</label></h3><p class="desc">Điểm TB giai đoạn gần nhất giảm so với giai đoạn trước đó.</p></div>
+      <div class="inline-ctrl"><span class="switch"><input type="checkbox" checked aria-label="Bật tín hiệu điểm tụt"><span></span></span>giảm ≥ <input id="th3" type="number" placeholder="20" min="5">% trong <label><span class="sr-only">Số tuần</span><input type="number" placeholder="2" min="1"></label> tuần <span class="inherit">kế thừa: 20% / 2 tuần</span></div></div>
+    <div class="set-row"><div><h3><label for="th4">Lâu không học</label></h3><p class="desc">Không mở bài học, không nộp bài, không vào lớp.</p></div>
+      <div class="inline-ctrl"><span class="switch"><input type="checkbox" checked aria-label="Bật tín hiệu lâu không học"><span></span></span><input id="th4" type="number" placeholder="7" min="1"> ngày <span class="inherit">kế thừa từ Toàn bộ: 7</span></div></div>
+    <div class="set-row"><div><h3>AI đánh dấu cần chú ý</h3><p class="desc">Dùng kết quả needs_attention của đánh giá AI hằng tuần.</p></div>
+      <div class="inline-ctrl"><span class="switch"><input type="checkbox" checked aria-label="Bật tín hiệu AI đánh dấu"><span></span></span><span class="small">Bật</span> <span class="inherit">kế thừa</span></div></div>
+    <div class="set-row"><div><h3><label for="th6">Chưa liên kết phụ huynh</label></h3><p class="desc">Học viên chưa có tài khoản phụ huynh liên kết sau một thời gian nhập học.</p></div>
+      <div class="inline-ctrl"><span class="switch"><input type="checkbox" checked aria-label="Bật tín hiệu chưa liên kết phụ huynh"><span></span></span>sau <input id="th6" type="number" placeholder="14" min="0"> ngày nhập học <span class="inherit">kế thừa: 14</span></div></div>
+    <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;padding:16px 0;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" type="button">Xoá ghi đè của lớp này</button>
+      <div style="display:flex;gap:8px;align-items:center"><span class="small muted">Sau khi lưu: K11-B có 3 HS cần chú ý (hiện 2)</span><button class="btn btn-sm">Lưu</button></div>
+    </div>
+  </form>
+</section>
+
+<!-- =========================================================
+     B5 — STREAK PHÍA HỌC VIÊN
+     ========================================================= -->
+<section id="b5" data-screen aria-labelledby="b5-h" hidden>
+  <h1 id="b5-h">Streak phía học viên</h1>
+  <p class="sub muted" style="margin-top:4px">Chỉ là con số nhỏ cạnh xu trên header học viên, không có khối riêng trên trang chủ.</p>
+
+  <p class="frame-label">1. Đang có chuỗi — đã học hôm nay</p>
+  <div class="frame">
+    <div class="app-header" style="position:relative;top:0;border-radius:12px">
+      <div class="logo"><span class="logo-mark" aria-hidden="true">FX</span>ForteX</div>
+      <div class="search"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg><span>Tìm khoá học...</span></div>
+      <div class="header-right" style="position:relative">
+        <button class="icon-btn" style="display:flex;gap:4px;align-items:center;color:var(--streak);font-weight:700;font-size:13px;border-radius:9999px;padding:6px 8px" aria-label="Chuỗi học 12 ngày, xem chi tiết" aria-expanded="true">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-flame"/></svg>12</button>
+        <span style="display:flex;gap:6px;align-items:center;padding:6px 10px;border-radius:9999px;background:#fffbeb;color:#b45309;font-size:12px;font-weight:700"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-coins"/></svg>1.250</span>
+        <button class="icon-btn" aria-label="Thông báo"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></button>
+        <span class="avatar" aria-hidden="true">GB</span>
+        <div class="popover" role="dialog" aria-label="Chuỗi học">
+          <b>Chuỗi 12 ngày</b> <span class="muted">· dài nhất 21</span>
+          <div class="week" aria-label="Tuần này: học thứ 2 đến thứ 6">
+            <span><i class="on"></i>T2</span><span><i class="on"></i>T3</span><span><i class="on"></i>T4</span><span><i class="on"></i>T5</span><span><i class="on"></i>T6</span><span><i></i>T7</span><span><i></i>CN</span>
+          </div>
+          <p class="muted xs" style="margin-top:10px">Một ngày được tính khi học ít nhất 1 bài hoặc nộp 1 bài tập.</p>
+        </div>
+      </div>
+    </div>
+    <div style="height:150px"></div>
+  </div>
+
+  <p class="frame-label">2. Chưa học hôm nay — chuỗi sắp đứt</p>
+  <div class="frame">
+    <div class="app-header" style="position:relative;top:0;border-radius:12px">
+      <div class="logo"><span class="logo-mark" aria-hidden="true">FX</span>ForteX</div>
+      <div class="search"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg><span>Tìm khoá học...</span></div>
+      <div class="header-right">
+        <span style="display:flex;gap:4px;align-items:center;color:var(--muted-fg);font-weight:700;font-size:13px" title="Học 1 bài hôm nay để giữ chuỗi 12 ngày"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-flame"/></svg>12<span class="sr-only">, chưa học hôm nay</span></span>
+        <span style="display:flex;gap:6px;align-items:center;padding:6px 10px;border-radius:9999px;background:#fffbeb;color:#b45309;font-size:12px;font-weight:700"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-coins"/></svg>1.250</span>
+        <span class="avatar" aria-hidden="true">GB</span>
+      </div>
+    </div>
+  </div>
+  <p class="frame-label">3. Chuỗi = 0: chỉ hiện biểu tượng xám, không hiện số; bấm vào thấy “Học 1 bài hôm nay để bắt đầu chuỗi”.</p>
+  <p class="wf-note"><b>Ghi chú:</b> ảnh hưởng giảng viên: cột “chuỗi học” chỉ xuất hiện ở Hồ sơ học viên (Tổng quan), không làm tín hiệu cảnh báo riêng — tín hiệu “lâu không học” đã bao phủ.</p>
+</section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  var screens = document.querySelectorAll('[data-screen]');
+  var wfBtns = document.querySelectorAll('.wf-bar [data-go]');
+  function go(id, tab){
+    var target = document.getElementById(id);
+    if(!target || !target.hasAttribute('data-screen')) return;
+    screens.forEach(function(s){ s.hidden = s.id !== id; });
+    wfBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.go === id ? 'true' : 'false'); });
+    document.querySelectorAll('[data-nav]').forEach(function(n){
+      if(n.dataset.nav === id.charAt(0)) n.setAttribute('aria-current','page'); else n.removeAttribute('aria-current');
+    });
+    if(tab){ var t = document.getElementById('t-' + tab); if(t) selectTab(t); }
+    if(location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+    window.scrollTo(0,0);
+  }
+  document.addEventListener('click', function(e){
+    var g = e.target.closest('[data-go]');
+    if(g){ e.preventDefault(); go(g.dataset.go, g.dataset.tab); return; }
+    var nav = e.target.closest('[data-nav]');
+    if(nav){ e.preventDefault(); go(nav.dataset.nav + '1'); return; }
+    var d = e.target.closest('[data-done]');
+    if(d){ e.preventDefault(); markDone(d, d.dataset.done); return; }
+    var c = e.target.closest('[data-confirm]');
+    if(c){ e.preventDefault(); if(confirm(c.dataset.confirm)) markDone(c, 'Đã cho 0 điểm / đã thực hiện'); return; }
+    var dt = e.target.closest('[data-done-target]');
+    if(dt){ var el = document.getElementById(dt.dataset.doneTarget); if(el) el.textContent = 'Đã gửi nhắc cho 6 học viên.'; return; }
+  });
+  function markDone(btn, text){
+    var box = btn.closest('[data-actions]') || btn.parentElement;
+    var old = box.innerHTML;
+    box.innerHTML = '<span class="done-text" role="status">' + text + '</span> <button class="link-btn small">Hoàn tác</button>';
+    box.querySelector('.link-btn').addEventListener('click', function(ev){ ev.stopPropagation(); box.innerHTML = old; });
+  }
+  // Tabs trong trang chi tiết
+  function selectTab(tab){
+    var list = tab.closest('[role=tablist]');
+    list.querySelectorAll('[role=tab]').forEach(function(t){
+      var on = t === tab; t.setAttribute('aria-selected', on ? 'true' : 'false');
+      var p = document.getElementById(t.getAttribute('aria-controls')); if(p) p.hidden = !on;
+    });
+  }
+  document.querySelectorAll('[data-tabs] [role=tab]').forEach(function(t){
+    t.addEventListener('click', function(){ selectTab(t); });
+  });
+  // Đổi cách xem A2
+  document.querySelectorAll('[data-view]').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('[data-view]').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('[data-viewpanel]').forEach(function(p){ p.hidden = p.dataset.viewpanel !== b.dataset.view; });
+    });
+  });
+  // Phạm vi ngưỡng B4
+  var scopeNames = {all:'Toàn bộ học viên của bạn', class:'Lớp K11-B', student:'Học viên Trần Hải Long'};
+  document.querySelectorAll('[data-scope]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var s = b.dataset.scope;
+      document.querySelectorAll('[data-scope]').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('[data-scope-pick]').forEach(function(p){ p.hidden = p.dataset.scopePick !== s; });
+      document.querySelector('[data-scope-name]').textContent = scopeNames[s];
+      document.querySelectorAll('#b4 .inherit, #b4 .override').forEach(function(x){ x.hidden = s === 'all'; });
+    });
+  });
+  // Sắp xếp bảng học viên
+  var table = document.getElementById('student-table');
+  table.querySelectorAll('.sort').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var th = btn.closest('th'), col = +btn.dataset.col, num = btn.dataset.type === 'num';
+      var dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+      table.querySelectorAll('th').forEach(function(h){ if(h.hasAttribute('aria-sort')) h.setAttribute('aria-sort','none'); var a=h.querySelector('.arr'); if(a) a.textContent='↕'; });
+      th.setAttribute('aria-sort', dir); btn.querySelector('.arr').textContent = dir === 'ascending' ? '↑' : '↓';
+      var tb = table.tBodies[0], rows = Array.prototype.slice.call(tb.rows);
+      rows.sort(function(a,b){
+        var x = a.cells[col].dataset.v, y = b.cells[col].dataset.v;
+        var r = num ? (+x - +y) : x.localeCompare(y, 'vi');
+        return dir === 'ascending' ? r : -r;
+      });
+      rows.forEach(function(r){ tb.appendChild(r); });
+    });
+  });
+  var start = (location.hash || '#a1').slice(1);
+  go(document.getElementById(start) ? start : 'a1');
+})();
+</script>
+</body>
+</html>
