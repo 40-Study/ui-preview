@@ -1780,6 +1780,73 @@ const cpRow = (k, v) => `<div class="kv cp"><span>${k}</span><b>${v}</b><span cl
     ],
   });
 })();
+// ---- screens/92-teacher-p3.js
+// ===== P3: Giáo viên — Việc bài tập (todo) + Dạy ngay =====
+(function () {
+  // ---------- Việc bài tập ----------
+  const tRow = (lead, title, sub, trail) => row({ lead, title, sub, trail });
+  const cnt = (n) => `<span class="mt" style="font-size:12px;font-weight:700;margin-left:6px">${n}</span>`;
+  const bucket = (title, n, items, more = '') => sec(`${title}${cnt(n)}`, rows(items), { link: more });
+  const todoBody = (scope = 0) =>
+    (scope >= 0 ? `<div style="padding:8px 18px 0">${seg3(['Của tôi', 'Cả tổ chức'], scope)}</div>` : '') +
+    bucket('Gia hạn chờ duyệt', 2, [
+      tRow(av('HL', 'o'), 'Hải Long xin tới 08/12', 'Two Pointers cơ bản · PY-12 · "Em ốm 2 hôm"', tl('Xem', 'o')),
+      tRow(av('NA', 'o'), 'Ngô An xin tới 07/12', 'Vòng lặp for · PY-08', tl('Xem', 'o')),
+    ]) +
+    bucket('Chờ chốt điểm', 1, [
+      tRow(bdg('check', 'g'), 'Hàm và tham số', 'PY-12 · 24 bài đã chấm tự động, chưa chốt', tl('Chốt', 'g')),
+    ]) +
+    bucket('Quá hạn, còn học viên chưa nộp', 2, [
+      tRow(bdg('clock', 'r'), 'Mảng 1 chiều', 'PY-08 · hạn 01/12 · <strong>5</strong> chưa nộp', tl('Xử lý', 'r')),
+      tRow(bdg('clock', 'r'), 'Đọc hiểu Unit 3', 'IE-03 · hết hạn 30/11 · <strong>2</strong> chưa nộp', tl('Xử lý', 'r')),
+    ]) +
+    bucket('Sắp hết hạn (48 giờ)', 1, [
+      tRow(bdg('clock', 'o'), 'Two Pointers cơ bản', 'PY-12 · hết hạn 22:00 mai · <strong>9/28</strong> đã nộp', tl('Nhắc nộp', 'o')),
+    ]) +
+    bucket('Bài nộp treo hoặc lỗi chấm', 1, [
+      tRow(bdg('info', 'n'), 'Sắp xếp nổi bọt', 'PY-08 · 3 bài chờ chấm quá 15 phút', tl('Chấm lại', 'n')),
+    ]) +
+    bucket('Nháp và hẹn giờ giao', 1, [
+      tRow(bdg('doc', 'n'), 'Đệ quy cơ bản', 'PY-12 · nháp, chưa công bố', chev),
+    ]);
+  const todoTop = subTop('Việc bài tập', ['replay']);
+  const homeRow = rows([
+    row({ lead: bdg('doc', 'o'), title: 'Việc bài tập', sub: '2 gia hạn chờ duyệt · 2 bài quá hạn · 1 chờ chốt điểm', trail: `<span class="chip o" style="margin-right:6px">8</span>${chev}` }),
+  ]);
+  S({
+    grp: 'tp3', id: 'tp-todo', no: 'P3 · 1', cls: 'TeacherAssignmentTodoScreen (mới)', vi: 'Việc bài tập',
+    note: 'GET /teacher/assignments/todo (limit 20/nhóm). 6 nhóm như bản web của nhóm, nhóm rỗng thì ẩn, đầu nhóm có số lượng. Mỗi dòng bấm mở chi tiết bài tập (màn quản lý ở bước sau); nút cuối dòng là việc nhanh: Xem gia hạn (sheet duyệt/từ chối), Chốt (chốt điểm hàng loạt, có xem trước), Nhắc nộp, Chấm lại. "Cả tổ chức" chỉ hiện với chủ/quản trị tổ chức (scope=org). Kéo xuống để tải lại. Lối vào: dòng "Việc bài tập" trên tab Hôm nay và chấm số trên mục Bài tập ở menu, cùng số badge_count từ /todo/count.',
+    variants: [
+      { label: 'Có việc', html: layout({ fixed: todoTop, scroll: todoBody(-1) }) },
+      { label: 'Tổ chức', html: layout({ fixed: todoTop, scroll: todoBody(0) }) },
+      { label: 'Trống', html: layout({ fixed: todoTop, scroll: empty({ icon: 'check', tone: 'g', title: 'Không còn việc nào', text: 'Bài tập của các lớp đều đã chấm, chốt và đúng hạn.' }) }) },
+      { label: 'Lối vào Hôm nay', html: layout({ fixed: subTop('Hôm nay'), scroll: sec('Việc cần làm', homeRow + rows([row({ lead: bdg('cal'), title: 'Buổi 9 · Python cơ bản', sub: '18:00 hôm nay · PY-12', trail: chev })])) }) },
+    ],
+  });
+
+  // ---------- Dạy ngay ----------
+  const classTop = subTop('PY-12 · Python cơ bản', ['more']);
+  const classBody = `<div class="sec">${kv('Học viên', '28')}${kv('Lịch', 'T2, T4, T6 · 18:00')}${kv('Buổi tiếp theo', 'Thứ Sáu 06/12, 18:00')}</div>` +
+    sec('Buổi học', rows([row({ lead: tm('06/12', 'T6'), title: 'Buổi 9 · Hàm và tham số', sub: '18:00–19:30', trail: chev }), row({ lead: tm('09/12', 'T2'), title: 'Buổi 10 · Từ điển', sub: '18:00–19:30', trail: chev })]));
+  const durChips = (on) => `<div class="fc" style="padding:2px 0 8px">${['30 phút', '45 phút', '60 phút', '90 phút', '2 giờ'].map((t, i) => `<span class="${i === on ? 'on' : ''}">${t}</span>`).join('')}</div>`;
+  const startSheet = (extra = '', act = btn('Bắt đầu và vào phòng', { icon: 'video' })) => bsheet({
+    title: 'Dạy ngay',
+    sub: 'Tạo buổi học bắt đầu từ bây giờ và mở phòng live cho lớp.',
+    body: `<div class="fld"><label>Thời lượng</label></div>${durChips(2)}${fld('Chủ đề (không bắt buộc)', 'Ôn tập hàm', {})}${muted('Từ 19:42 đến 20:42 hôm nay. Học viên nhận thông báo phòng đã mở.', 'margin:6px 0 0')}${extra}`,
+    act,
+  });
+  S({
+    grp: 'tp3', id: 'tp-start', no: 'P3 · 2', cls: 'StartClassNowSheet (mới, trong chi tiết lớp)', vi: 'Dạy ngay',
+    note: 'Nút "Dạy ngay" ở chi tiết lớp (chỉ lớp đang hoạt động, người có quyền dạy). Sheet chọn thời lượng 30–240 phút (mặc định 60) và chủ đề ≤200 ký tự → POST /classes/:id/sessions/start-now → vào thẳng phòng live (POST /livestream/:id/join như hiện có). Nếu đã có buổi đang chạy (already_running) thì nút đổi thành "Vào phòng đang mở". Trùng lịch lớp hoặc lịch dạy của mình: hiện câu của server ngay trong sheet, gợi ý giảm thời lượng. Phòng chưa mở được (503): buổi vẫn giữ, nút "Thử lại". Quá gần nửa đêm: báo không bắt đầu được.',
+    variants: [
+      { label: 'Chi tiết lớp', html: layout({ fixed: classTop, scroll: classBody, foot: foot(btn('Dạy ngay', { icon: 'video' })) }) },
+      { label: 'Sheet', html: layout({ fixed: classTop, scroll: classBody }) + startSheet() },
+      { label: 'Trùng lịch', html: layout({ fixed: classTop, scroll: classBody }) + startSheet(`<div style="margin-top:10px">${note({ tone: 'r', icon: 'info', title: 'Trùng lịch', text: 'Lớp có buổi lúc 20:00 hôm nay. Chọn thời lượng ngắn hơn (tối đa 15 phút).' })}</div>`, btn('Bắt đầu và vào phòng', { icon: 'video', style: 'opacity:.45' })) },
+      { label: 'Đang chạy', html: layout({ fixed: classTop, scroll: classBody, foot: foot(btn('Vào phòng đang mở', { icon: 'video' })) }) },
+      { label: 'Phòng lỗi', html: layout({ fixed: classTop, scroll: classBody }) + startSheet(`<div style="margin-top:10px">${note({ tone: 'o', icon: 'info', title: 'Chưa mở được phòng', text: 'Buổi học đã tạo. Thử lại sau vài giây.' })}</div>`, btn('Thử lại', { icon: 'replay' })) },
+    ],
+  });
+})();
 const GROUPS = [
   ['buy', 'Học viên: mua khoá và thanh toán', 'P0 · 8 màn · VietQR trong app'],
   ['code', 'Học viên: nộp bài code và cuộc thi', '9–11 P0, 12 P1 · một editor dùng chung'],
@@ -1790,7 +1857,8 @@ const GROUPS = [
   ['states', 'Trạng thái bổ sung (học viên)', 'S1–S7 trên màn đã có'],
   ['ai', 'Học viên: thẻ hành động AI', 'Mới 04/12 · chờ duyệt'],
   ['sync2', 'Sync backend 04/12 (P0)', 'Đã duyệt, đã code'],
-  ['absence', 'Học viên tự xin phép vắng (P4)', 'Chờ duyệt · 4 màn'],
+  ['absence', 'Học viên tự xin phép vắng (P4)', 'Đã duyệt, đã code'],
+  ['tp3', 'Giáo viên: việc bài tập, Dạy ngay (P3)', 'Chờ duyệt · 2 màn'],
 ];
 (function () {
   const host = document.getElementById('groups');
