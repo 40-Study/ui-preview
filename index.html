@@ -1709,6 +1709,77 @@ const cpRow = (k, v) => `<div class="kv cp"><span>${k}</span><b>${v}</b><span cl
     ],
   });
 })();
+// ---- screens/91-absence.js
+// ===== P4: học viên tự xin phép vắng + cảnh báo vắng nhiều =====
+(function () {
+  const sessInfo = `<div class="sec">${kv('Lớp', 'Python cơ bản · PY-12')}${kv('Buổi', 'Buổi 9 · Hàm và tham số')}${kv('Thời gian', 'Thứ Sáu 06/12, 18:00–19:30')}${kv('Giảng viên', 'Trần Minh Khoa')}</div>`;
+  const warnBlock = note({
+    tone: 'o', icon: 'info', title: 'Bạn vắng khá nhiều',
+    text: 'Tháng 12: đã vắng <strong>3</strong> buổi · Lớp này: vắng <strong>2/8</strong> buổi (25%). Đơn vẫn gửi được, giảng viên sẽ thấy các số này.',
+  });
+
+  // ---------- Chi tiết buổi: lối vào ----------
+  S({
+    grp: 'absence', id: 'ab-entry', no: 'P4 · 1', cls: 'StudentSessionDetailScreen (thêm nút + trạng thái đơn)', vi: 'Chi tiết buổi: xin phép vắng',
+    note: 'Buổi chưa bắt đầu có nút phụ "Xin phép vắng" ở đáy (nút Vào lớp/điểm danh giữ như cũ khi tới giờ). Đã có đơn thì thay nút bằng dòng trạng thái đơn (Chờ duyệt / Đã duyệt / Từ chối), bấm mở chi tiết đơn. Buổi đã bắt đầu thì không hiện gì (backend trả 422). Ai gửi cũng hiện: đơn phụ huynh gửi ghi "Phụ huynh gửi".',
+    variants: [
+      { label: 'Chưa có đơn', html: layout({ fixed: subTop('Chi tiết buổi'), scroll: sessInfo, foot: foot(btn('Xin phép vắng', { v: 'sec' })) }) },
+      { label: 'Đã gửi', html: layout({ fixed: subTop('Chi tiết buổi'), scroll: sessInfo + sec('Xin phép vắng', rows([row({ lead: bdg('doc', 'o'), title: 'Đơn xin phép', sub: 'Gửi 04/12 20:15 · Ốm', trail: st('Chờ duyệt', 'o') + chev })])) }) },
+      { label: 'Phụ huynh gửi', html: layout({ fixed: subTop('Chi tiết buổi'), scroll: sessInfo + sec('Xin phép vắng', rows([row({ lead: bdg('doc', 'g'), title: 'Đơn xin phép', sub: 'Phụ huynh gửi · Việc gia đình', trail: st('Đã duyệt', 'g') + chev })])) }) },
+    ],
+  });
+
+  // ---------- Form ----------
+  const formTop = subTop('Xin phép vắng');
+  const formBody = (warn, err) => `<div class="sec">${kv('Buổi', 'Buổi 9 · Python cơ bản')}${kv('Thời gian', 'Thứ Sáu 06/12, 18:00')}</div>` +
+    (warn ? `<div style="padding:0 18px 4px">${warnBlock}</div>` : '') +
+    `<div class="sec">${fld('Lý do', err ? '' : 'Em bị sốt, xin phép nghỉ buổi này ạ', { ta: true, ph: !!err, hint: err ? '<span style="color:var(--er,#c62828)">Nhập lý do</span>' : '34/1000' })}</div>` +
+    muted('Phụ huynh đã liên kết sẽ nhận thông báo về đơn này.', 'padding:0 18px');
+  S({
+    grp: 'absence', id: 'ab-form', no: 'P4 · 2', cls: 'StudentAbsenceFormScreen (mới)', vi: 'Gửi đơn xin phép',
+    note: 'Mở từ chi tiết buổi, buổi đã điền sẵn. Khi mở màn gọi GET /student/absence-requests/preview: nếu có cảnh báo (vắng ≥3 buổi/tháng, ≥20% buổi của lớp, ≥3 buổi liên tiếp) thì hiện khối cam ngay trên ô lý do và nút đổi thành "Vẫn gửi đơn" (gửi confirm_warnings: true). Không có cảnh báo: nút "Gửi đơn". Nếu server vẫn trả 409 ERR_ABSENCE_CONFIRM_REQUIRED (số liệu đổi) thì hiện khối cảnh báo mới, không gửi lại tự động. Lý do bắt buộc, tối đa 1000 ký tự.',
+    variants: [
+      { label: 'Bình thường', html: layout({ fixed: formTop, scroll: formBody(false), foot: foot(btn('Gửi đơn')) }) },
+      { label: 'Có cảnh báo', html: layout({ fixed: formTop, scroll: formBody(true), foot: foot(btn('Vẫn gửi đơn')) }) },
+      { label: 'Thiếu lý do', html: layout({ fixed: formTop, scroll: formBody(false, true), foot: foot(btn('Gửi đơn', { style: 'opacity:.45' })) }) },
+      { label: 'Đã gửi', html: layout({ fixed: subTop('Chi tiết buổi'), scroll: sessInfo + sec('Xin phép vắng', rows([row({ lead: bdg('doc', 'o'), title: 'Đơn xin phép', sub: 'Gửi 04/12 20:15 · Em bị sốt…', trail: st('Chờ duyệt', 'o') + chev })])), overlay: toast('Đã gửi đơn, chờ giảng viên duyệt') }) },
+    ],
+  });
+
+  // ---------- Danh sách đơn ----------
+  const aRow = (tone, title, sub, status, by = '') => lrow(tone, { title, sub, trail: status, extra: by ? `<span style="display:block;font-weight:600;color:var(--tx);margin-top:2px">${by}</span>` : '' });
+  const list = rows([
+    aRow('o', 'Buổi 9 · Python cơ bản', 'Thứ Sáu 06/12, 18:00 · Em bị sốt', st('Chờ duyệt', 'o')),
+    aRow('g', 'Buổi 4 · IELTS Foundation', 'Thứ Bảy 30/11, 08:00 · Việc gia đình', st('Đã duyệt', 'g'), 'Phụ huynh gửi'),
+    aRow('r', 'Buổi 7 · Python cơ bản', 'Thứ Tư 27/11, 18:00 · Đi chơi', st('Từ chối', 'r')),
+  ]);
+  const detail = (own) => layout({
+    fixed: subTop('Chi tiết đơn'),
+    scroll: `<div class="sec">${kv('Buổi', own ? 'Buổi 9 · Python cơ bản' : 'Buổi 4 · IELTS Foundation')}${kv('Thời gian', own ? 'Thứ Sáu 06/12, 18:00' : 'Thứ Bảy 30/11, 08:00')}${kv('Lý do', own ? 'Em bị sốt' : 'Việc gia đình')}${kv('Người gửi', own ? 'Bạn' : 'Phụ huynh (Nguyễn Văn Hùng)')}${kv('Trạng thái', own ? 'Chờ giảng viên duyệt' : 'Đã duyệt · 29/11 21:00')}</div>` +
+      (own ? '' : muted('Đơn do phụ huynh gửi. Chỉ phụ huynh mới huỷ được.', 'padding:0 18px')),
+    foot: own ? foot(btn('Huỷ đơn', { v: 'sec' })) : '',
+  });
+  S({
+    grp: 'absence', id: 'ab-list', no: 'P4 · 3', cls: 'StudentAbsenceRequestsScreen (mới)', vi: 'Đơn xin phép của tôi',
+    note: 'Vào từ Tài khoản → "Đơn xin phép vắng" và từ màn Chuyên cần. Gồm cả đơn phụ huynh gửi (dòng chữ đậm "Phụ huynh gửi"). Lọc theo trạng thái. Huỷ chỉ hiện ở đơn mình gửi còn chờ duyệt (có hộp xác nhận); đơn phụ huynh gửi không huỷ được (backend 403). Đơn bị từ chối hiện ghi chú của giảng viên trong chi tiết. Thông báo duyệt/từ chối mở thẳng chi tiết đơn.',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: subTop('Đơn xin phép vắng'), scroll: chips(['Tất cả', 'Chờ duyệt', 'Đã duyệt', 'Từ chối', 'Đã huỷ'], 0) + `<div class="sec">${list}</div>` }) },
+      { label: 'Đơn của mình', html: detail(true) },
+      { label: 'Phụ huynh gửi', html: detail(false) },
+      { label: 'Huỷ', html: detail(true) + sheet({ icon: 'close', tone: 'r', title: 'Huỷ đơn xin phép?', text: 'Buổi 9 · Python cơ bản, Thứ Sáu 06/12. Giảng viên sẽ không thấy đơn này nữa.', actions: `<div style="display:flex;gap:10px">${btn('Giữ đơn', { v: 'sec', style: 'flex:1' })}${btn('Huỷ đơn', { v: 'dng', style: 'flex:1' })}</div>` }) },
+      { label: 'Trống', html: layout({ fixed: subTop('Đơn xin phép vắng'), scroll: empty({ icon: 'doc', title: 'Chưa có đơn nào', text: 'Muốn nghỉ một buổi, mở buổi đó trong Lịch học rồi chọn "Xin phép vắng".' }) }) },
+    ],
+  });
+
+  // ---------- Phụ huynh: cảnh báo vắng nhiều ----------
+  S({
+    grp: 'absence', id: 'ab-parent-warn', no: 'P4 · 4', cssClass: 'par', cls: 'ChildAbsenceFormScreen (thêm cảnh báo)', vi: 'Phụ huynh: cảnh báo con vắng nhiều',
+    note: 'Form xin phép của phụ huynh gọi GET /parent/children/:id/absence-requests/preview sau khi chọn buổi. Có cảnh báo thì hiện cùng khối cam như học viên, nút thành "Vẫn gửi đơn" và gửi confirm_warnings: true; không có thì giữ như cũ.',
+    variants: [
+      { label: 'Có cảnh báo', html: layout({ fixed: subTop('Tạo đơn xin phép'), scroll: `<div class="sec">${fld('Con', 'Nguyễn Minh Anh')}</div>` + sec('Chọn buổi', rows([row({ lead: rdo(true), title: 'Buổi 9 · Python cơ bản', sub: 'Thứ Sáu 06/12, 18:00', cls: 'sel' }), row({ lead: rdo(false), title: 'Buổi 4 · IELTS Foundation', sub: 'Thứ Bảy 07/12, 08:00' })])) + `<div style="padding:0 18px 4px">${note({ tone: 'o', icon: 'info', title: 'Minh Anh vắng khá nhiều', text: 'Tháng 12: đã vắng <strong>3</strong> buổi · Lớp Python: vắng <strong>3</strong> buổi liên tiếp.' })}</div><div class="sec">${fld('Lý do', 'Con bị ốm', { ta: true })}</div>`, foot: foot(btn('Vẫn gửi đơn')) }) },
+    ],
+  });
+})();
 const GROUPS = [
   ['buy', 'Học viên: mua khoá và thanh toán', 'P0 · 8 màn · VietQR trong app'],
   ['code', 'Học viên: nộp bài code và cuộc thi', '9–11 P0, 12 P1 · một editor dùng chung'],
@@ -1718,7 +1789,8 @@ const GROUPS = [
   ['common', 'Chung mọi vai trò', '31 P0, 32 P1'],
   ['states', 'Trạng thái bổ sung (học viên)', 'S1–S7 trên màn đã có'],
   ['ai', 'Học viên: thẻ hành động AI', 'Mới 04/12 · chờ duyệt'],
-  ['sync2', 'Sync backend 04/12 (P0)', 'Chờ duyệt · nhắc lịch GV, đơn con tự gửi'],
+  ['sync2', 'Sync backend 04/12 (P0)', 'Đã duyệt, đã code'],
+  ['absence', 'Học viên tự xin phép vắng (P4)', 'Chờ duyệt · 4 màn'],
 ];
 (function () {
   const host = document.getElementById('groups');
