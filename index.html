@@ -1847,6 +1847,131 @@ const cpRow = (k, v) => `<div class="kv cp"><span>${k}</span><b>${v}</b><span cl
     ],
   });
 })();
+// ---- screens/93-teacher-p3b.js
+// ===== P3 đợt 2: quản lý bài tập, duyệt đơn nghỉ, theo dõi học viên =====
+(function () {
+  const em = (t) => `<strong>${t}</strong>`;
+  const blk = (t) => `<span style="display:block;font-weight:600;color:var(--tx);margin-top:2px">${t}</span>`;
+
+  // ---------- A. Chi tiết bài tập (quản lý) ----------
+  const aTop = subTop('Two Pointers cơ bản', ['more']);
+  const aHead = `<div style="padding:4px 18px 0"><span class="mt" style="font-size:13px">K12-A · Bài code · hạn 05/12, 23:59 · còn 20 giờ</span></div>` +
+    stat4([['24/30', 'Đã nộp'], ['7,4', 'Điểm TB'], ['9', 'Chờ chốt'], ['2', 'Xin gia hạn']]);
+  const sRow = (ini, tone, name, sub, trail, extra = '') => row({ lead: av(ini, tone), title: name, sub, trail, extra });
+  const roster = rows([
+    sRow('HK', 'g', 'Hoàng Minh Khôi', 'Accepted · 10/10 test · nộp 03/12', trv('10', '<span class="mt" style="font-size:11px">chờ chốt</span>')),
+    sRow('NH', 'o', 'Đỗ Ngọc Hân', 'Wrong Answer · 7/10 test · 2 lần nộp', trv('7', '<span class="mt" style="font-size:11px">chờ chốt</span>')),
+    sRow('BN', 'p', 'Trịnh Bảo Ngọc', 'Đang chấm lại sau khi sửa test case', st('Đang chấm', 'p')),
+    sRow('TL', 'r', 'Trần Hải Long', 'Chưa nộp · đã nhắc 03/12', tl('Nhắc', 'r'), blk('Nhắc lại được sau 21:00')),
+    sRow('TV', 'o', 'Lê Thảo Vy', 'Xin gia hạn đến 07/12 · chờ duyệt', tl('Xem', 'o')),
+  ]);
+  const stats = sec('Phân bố điểm', `<div style="display:flex;align-items:flex-end;gap:6px;height:90px;padding:6px 0">${[1, 0, 2, 3, 2, 4, 5, 3, 4].map((v, i) => `<div style="flex:1;text-align:center"><div style="height:${v * 15}px;background:var(--p);border-radius:4px 4px 0 0;opacity:${i > 5 ? 1 : .55}"></div><small class="mt" style="font-size:10px">${i + 2}</small></div>`).join('')}</div>`) +
+    sec('Test sai nhiều nhất', rows([row({ lead: bdg('info', 'r'), title: 'Test 7 · mảng rỗng', sub: 'Sai ở 11/24 bài' }), row({ lead: bdg('info', 'o'), title: 'Test 9 · số âm', sub: 'Sai ở 6/24 bài' })])) +
+    sec('Chưa nộp (6)', rows([row({ lead: av('TL', 'n'), title: 'Trần Hải Long', sub: 'Chưa mở đề · có phụ huynh liên kết' }), row({ lead: av('ĐS', 'n'), title: 'Đinh Công Sơn', sub: 'Chưa mở đề · chưa liên kết phụ huynh' })]));
+  const ext = sec('Chờ duyệt (2)', rows([
+    row({ lead: av('NB', 'o'), title: 'Nguyễn Gia Bảo · đến 06/12, 23:59', sub: '"Em bị sốt, có giấy của phụ huynh" · gửi 04/12', trail: tl('Xử lý', 'o') }),
+    row({ lead: av('TV', 'o'), title: 'Lê Thảo Vy · đến 07/12, 12:00', sub: '"Nhà mất mạng 2 hôm" · gửi 04/12', trail: tl('Xử lý', 'o') }),
+  ])) + sec('Đã xử lý', rows([row({ lead: av('PN', 'g'), title: 'Phan Hữu Nghĩa · đến 06/12', sub: 'Đã duyệt · 02/12', trail: st('Đã duyệt', 'g') }), row({ lead: av('CD', 'n'), title: 'Cao Mỹ Duyên · đến 05/12', sub: 'Từ chối · "Hạn đã đủ dài"', trail: st('Từ chối', 'r') })]));
+  const aFoot = foot(`<div style="display:flex;gap:10px">${btn('Nhắc 6 HS', { v: 'sec', style: 'flex:1' })}${btn('Chốt 9 bài', { style: 'flex:1' })}</div>`);
+  const aScr = (tab, body) => layout({ fixed: aTop, scroll: aHead + tabs(['Học viên', 'Thống kê', 'Gia hạn'], tab) + body, foot: aFoot });
+  const menu = bsheet({ title: 'Bài tập', body: rows([
+    row({ lead: bdg('clock'), title: 'Gia hạn chung', sub: 'Dời hạn cho cả lớp', trail: chev }),
+    row({ lead: bdg('lock'), title: 'Đóng nhận bài', sub: 'Ngừng nhận bài ngay, bài đang chấm vẫn chấm tiếp', trail: chev }),
+    row({ lead: bdg('replay'), title: 'Chấm lại', sub: 'Chấm lại bài chưa chốt theo test case hiện tại', trail: chev }),
+    row({ lead: bdg('doc'), title: 'Nhân bản sang lớp khác', sub: 'Sao chép đề và test case, không sao chép bài nộp', trail: chev }),
+    row({ lead: bdg('close', 'r'), title: 'Cho 0 điểm học viên chưa nộp', sub: 'Chỉ khi đã quá hạn', trail: chev }),
+  ]) });
+  const finalize = bsheet({ title: 'Chốt điểm 9 bài', sub: 'Xem trước, chưa có gì thay đổi', body: `<div class="sec" style="padding:0">${kv('Sẽ chốt theo điểm máy chấm', '7')}${kv('Giữ điểm đã chấm tay', '1')}${kv('Thay điểm 0 tự động', '1')}${kv('Bỏ qua (đang chấm lại)', '1')}</div>${muted('Điểm đã chốt không bị chấm lại khi sửa test case.', 'margin-top:8px')}`, act: btn('Chốt 9 bài') });
+  const zero = sheet({ icon: 'close', tone: 'r', title: 'Cho 0 điểm 6 học viên?', text: 'Học viên chưa nộp sau hạn 05/12 nhận 0 điểm. Hoàn tác được từng người trong danh sách.', actions: `<div style="display:flex;gap:10px">${btn('Huỷ', { v: 'sec', style: 'flex:1' })}${btn('Cho 0 điểm', { v: 'dng', style: 'flex:1' })}</div>` });
+  const extSheet = bsheet({ title: 'Nguyễn Gia Bảo xin gia hạn', sub: 'Đến 06/12, 23:59 (+1 ngày) · "Em bị sốt, có giấy của phụ huynh"', body: fld('Cho đến', '06/12, 23:59', { hint: 'Có thể đổi, tối đa 30 ngày' }) + fld('Ghi chú (không bắt buộc)', '', { ph: true }), act: `<div style="display:flex;gap:10px">${btn('Từ chối', { v: 'sec', style: 'flex:1' })}${btn('Duyệt', { style: 'flex:1' })}</div>` });
+  S({
+    grp: 'tp3b', id: 'ta-detail', no: 'P3 · 3', cls: 'TeacherAssignmentDetailScreen (làm lại theo roster/stats)', vi: 'Quản lý bài tập',
+    note: 'Thay phần tự ghép roster bằng GET /assignments/:id/roster + /stats. Đầu màn: lớp, loại, hạn, 4 số (đã nộp, điểm TB, chờ chốt, xin gia hạn). Tab Học viên: mỗi người một dòng theo trạng thái (chờ chốt + điểm, đang chấm lại, chưa nộp + lần nhắc, xin gia hạn); bấm mở bài nộp. Tab Thống kê: phân bố điểm, test sai nhiều, danh sách chưa nộp. Tab Gia hạn: duyệt/từ chối, sửa hạn. Đáy: Nhắc nộp (mọi người chưa nộp, có thời gian chờ) và Chốt điểm (xem trước dry-run rồi xác nhận). Menu ⋯: gia hạn chung, đóng/mở lại nhận bài, chấm lại, nhân bản, cho 0 điểm (chỉ khi quá hạn và can_write). Không có can_write thì chỉ xem.',
+    variants: [
+      { label: 'Học viên', html: aScr(0, `<div class="sec">${roster}</div>`) },
+      { label: 'Thống kê', html: aScr(1, stats) },
+      { label: 'Gia hạn', html: aScr(2, ext) },
+      { label: 'Duyệt gia hạn', html: aScr(2, ext) + extSheet },
+      { label: 'Menu', html: aScr(0, `<div class="sec">${roster}</div>`) + menu },
+      { label: 'Chốt điểm', html: aScr(0, `<div class="sec">${roster}</div>`) + finalize },
+      { label: 'Cho 0 điểm', html: aScr(0, `<div class="sec">${roster}</div>`) + zero },
+    ],
+  });
+
+  // ---------- B. Duyệt đơn nghỉ (GV chính) ----------
+  const lRow = (tone, who, sub, status) => lrow(tone, { title: who, sub, trail: status });
+  const lList = rows([
+    lRow('o', 'Nguyễn Thu Hà (trợ giảng)', 'PY-12 · Buổi 9, T6 06/12 18:00 · Ốm', st('Chờ duyệt', 'o')),
+    lRow('o', 'Phạm Quốc Việt', 'IE-03 · Buổi 4, T7 07/12 08:00 · Công tác', st('Chờ duyệt', 'o')),
+    lRow('g', 'Nguyễn Thu Hà (trợ giảng)', 'PY-12 · Buổi 7, T2 02/12 · dạy thay: bạn', st('Đã duyệt', 'g')),
+  ]);
+  const lDetail = (sheetHtml = '') => layout({
+    fixed: subTop('Đơn xin nghỉ'),
+    scroll: `<div class="sec">${kv('Giảng viên', 'Nguyễn Thu Hà (trợ giảng)')}${kv('Lớp', 'PY-12 · Python cơ bản')}${kv('Buổi', 'Buổi 9 · T6 06/12, 18:00–19:30')}${kv('Lý do', 'Ốm, có giấy khám')}${kv('Đề xuất dạy thay', 'Lê Văn Tâm')}</div>` +
+      sec('Người dạy thay', rows([row({ lead: rdo(true), title: 'Lê Văn Tâm', sub: 'Trống giờ này · đề xuất của người xin nghỉ', cls: 'sel' }), row({ lead: rdo(false), title: 'Bạn', sub: 'Trống giờ này' }), row({ lead: rdo(false), title: 'Trần Mai', sub: 'Bận: dạy IE-05 lúc 18:00' }).replace('class="r ', 'style="opacity:.45" class="r ')])),
+    foot: foot(`<div style="display:flex;gap:10px">${btn('Từ chối', { v: 'sec', style: 'flex:1' })}${btn('Duyệt', { style: 'flex:1' })}</div>`),
+  }) + sheetHtml;
+  S({
+    grp: 'tp3b', id: 'tl-review', no: 'P3 · 4', cls: 'TeacherLeaveReviewScreen (mới)', vi: 'Duyệt đơn xin nghỉ',
+    note: 'Cho giảng viên chính, chủ lớp, quản trị tổ chức (GET /leave-requests chỉ trả đơn mình được duyệt, không gồm đơn của chính mình). Vào từ mục "Đơn xin nghỉ" ở menu: thêm tab "Cần duyệt" bên cạnh "Của tôi" khi có đơn. Chi tiết: thông tin buổi, lý do, chọn người dạy thay (mặc định người được đề xuất; ai bận thì mờ, backend trả ERR_SUBSTITUTE_BUSY). Duyệt: POST approve {substitute_teacher_id?, note?}. Từ chối bắt buộc ghi chú (sheet). Thông báo substitute_assigned tới người dạy thay.',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: subTop('Đơn xin nghỉ'), scroll: tabs(['Cần duyệt (2)', 'Của tôi'], 0) + `<div class="sec">${lList}</div>` }) },
+      { label: 'Chi tiết', html: lDetail() },
+      { label: 'Từ chối', html: lDetail(bsheet({ title: 'Từ chối đơn', sub: 'Giảng viên sẽ thấy ghi chú này', body: fld('Ghi chú', 'Buổi này kiểm tra giữa kỳ, cần có mặt', { ta: true }), act: btn('Từ chối đơn', { v: 'dng' }) })) },
+    ],
+  });
+
+  // ---------- C. Theo dõi học viên ----------
+  const sig = (t, tone) => `<span class="tl ${tone === 'r' ? 'er' : tone}" style="font-size:11px;margin-right:6px">${t}</span>`;
+  const alRow = (tone, ini, name, cls, reason, sigs) => lrow(tone, { lead: av(ini, tone), title: name, sub: `${cls} · ${reason}`, extra: `<span style="display:block;margin-top:3px">${sigs}</span>`, trail: chev });
+  const alerts = rows([
+    alRow('r', 'TL', 'Trần Hải Long', 'K12-A', 'vắng 3 buổi liên tiếp', sig('Vắng liên tục', 'r') + sig('Bỏ bài tập', 'r') + sig('8 ngày không học', 'o')),
+    alRow('o', 'MP', 'Mai Phương Linh', 'K12-A', 'điểm giảm 25% trong 3 bài gần nhất', sig('Điểm giảm', 'o')),
+    alRow('o', 'ĐS', 'Đinh Công Sơn', 'K11-B', 'chưa liên kết phụ huynh', sig('Chưa có phụ huynh', 'n')),
+  ]);
+  const aTopI = subTop('Học viên', ['gear']);
+  const stuList = rows([
+    row({ lead: av('TL', 'r'), title: 'Trần Hải Long', sub: 'K12-A · chuyên cần 62% · nộp bài 40% · TB 5,1', trail: st('Cao', 'r') }),
+    row({ lead: av('MP', 'o'), title: 'Mai Phương Linh', sub: 'K12-A · chuyên cần 90% · nộp bài 85% · TB 6,8', trail: st('Vừa', 'o') }),
+    row({ lead: av('HK', 'g'), title: 'Hoàng Minh Khôi', sub: 'K12-A · chuyên cần 100% · nộp bài 100% · TB 9,2', trail: st('Ổn', 'g') }),
+  ]);
+  const profile = (tab) => layout({
+    fixed: subTop('Trần Hải Long', ['chat']),
+    scroll: `<div style="padding:4px 18px 0"><span class="mt" style="font-size:13px">K12-A · vào lớp 02/09 · lần học cuối 26/11 · có phụ huynh liên kết</span></div>` +
+      stat4([['62%', 'Chuyên cần'], ['40%', 'Nộp bài'], ['5,1', 'Điểm TB'], ['0', 'Chuỗi ngày']]) +
+      tabs(['Cảnh báo', 'Bài tập', 'Điểm danh', 'Điểm', 'Đánh giá AI'], tab) +
+      (tab === 0 ? `<div class="sec">${rows([
+        row({ lead: bdg('cal', 'r'), title: 'Vắng 3 buổi liên tiếp', sub: 'Buổi 7, 8, 9 · phát hiện 03/12', trail: tl('Bỏ qua', 'n') }),
+        row({ lead: bdg('doc', 'r'), title: 'Bỏ 2 bài tập liên tiếp', sub: 'Mảng cộng dồn, Đệ quy cơ bản', trail: tl('Bỏ qua', 'n') }),
+      ])}</div>` : `<div class="sec">${rows([row({ lead: bdg('doc', 'r'), title: 'Đệ quy cơ bản', sub: 'Hạn 02/12 · chưa nộp', trail: st('Thiếu', 'r') }), row({ lead: bdg('doc', 'g'), title: 'Vòng lặp for', sub: 'Nộp 20/11 · 8/10', trail: trv('8') })])}</div>`),
+    foot: foot(`<div style="display:flex;gap:10px">${btn('Nhắn học viên', { v: 'sec', style: 'flex:1' })}${btn('Nhắn phụ huynh', { style: 'flex:1' })}</div>`),
+  });
+  const thr = (lvl) => layout({
+    fixed: subTop('Ngưỡng cảnh báo'),
+    scroll: `<div style="padding:8px 18px 0">${seg3(['Của tôi', 'Theo lớp', 'Học viên'], lvl)}</div>` +
+      group('', [
+        row({ title: 'Vắng liên tiếp', sub: 'Từ 2 buổi', trail: sw(true) }),
+        row({ title: 'Bỏ bài tập liên tiếp', sub: 'Từ 2 bài', trail: sw(true) }),
+        row({ title: 'Điểm giảm', sub: '20% trong 3 bài gần nhất', trail: sw(true) }),
+        row({ title: 'Không học', sub: lvl ? '5 ngày · <span style="color:var(--p)">riêng lớp này</span>' : '7 ngày', trail: sw(true) }),
+        row({ title: 'AI đánh giá cần chú ý', sub: 'Theo đánh giá buổi học', trail: sw(true) }),
+        row({ title: 'Chưa có phụ huynh', sub: 'Nhắc liên kết phụ huynh', trail: sw(false) }),
+      ]) + muted(lvl ? 'Mục không đặt riêng sẽ theo mặc định của bạn. "Về mặc định" xoá cài đặt riêng của lớp.' : 'Áp dụng cho mọi lớp bạn dạy, trừ lớp có cài đặt riêng.', 'padding:10px 18px'),
+    foot: lvl ? foot(btn('Về mặc định', { v: 'sec' })) : '',
+  });
+  S({
+    grp: 'tp3b', id: 'ti-insights', no: 'P3 · 5', cls: 'TeacherStudentsScreen (làm lại) + StudentInsightScreen + AlertThresholdsScreen', vi: 'Theo dõi học viên',
+    note: 'Màn Học viên hiện có thêm 2 tab: "Cần chú ý" (GET /teachers/me/student-alerts, nhóm theo mức cao/vừa, mỗi dòng có nhãn tín hiệu: vắng liên tục, bỏ bài tập, điểm giảm, không học, AI cần chú ý, chưa có phụ huynh) và "Tất cả" (GET /teachers/me/student-insights: chuyên cần, nộp bài, điểm TB, mức). Lọc theo lớp ở đầu. Bấm mở hồ sơ học viên: 4 số + 5 tab (cảnh báo có "Bỏ qua", bài tập, điểm danh, điểm, đánh giá AI), nút nhắn học viên/phụ huynh. ⚙ mở Ngưỡng cảnh báo 3 cấp (của tôi / lớp / một học viên), mỗi mục bật tắt + giá trị (sheet chỉnh số trong khoảng backend cho phép). Kéo xuống trong tab Cần chú ý gọi recompute (giới hạn 1 lần/phút).',
+    variants: [
+      { label: 'Cần chú ý', html: layout({ fixed: aTopI, scroll: tabs(['Cần chú ý (3)', 'Tất cả'], 0) + chips(['Tất cả lớp', 'K12-A', 'K11-B'], 0) + `<div class="sec">${alerts}</div>` }) },
+      { label: 'Tất cả', html: layout({ fixed: aTopI, scroll: tabs(['Cần chú ý (3)', 'Tất cả'], 1) + chips(['Tất cả lớp', 'K12-A', 'K11-B'], 0) + `<div style="padding:0 18px">${searchBox('Tìm học viên')}</div><div class="sec">${stuList}</div>` }) },
+      { label: 'Hồ sơ', html: profile(0) },
+      { label: 'Hồ sơ · Bài tập', html: profile(1) },
+      { label: 'Ngưỡng', html: thr(0) },
+      { label: 'Ngưỡng lớp', html: thr(1) },
+    ],
+  });
+})();
 const GROUPS = [
   ['buy', 'Học viên: mua khoá và thanh toán', 'P0 · 8 màn · VietQR trong app'],
   ['code', 'Học viên: nộp bài code và cuộc thi', '9–11 P0, 12 P1 · một editor dùng chung'],
@@ -1858,7 +1983,8 @@ const GROUPS = [
   ['ai', 'Học viên: thẻ hành động AI', 'Mới 04/12 · chờ duyệt'],
   ['sync2', 'Sync backend 04/12 (P0)', 'Đã duyệt, đã code'],
   ['absence', 'Học viên tự xin phép vắng (P4)', 'Đã duyệt, đã code'],
-  ['tp3', 'Giáo viên: việc bài tập, Dạy ngay (P3)', 'Chờ duyệt · 2 màn'],
+  ['tp3', 'Giáo viên: việc bài tập, Dạy ngay (P3)', 'Đã duyệt, đang code'],
+  ['tp3b', 'Giáo viên: quản lý bài tập, duyệt nghỉ, theo dõi học viên (P3)', 'Chờ duyệt · 3 màn'],
 ];
 (function () {
   const host = document.getElementById('groups');
