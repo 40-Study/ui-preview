@@ -1639,6 +1639,76 @@ const cpRow = (k, v) => `<div class="kv cp"><span>${k}</span><b>${v}</b><span cl
     ],
   });
 })();
+// ---- screens/90-sync2.js
+// ===== Đợt sync backend 04/12 (P0) =====
+(function () {
+  // ---------- Nhắc lịch giáo viên: chỉnh được ----------
+  const mins = (arr) => arr.map((m) => (m >= 1440 ? '1 ngày' : m >= 60 ? `${m / 60} giờ` : `${m} phút`)).join(', ');
+  const rRow = (title, on, arr, sub2 = '') => row({
+    lead: bdg(title === 'Buổi học' ? 'cal' : title === 'Livestream' ? 'video' : 'doc', on ? '' : 'n'),
+    title,
+    sub: on ? `Trước ${mins(arr)}${sub2}` : 'Đang tắt',
+    trail: sw(on),
+  });
+  const remTop = subTop('Nhắc lịch');
+  const remBody = (classOn = true, classArr = [15]) =>
+    group('Nhắc trước giờ bắt đầu', [
+      rRow('Buổi học', classOn, classArr),
+      rRow('Livestream', true, [15]),
+    ]) +
+    group('Chưa gửi nhắc', [
+      row({ lead: bdg('doc', 'n'), title: 'Bài tập', sub: 'Lưu cài đặt, hệ thống chưa gửi nhắc loại này' }),
+      row({ lead: bdg('target', 'n'), title: 'Bài kiểm tra', sub: 'Lưu cài đặt, hệ thống chưa gửi nhắc loại này' }),
+    ]) +
+    muted('Nhắc hiện trong hộp thông báo của app. Đổi mốc có hiệu lực sau khoảng 1 phút.', 'padding:12px 18px');
+  const opt = (label, on) => row({ lead: `<span class="cbx ${on ? 'on' : ''}" style="width:20px;height:20px;border-radius:6px;border:2px solid ${on ? 'var(--p)' : 'var(--ln)'};background:${on ? 'var(--p)' : 'transparent'};display:inline-block"></span>`, title: label, cls: on ? 'sel' : '' });
+  S({
+    grp: 'sync2', id: 'sy-rem', no: 'P0 · B', cls: 'TeacherRemindersScreen (sửa: chỉ xem → chỉnh được)', vi: 'Nhắc lịch giáo viên',
+    note: 'Backend 04/12 đã đọc cài đặt cho Buổi học và Livestream. Mỗi loại một dòng: công tắc bật/tắt, dòng phụ ghi các mốc. Bấm dòng mở sheet chọn mốc (chọn nhiều: 10 phút, 15 phút, 30 phút, 1 giờ, 1 ngày), phải chọn ít nhất 1. Lưu ngay khi đổi (PUT /reminders/settings), lỗi thì trả về giá trị cũ và báo toast. Bài tập và Bài kiểm tra để riêng, chỉ ghi chú là chưa gửi nhắc, không có công tắc. Bỏ ghi chú "cố định 15 phút".',
+    variants: [
+      { label: 'Mặc định', html: layout({ fixed: remTop, scroll: remBody() }) },
+      { label: 'Nhiều mốc', html: layout({ fixed: remTop, scroll: remBody(true, [15, 1440]) }) },
+      { label: 'Tắt buổi học', html: layout({ fixed: remTop, scroll: remBody(false) }) },
+      { label: 'Chọn mốc', html: layout({ fixed: remTop, scroll: remBody(true, [15, 1440]) }) + bsheet({ title: 'Nhắc buổi học', sub: 'Chọn một hoặc nhiều mốc', body: rows([opt('Trước 10 phút', false), opt('Trước 15 phút', true), opt('Trước 30 phút', false), opt('Trước 1 giờ', false), opt('Trước 1 ngày', true)]), act: btn('Lưu') }) },
+      { label: 'Lưu lỗi', html: layout({ fixed: remTop, scroll: remBody(), overlay: `<div class="tst" style="background:var(--er,#c62828)">${I('info')}Không lưu được, đã trả về cài đặt cũ</div>` }) },
+    ],
+  });
+
+  // ---------- Đơn xin nghỉ của con: đơn con tự gửi ----------
+  const aTop = subTop('Xin phép vắng');
+  const aRow = (tone, title, sub, status, self = false) => lrow(tone, {
+    title,
+    sub,
+    extra: self ? '<span style="display:block;font-weight:600;color:var(--tx);margin-top:2px">Con tự gửi</span>' : '',
+    trail: status,
+  });
+  const list = rows([
+    aRow('o', 'Buổi 9 · Python cơ bản', 'Thứ Sáu 06/12, 18:00 · Ốm', st('Chờ duyệt', 'o'), true),
+    aRow('o', 'Buổi 4 · IELTS Foundation', 'Thứ Bảy 07/12, 08:00 · Việc gia đình', st('Chờ duyệt', 'o')),
+    aRow('g', 'Buổi 8 · Python cơ bản', 'Thứ Tư 04/12, 18:00 · Đi khám răng', st('Đã duyệt', 'g'), true),
+    aRow('n', 'Buổi 3 · IELTS Foundation', 'Thứ Bảy 30/11, 08:00 · Về quê', st('Đã huỷ', 'n')),
+  ]);
+  const detail = (self) => layout({
+    fixed: subTop('Chi tiết đơn'),
+    scroll: `<div class="sec">${kv('Buổi', 'Buổi 9 · Python cơ bản')}${kv('Thời gian', 'Thứ Sáu 06/12, 18:00')}${kv('Lý do', 'Ốm')}${kv('Người gửi', self ? 'Minh Anh (con tự gửi)' : 'Bạn')}${kv('Trạng thái', 'Chờ giáo viên duyệt')}</div>` +
+      (self ? muted('Đơn do con tự gửi. Chỉ con mới huỷ được đơn này.', 'padding:0 18px') : ''),
+    foot: self ? '' : foot(btn('Huỷ đơn', { v: 'sec' })),
+  });
+  S({
+    grp: 'sync2', id: 'sy-abs', no: 'P0 · A', cssClass: 'par', cls: 'ChildAbsenceListScreen / ChildAbsenceFormScreen (sửa)', vi: 'Xin phép vắng: đơn con tự gửi, buổi đã bắt đầu',
+    note: 'Học viên giờ tự gửi đơn được, nên danh sách của phụ huynh có cả đơn của con. Dòng phụ thêm chữ đậm "Con tự gửi", không thêm chip màu. Đơn con tự gửi: chi tiết ghi người gửi, ẩn nút Huỷ (backend trả 403 nếu phụ huynh huỷ). Form chỉ cho chọn buổi chưa bắt đầu (backend trả 422 với buổi đã bắt đầu). Buổi đã bắt đầu không hiện trong danh sách chọn.',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: aTop, scroll: chips(['Tất cả', 'Chờ duyệt', 'Đã duyệt', 'Từ chối'], 0) + `<div class="sec">${list}</div>`, foot: foot(btn('Tạo đơn xin phép')) }) },
+      { label: 'Đơn con gửi', html: detail(true) },
+      { label: 'Đơn mình gửi', html: detail(false) },
+      { label: 'Chọn buổi', html: layout({ fixed: subTop('Tạo đơn xin phép'), scroll: `<div class="sec">${fld('Con', 'Nguyễn Minh Anh')}</div>` + sec('Chọn buổi', rows([
+        row({ lead: rdo(true), title: 'Buổi 9 · Python cơ bản', sub: 'Thứ Sáu 06/12, 18:00', cls: 'sel' }),
+        row({ lead: rdo(false), title: 'Buổi 4 · IELTS Foundation', sub: 'Thứ Bảy 07/12, 08:00' }),
+        row({ lead: rdo(false), title: 'Buổi 10 · Python cơ bản', sub: 'Thứ Hai 09/12, 18:00' }),
+      ])) + muted('Chỉ xin phép được cho buổi chưa bắt đầu.', 'padding:4px 18px') + `<div class="sec">${fld('Lý do', 'Ốm, sốt nhẹ', { ta: true })}</div>`, foot: foot(btn('Gửi đơn')) }) },
+    ],
+  });
+})();
 const GROUPS = [
   ['buy', 'Học viên: mua khoá và thanh toán', 'P0 · 8 màn · VietQR trong app'],
   ['code', 'Học viên: nộp bài code và cuộc thi', '9–11 P0, 12 P1 · một editor dùng chung'],
@@ -1648,6 +1718,7 @@ const GROUPS = [
   ['common', 'Chung mọi vai trò', '31 P0, 32 P1'],
   ['states', 'Trạng thái bổ sung (học viên)', 'S1–S7 trên màn đã có'],
   ['ai', 'Học viên: thẻ hành động AI', 'Mới 04/12 · chờ duyệt'],
+  ['sync2', 'Sync backend 04/12 (P0)', 'Chờ duyệt · nhắc lịch GV, đơn con tự gửi'],
 ];
 (function () {
   const host = document.getElementById('groups');
@@ -1684,5 +1755,3 @@ const GROUPS = [
   th.onclick = () => { const d = th.getAttribute('aria-pressed') !== 'true'; th.setAttribute('aria-pressed', d); root.classList.toggle('dk', d); root.dataset.theme = d ? 'dark' : 'light'; };
 })();
 </script>
-
-</html>
