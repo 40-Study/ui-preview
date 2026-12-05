@@ -2122,6 +2122,114 @@ const cpRow = (k, v) => `<div class="kv cp"><span>${k}</span><b>${v}</b><span cl
     ],
   });
 })();
+// ---- screens/96-medium.js
+// ===== Nhóm "Vừa": bản ghi live (PH), sửa điểm tổng kết (GV), gợi ý code (HV), trợ lý AI giáo viên =====
+(function () {
+  // ---------- 1. Phụ huynh xem bản ghi buổi live ----------
+  const lvRow = (title, sub, trail) => row({ lead: tm(sub.split('|')[0], sub.split('|')[1]), title, sub: sub.split('|')[2], trail });
+  const liveList = sec('Đã kết thúc', rows([
+    lvRow('Python · Buổi 8', '02/12|T2|Vòng lặp lồng · PY-12', `<span class="chip" style="margin-right:6px">${I('play', 'width:12px;height:12px')} Bản ghi</span>${chev}`),
+    lvRow('IELTS · Speaking', '30/11|T7|Part 2 · IE-03', `<span class="chip" style="margin-right:6px">${I('play', 'width:12px;height:12px')} Bản ghi</span>${chev}`),
+    lvRow('Python · Buổi 7', '27/11|T4|Hàm · PY-12', chev),
+  ]));
+  const detTop = subTop('Python · Buổi 8');
+  const detInfo = `<div class="sec">${kv('Lớp', 'Python cơ bản · PY-12')}${kv('Thời gian', 'Thứ Hai 02/12, 18:00–19:30')}${kv('Giảng viên', 'Trần Minh Khoa')}</div>`;
+  const recRows = (n) => sec('Bản ghi buổi học', rows(Array.from({ length: n }, (_, i) => row({ lead: bdg('play', 'g'), title: n > 1 ? `Phần ${i + 1}` : 'Bản ghi buổi học', sub: n > 1 ? ['18:00 · 42 phút', '18:45 · 38 phút'][i] : '18:00 · 1 giờ 24 phút', trail: chev }))));
+  const evalRow = sec('Đánh giá', rows([row({ lead: bdg('note'), title: 'Phiếu đánh giá buổi 8', sub: 'Tập trung tốt · thầy Khoa nhận xét', trail: chev })]));
+  const player = `<div style="background:#000;aspect-ratio:16/9;display:grid;place-items:center;color:#fff">${I('play', 'width:42px;height:42px')}</div><div style="padding:6px 14px;display:flex;gap:10px;align-items:center;font-size:12px;color:var(--mt)"><span>12:40</span><div style="flex:1;height:4px;border-radius:2px;background:var(--line,#e5e7eb)"><i style="display:block;width:16%;height:100%;background:var(--o);border-radius:2px"></i></div><span>1:24:10</span></div>`;
+  S({
+    grp: 'mid', id: 'md-rec', no: 'Vừa · 1', cssClass: 'par', cls: 'ParentLiveSessionDetail + trình phát (dùng lại LiveRecordingPlayerScreen)', vi: 'Phụ huynh xem bản ghi buổi live',
+    note: 'Danh sách buổi live của con (đã có) giữ nguyên; dòng có has_recording hiện chip "Bản ghi". Bấm dòng đã kết thúc → màn chi tiết buổi: thông tin buổi, mục "Bản ghi buổi học" (GET /livestream/:id/recordings; nhiều phần thì liệt kê Phần 1, 2…), mục "Đánh giá" mở phiếu như cũ. Bấm bản ghi → trình phát dùng chung với học viên (playback_url có hạn 1 giờ: hết hạn thì tải lại danh sách rồi phát tiếp). Bản ghi đang xử lý: dòng mờ "Đang xử lý, quay lại sau". 403 NOT_SESSION_MEMBER (con bị mời ra khỏi buổi hoặc không còn trong lớp): báo "Không xem được bản ghi buổi này". Chỉ xem, không vào phòng/chat.',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: subTop('Buổi live của Minh Anh'), scroll: liveList }) },
+      { label: 'Chi tiết', html: layout({ fixed: detTop, scroll: detInfo + recRows(1) + evalRow }) },
+      { label: 'Nhiều phần', html: layout({ fixed: detTop, scroll: detInfo + recRows(2) + evalRow }) },
+      { label: 'Đang xử lý', html: layout({ fixed: detTop, scroll: detInfo + sec('Bản ghi buổi học', rows([row({ lead: bdg('clock', 'n'), title: 'Bản ghi buổi học', sub: 'Đang xử lý, quay lại sau ít phút', cls: 'dim' })])) + evalRow }) },
+      { label: 'Phát', html: layout({ fixed: subTop('Bản ghi · Buổi 8'), scroll: player + detInfo }) },
+      { label: 'Không xem được', html: layout({ fixed: detTop, scroll: detInfo + `<div style="padding:0 18px">${note({ tone: 'r', icon: 'lock', title: 'Không xem được bản ghi', text: 'Minh Anh không còn trong buổi học này nên bản ghi không mở được.' })}</div>` }) },
+    ],
+  });
+
+  // ---------- 2. Giáo viên sửa điểm tổng kết ----------
+  const fgRow = (name, avg, letter, gpa, over = false) => row({ lead: av(name.split(' ').slice(-1)[0][0] + name.split(' ')[0][0]), title: name, sub: `TB <strong>${avg}</strong> · GPA ${gpa}${over ? ' · <span style="color:var(--o);font-weight:700">đã sửa tay</span>' : ''}`, trail: `<b style="font-size:16px;margin-right:6px">${letter}</b>${chev}` });
+  const fgList = `<div class="sec">${kv('Trạng thái', 'Đã tính, chưa chốt')}${kv('Cập nhật', '04/12 21:10')}</div>` + sec('Học viên (28)', rows([
+    fgRow('Nguyễn Minh Anh', '8,6', 'A', '3,7'),
+    fgRow('Trần Hải Long', '6,9', 'B+', '3,3', true),
+    fgRow('Lê Ngô An', '5,2', 'C', '2,0'),
+  ]));
+  const fgFoot = foot(btn('Tính lại', { v: 'sec' }) + btn('Chốt điểm'));
+  const fgSheet = (err = '', reset = false) => bsheet({
+    title: 'Trần Hải Long', sub: 'Điểm trung bình có trọng số: 6,9 (tự tính, không sửa được)',
+    body: `<div style="display:flex;gap:10px"><div style="flex:1;min-width:0">${fld('Điểm chữ', reset ? 'B' : 'B+', { hint: reset ? 'Theo điểm tự tính' : 'Đã sửa tay · tự tính là B' })}</div><div style="flex:1;min-width:0">${fld('GPA', reset ? '3,0' : '3,3', { hint: err ? `<span style="color:var(--err);font-weight:700">${err}</span>` : (reset ? 'Theo điểm tự tính' : 'Từ 0 đến 4') })}</div></div>` +
+      `${fld('Ghi chú', 'Cộng điểm dự án nhóm', { ta: true })}<div style="margin-top:4px">${btn('Dùng lại điểm tự tính', { v: 'sec', sm: true, icon: 'replay' })}</div>`,
+    act: btn('Huỷ', { v: 'sec' }) + btn('Lưu'),
+  });
+  S({
+    grp: 'mid', id: 'md-grade', no: 'Vừa · 2', cls: 'TeacherFinalGrades (thêm sửa điểm chữ/GPA)', vi: 'Giáo viên sửa điểm tổng kết',
+    note: 'Màn điểm tổng kết đã có (Sổ điểm → Tổng kết). Mỗi dòng: điểm TB, GPA, điểm chữ; dòng có letter_grade_overridden/gpa_overridden ghi "đã sửa tay". Bấm dòng → sheet sửa: điểm chữ (1–5 ký tự), GPA (0–4), ghi chú; PUT /classes/:classId/final-grades/:id chỉ gửi trường đã đổi. "Dùng lại điểm tự tính" gửi null cho trường đó (backend tính lại từ điểm TB). Tính lại và chốt điểm giữ điểm sửa tay. Đã chốt (GRADES_FINALIZED) thì sheet chỉ xem. Lỗi FINAL_GRADE_OVERRIDE_INVALID hiện dưới ô.',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: subTop('Điểm tổng kết · PY-12'), scroll: fgList, foot: fgFoot }) },
+      { label: 'Sửa', html: layout({ fixed: subTop('Điểm tổng kết · PY-12'), scroll: fgList, foot: fgFoot }) + fgSheet() },
+      { label: 'Lỗi GPA', html: layout({ fixed: subTop('Điểm tổng kết · PY-12'), scroll: fgList, foot: fgFoot }) + fgSheet('GPA phải từ 0 đến 4') },
+      { label: 'Dùng điểm tự tính', html: layout({ fixed: subTop('Điểm tổng kết · PY-12'), scroll: fgList, foot: fgFoot }) + fgSheet('', true) },
+      { label: 'Đã chốt', html: layout({ fixed: subTop('Điểm tổng kết · PY-12'), scroll: `<div class="sec">${kv('Trạng thái', 'Đã chốt 05/12')}</div>` + sec('Học viên (28)', rows([fgRow('Nguyễn Minh Anh', '8,6', 'A', '3,7'), fgRow('Trần Hải Long', '6,9', 'B+', '3,3', true)])) + muted('Điểm đã chốt, không sửa được nữa.', 'padding:0 18px') }) },
+    ],
+  });
+
+  // ---------- 3. Gợi ý code ----------
+  const code = ['def tong_chan(a):', '    s = 0', '    for x in a:', '        if x % 2 == 1:', '            s += x', '    return s', '', 'n = int(input())', 'print(tong_chan(list(map(int, input().split()))))'];
+  const edDark = `<div style="background:#121725;color:#cbd5e1;font:12px/1.7 ui-monospace,Menlo,monospace;padding:10px 12px;min-height:100%">${code.map((l, i) => `<div><span style="opacity:.35;display:inline-block;width:20px">${i + 1}</span>${l.replace(/ /g, '&nbsp;')}</div>`).join('')}</div>`;
+  const edTop = focusTop('<div style="flex:1;text-align:center;font:900 14px Nunito">Bài 3 · Tổng các số chẵn</div>', `<span class="ib">${I('bolt')}</span>`);
+  const edTabs = `<div class="tabs" style="position:static"><span>Đề bài</span><span class="on">Code</span></div>`;
+  const edFoot = foot(`${btn('Gợi ý', { v: 'sec', icon: 'bolt' })}${btn('Chạy thử', { v: 'sec' })}${btn('Nộp bài')}`);
+  const levels = (on) => `<div class="seg3" style="margin:4px 0 10px">${['Gợi ý nhẹ', 'Cụ thể hơn', 'Gần đáp án'].map((t, i) => `<span class="${i === on ? 'on' : ''}">${t}</span>`).join('')}</div>`;
+  const hintSheet = (lv, body, act) => bsheet({ title: 'Gợi ý', sub: 'Lần nộp gần nhất: <strong>Sai kết quả</strong> (test 2/3)', body: levels(lv) + body, act });
+  const hint1 = `<p style="margin:0;line-height:1.55">Xem lại điều kiện chọn số ở dòng 4. Đề bài hỏi tổng các số <strong>chẵn</strong>, còn điều kiện của bạn đang chọn nhóm số nào?</p>`;
+  const hint2 = `<p style="margin:0;line-height:1.55">Phép <code>x % 2</code> bằng 0 khi x chẵn. Điều kiện hiện tại so với 1 nên đang cộng các số lẻ. Đổi phép so sánh là đủ.</p>`;
+  S({
+    grp: 'mid', id: 'md-hint', no: 'Vừa · 3', cls: 'CodeEditorScreen (thêm nút Gợi ý + sheet)', vi: 'Gợi ý code bằng AI',
+    note: 'Nút "Gợi ý" ở đáy editor (bài tập lớp và bài code trong bài học; cuộc thi không có). Bấm → sheet: 3 mức (nhẹ / cụ thể hơn / gần đáp án), mặc định mức 1, lên mức cao hơn bằng nút "Gợi ý kỹ hơn". Gửi POST /ai/code-hint với code đang viết, ngôn ngữ, last_submission_id (nếu đã nộp), hint_level. Dòng phụ hiện loại lỗi từ error_category (lỗi cú pháp / lỗi chạy / quá thời gian / quá bộ nhớ / sai kết quả). Không tốn xu; giới hạn 10 lần/phút → "Bạn hỏi hơi nhanh, chờ một chút". AI bận (503) → "Trợ lý đang bận, thử lại sau". Gợi ý không chứa lời giải đầy đủ.',
+    variants: [
+      { label: 'Nút', html: layout({ fixed: edTop + edTabs, scroll: edDark, foot: edFoot }) },
+      { label: 'Đang nghĩ', html: layout({ fixed: edTop + edTabs, scroll: edDark, foot: edFoot }) + hintSheet(0, `<div class="pst2" style="justify-content:flex-start;padding:8px 0"><i class="spin"></i><span>Đang xem code của bạn…</span></div>`, btn('Đóng', { v: 'sec' })) },
+      { label: 'Gợi ý 1', html: layout({ fixed: edTop + edTabs, scroll: edDark, foot: edFoot }) + hintSheet(0, hint1, btn('Đóng', { v: 'sec' }) + btn('Gợi ý kỹ hơn')) },
+      { label: 'Gợi ý 2', html: layout({ fixed: edTop + edTabs, scroll: edDark, foot: edFoot }) + hintSheet(1, hint2, btn('Đóng', { v: 'sec' }) + btn('Gợi ý kỹ hơn')) },
+      { label: 'Hỏi nhanh quá', html: layout({ fixed: edTop + edTabs, scroll: edDark, foot: edFoot }) + hintSheet(0, note({ tone: 'o', icon: 'clock', title: 'Bạn hỏi hơi nhanh', text: 'Chờ khoảng một phút rồi hỏi tiếp nhé.' }), btn('Đóng', { v: 'sec' })) },
+    ],
+  });
+
+  // ---------- 4. Trợ lý AI giáo viên ----------
+  const tTop = subTop('Trợ lý', ['more']);
+  const acts = (list) => `<div class="acts2">${list.map(([ic, t, st2]) => `<div class="act ${st2 || ''}">${I(ic)}<span>${t}</span>${st2 === 'done' ? I('check') : I('chev')}</div>`).join('')}</div>`;
+  const aiMsg = (text, cards = '') => `<div class="aim">${av('AI', '', 'sm')}<div style="flex:1;min-width:0">${bub(text)}${cards}</div></div>`;
+  const ctx = (t) => `<div class="ctxc">${I('users')}<span>${t}</span>${I('close')}</div>`;
+  const composer = (c = '') => `<div class="foot" style="flex-direction:column;align-items:stretch;gap:8px">${c}<div style="display:flex;gap:10px;align-items:center"><div class="in ph2" style="flex:1;border:1.5px solid var(--o);border-radius:12px;padding:11px 12px;font-size:13px">Hỏi về lớp, lịch dạy, bài tập…</div>${sq('send')}</div></div>`;
+  const wrap = (inner) => `<div style="padding:10px 14px;display:flex;flex-direction:column;gap:10px">${day('Hôm nay')}${inner}</div>`;
+  const q = bub('Lớp PY-12 tuần này có ai đáng lo không? Có đơn xin nghỉ nào chờ duyệt?', true, '21:12');
+  const a = 'Lớp PY-12 có <strong>2</strong> học viên cần chú ý: <strong>Lê Ngô An</strong> vắng 3 buổi liên tiếp, <strong>Trần Hải Long</strong> chưa nộp 2 bài. Có <strong>1</strong> đơn xin nghỉ của An cho buổi 9 (06/12), lý do ốm.';
+  const cards = acts([['check', 'Duyệt đơn nghỉ của Lê Ngô An (buổi 9)'], ['chat', 'Nhắn Trần Hải Long nhắc nộp bài'], ['chat', 'Nhắn phụ huynh của Lê Ngô An'], ['users', 'Mở lớp PY-12']]);
+  const cardsDone = acts([['check', 'Đã duyệt đơn nghỉ của Lê Ngô An', 'done'], ['chat', 'Nhắn Trần Hải Long nhắc nộp bài'], ['chat', 'Nhắn phụ huynh của Lê Ngô An'], ['users', 'Mở lớp PY-12']]);
+  const q2 = bub('Thêm một buổi ôn tập thứ Bảy 9h cho PY-12, 90 phút.', true, '21:15');
+  const a2 = 'Thứ Bảy 07/12 lúc 9:00 lớp và bạn đều trống. Mình đề xuất tạo buổi ôn tập 90 phút.';
+  const cards2 = acts([['cal', 'Tạo buổi học PY-12: T7 07/12, 09:00–10:30'], ['cal', 'Thêm vào lịch cá nhân: Chuẩn bị đề ôn tập']]);
+  const empty = `<div style="padding:28px 18px 14px">${av('AI', '', '')}<h2 style="margin:12px 0 4px;font-size:20px">Trợ lý giảng dạy</h2>${muted('Xem lớp, lịch dạy, bài tập, đơn nghỉ và gợi ý việc cần làm. Trợ lý chỉ đề xuất, bạn bấm xác nhận mới thực hiện.', 'margin:0')}</div><div style="display:flex;flex-direction:column;gap:8px;padding:0 18px">${['Hôm nay tôi dạy những lớp nào?', 'Lớp nào có học viên đáng lo?', 'Còn đơn xin nghỉ nào chờ duyệt?', 'Bài nào sắp hết hạn mà nhiều em chưa nộp?'].map(t => `<div class="act">${I('chat')}<span>${t}</span>${I('chev')}</div>`).join('')}</div>`;
+  const confirmSheet = (title, sub, body, act) => bsheet({ title, sub, body, act });
+  const approveSheet = confirmSheet('Duyệt đơn xin nghỉ', 'Lê Ngô An · Buổi 9 Python cơ bản · Thứ Sáu 06/12', `${kv('Lý do', 'Em bị ốm')}${fld('Ghi chú (không bắt buộc)', '', { ph: true })}`, btn('Huỷ', { v: 'sec' }) + btn('Duyệt'));
+  const sessionSheet = confirmSheet('Tạo buổi học', 'Lớp PY-12 · Python cơ bản', `${fld('Ngày', 'Thứ Bảy 07/12')}<div style="display:flex;gap:10px"><div style="flex:1;min-width:0">${fld('Từ', '09:00')}</div><div style="flex:1;min-width:0">${fld('Đến', '10:30')}</div></div>${fld('Chủ đề', 'Ôn tập vòng lặp và hàm')}`, btn('Huỷ', { v: 'sec' }) + btn('Tạo buổi'));
+  const entry = layout({ fixed: subTop('PY-12 · Python cơ bản', ['bolt', 'more']), scroll: `<div class="sec">${kv('Học viên', '28')}${kv('Lịch', 'T2, T4, T6 · 18:00')}</div>` + sec('', rows([row({ lead: bdg('bolt', 'o'), title: 'Hỏi trợ lý về lớp này', sub: 'Học viên cần chú ý, đơn nghỉ, bài chưa nộp', trail: chev })])) });
+  S({
+    grp: 'mid', id: 'md-tai', no: 'Vừa · 4', cls: 'TeacherAiAssistantScreen (mới, dùng lại khung chat AI)', vi: 'Trợ lý AI giáo viên',
+    note: 'POST /ai/chat(/stream) với vai TEACHER. Mở từ nút trợ lý trên thanh đầu tab Hôm nay, hoặc từ chi tiết lớp (gửi page {kind: teacher_class, id} + chip "Lớp PY-12", bấm ✕ để hỏi chung). Thẻ hành động (backend chỉ đề xuất, mobile gọi API có sẵn sau khi giáo viên xác nhận trong sheet): message_student / message_parent (sheet sửa tin → tin nhắn), approve/reject_absence_request (sheet duyệt/từ chối có ghi chú, dùng API duyệt đơn đã có), extend_assignment_deadline (sheet chọn hạn mới), create/reschedule/cancel_class_session (sheet điền sẵn ngày giờ), start_class_now (sheet Dạy ngay đã có), create_leave_request (form xin nghỉ đã có), create_personal_event, open_class / open_grading / open_absence_requests / open_course / open_lesson (mở màn). Làm xong thẻ đổi "Đã …✓"; lỗi thì báo và giữ thẻ.',
+    variants: [
+      { label: 'Trống', html: layout({ fixed: tTop, scroll: empty, foot: composer() }) },
+      { label: 'Có thẻ', html: layout({ fixed: tTop, scroll: wrap(q + aiMsg(a, cards)), foot: composer(ctx('Lớp PY-12')) }) },
+      { label: 'Duyệt đơn', html: layout({ fixed: tTop, scroll: wrap(q + aiMsg(a, cards)), foot: composer(ctx('Lớp PY-12')) }) + approveSheet },
+      { label: 'Đã duyệt', html: layout({ fixed: tTop, scroll: wrap(q + aiMsg(a, cardsDone)), foot: composer(ctx('Lớp PY-12')), overlay: toast('Đã duyệt đơn nghỉ') }) },
+      { label: 'Tạo buổi', html: layout({ fixed: tTop, scroll: wrap(q2 + aiMsg(a2, cards2)), foot: composer(ctx('Lớp PY-12')) }) + sessionSheet },
+      { label: 'Lối vào lớp', html: entry },
+    ],
+  });
+})();
 const GROUPS = [
   ['buy', 'Học viên: mua khoá và thanh toán', 'P0 · 8 màn · VietQR trong app'],
   ['code', 'Học viên: nộp bài code và cuộc thi', '9–11 P0, 12 P1 · một editor dùng chung'],
@@ -2133,10 +2241,11 @@ const GROUPS = [
   ['ai', 'Học viên: thẻ hành động AI', 'Mới 04/12 · chờ duyệt'],
   ['sync2', 'Sync backend 04/12 (P0)', 'Đã duyệt, đã code'],
   ['absence', 'Học viên tự xin phép vắng (P4)', 'Đã duyệt, đã code'],
-  ['tp3', 'Giáo viên: việc bài tập, Dạy ngay (P3)', 'Đã duyệt, đang code'],
-  ['tp3b', 'Giáo viên: quản lý bài tập, duyệt nghỉ, theo dõi học viên (P3)', 'Đã duyệt, đang code'],
+  ['tp3', 'Giáo viên: việc bài tập, Dạy ngay (P3)', 'Đã duyệt, đã code'],
+  ['tp3b', 'Giáo viên: quản lý bài tập, duyệt nghỉ, theo dõi học viên (P3)', 'Đã duyệt, đã code'],
   ['pai', 'Phụ huynh: trợ lý AI', 'Đã duyệt 05/12, đã code (PR #185)'],
-  ['easy', 'Học viên: chuỗi ngày học, lịch sử làm quiz', 'Mới 05/12 · chờ duyệt · 2 màn'],
+  ['easy', 'Học viên: chuỗi ngày học, lịch sử làm quiz', 'Đã duyệt 05/12, đã code (PR #186)'],
+  ['mid', 'Nhóm vừa: bản ghi live, sửa điểm tổng kết, gợi ý code, trợ lý AI giáo viên', 'Mới 05/12 · chờ duyệt · 4 màn'],
 ];
 (function () {
   const host = document.getElementById('groups');
