@@ -2230,6 +2230,306 @@ const cpRow = (k, v) => `<div class="kv cp"><span>${k}</span><b>${v}</b><span cl
     ],
   });
 })();
+// ---- screens/97-student-small.js
+// ===== Nhóm 1 (học viên): xin gia hạn, quyền phụ huynh, lịch cá nhân, lịch sử nộp code bài học =====
+(function () {
+  const row2 = (a, b) => `<div style="display:flex;gap:10px">${a}${b}</div>`;
+  const half = (h) => `<div style="flex:1;min-width:0">${h}</div>`;
+
+  // ---------- 1. Xin gia hạn bài tập ----------
+  const aTop = subTop('Bài tập: Vòng lặp lồng');
+  const aInfo = (due, extra = '') => `<div class="sec">${kv('Lớp', 'Python cơ bản · PY-12')}${kv('Hạn nộp', due)}${kv('Trạng thái', 'Chưa nộp')}</div>${extra}`;
+  const aBody = sec('Đề bài', muted('In ra bảng cửu chương từ 2 đến 9 bằng hai vòng lặp lồng nhau. Mỗi bảng cách nhau một dòng trống.', 'margin:0'));
+  const aFoot = (ext = true) => foot((ext ? btn('Xin gia hạn', { v: 'sec' }) : '') + btn('Làm bài', { icon: 'code' }));
+  const extSheet = (err = '') => bsheet({
+    title: 'Xin gia hạn', sub: 'Hạn hiện tại: Thứ Năm 05/12, 23:59',
+    body: fld('Gia hạn đến', '07/12, 23:59', { hint: err ? `<span style="color:var(--r)">${err}</span>` : 'Tối đa 30 ngày sau hạn hiện tại' }) +
+      fld('Lý do', 'Em bị sốt hai hôm nay, có giấy của phụ huynh.', { ta: true }) +
+      muted('Giáo viên sẽ duyệt trong mục việc cần làm. Bạn được báo khi có kết quả.', 'margin:2px 0 0'),
+    act: btn('Huỷ', { v: 'sec' }) + btn('Gửi'),
+  });
+  const statusRow = (title, sub, tone, icon) => `<div style="padding:0 18px">${note({ tone, icon, title, text: sub })}</div>`;
+
+  S({
+    grp: 'g1', id: 'g1-ext', no: 'Nhóm 1 · 1', cls: 'StudentAssignmentDetailScreen (thêm xin gia hạn)', vi: 'Xin gia hạn bài tập',
+    note: 'Màn chi tiết bài tập đang có. Bài có hạn nộp, chưa nộp, lớp chưa lưu trữ → đáy thêm nút "Xin gia hạn". Sheet: ngày giờ mới (sau hạn hiện tại và sau bây giờ, tối đa 30 ngày sau hạn) + lý do (bắt buộc, ≤1000 ký tự) → POST /assignments/:id/extension-requests. Trạng thái đơn lấy từ GET /assignments/:id/extension-requests (học viên chỉ thấy đơn của mình): Chờ duyệt (ẩn nút, mỗi bài chỉ một đơn chờ), Đã duyệt (hạn nộp hiện hạn mới, đọc effective_end_time; danh sách bài tập cũng đổi theo), Từ chối (hiện ghi chú của giáo viên, được gửi lại). Lỗi: quá 30 ngày, thời gian không hợp lệ, đã có đơn chờ, bài không có hạn. Thông báo "assignment_extension_decided" mở màn này.',
+    variants: [
+      { label: 'Nút', html: layout({ fixed: aTop, scroll: aInfo('Thứ Năm 05/12, 23:59') + aBody, foot: aFoot() }) },
+      { label: 'Sheet', html: layout({ fixed: aTop, scroll: aInfo('Thứ Năm 05/12, 23:59') + aBody, foot: aFoot(), overlay: extSheet() }) },
+      { label: 'Quá dài', html: layout({ fixed: aTop, scroll: aInfo('Thứ Năm 05/12, 23:59') + aBody, foot: aFoot(), overlay: extSheet('Chỉ được gia hạn tối đa 30 ngày sau hạn hiện tại') }) },
+      { label: 'Chờ duyệt', html: layout({ fixed: aTop, scroll: aInfo('Thứ Năm 05/12, 23:59', statusRow('Đang chờ duyệt gia hạn', 'Xin đến 07/12, 23:59 · gửi lúc 04/12 21:30', 'o', 'clock')) + aBody, foot: aFoot(false) }) },
+      { label: 'Đã duyệt', html: layout({ fixed: aTop, scroll: aInfo('Thứ Bảy 07/12, 23:59 <span class="chip g" style="margin-left:6px">Đã gia hạn</span>', statusRow('Đã được gia hạn', 'Thầy Khoa duyệt đến 07/12, 23:59', 'g', 'check')) + aBody, foot: aFoot(false) }) },
+      { label: 'Từ chối', html: layout({ fixed: aTop, scroll: aInfo('Thứ Năm 05/12, 23:59', statusRow('Không được gia hạn', '"Bài ngắn, em cố nộp đúng hạn nhé." · thầy Khoa', 'r', 'info')) + aBody, foot: aFoot() }) },
+    ],
+  });
+
+  // ---------- 2. Quyền của phụ huynh ----------
+  const famTop = subTop('Liên kết phụ huynh');
+  const parentRow = (name, sub, trail = chev) => row({ lead: av(name.split(' ').slice(-1)[0][0]), title: name, sub, trail });
+  const famBody = sec('Phụ huynh đã liên kết', rows([
+    parentRow('Nguyễn Thu Hà', 'Phụ huynh · xem tiến độ, điểm, điểm danh'),
+    parentRow('Trần Văn Nam', 'Phụ huynh · xem tiến độ'),
+  ])) + `<div style="padding:4px 18px">${btn('Mời phụ huynh', { v: 'sec', icon: 'plus' })}</div>`;
+  const permRow = (title, sub, on, locked = false) => row({ title, sub, trail: `<span style="${locked ? 'opacity:.45' : ''}">${sw(on)}</span>` });
+  const permSheet = (minor = false, errLine = '') => bsheet({
+    title: 'Nguyễn Thu Hà', sub: 'Phụ huynh · liên kết từ 12/09/2026',
+    body: rows([
+      permRow('Xem tiến độ học', 'Bài đã học, chuỗi ngày học, thời gian học', true, minor),
+      permRow('Xem điểm', 'Điểm bài tập, quiz, điểm tổng kết', true, minor),
+      permRow('Xem điểm danh', 'Có mặt, vắng, đi muộn ở các buổi học', minor ? true : false, minor),
+    ]) + (minor ? `<div style="margin-top:8px">${note({ tone: 'n', icon: 'lock', title: 'Phụ huynh đang quản lý tài khoản', text: 'Bạn dưới 18 tuổi nên chỉ bật thêm được quyền, không tắt được.' })}</div>` : '') + errLine,
+    act: minor ? btn('Đóng', { v: 'sec' }) : btn('Huỷ liên kết', { v: 'dng' }) + btn('Lưu'),
+  });
+
+  S({
+    grp: 'g1', id: 'g1-perm', no: 'Nhóm 1 · 2', cls: 'FamilyLinkScreen (thêm sheet quyền)', vi: 'Chỉnh quyền phụ huynh',
+    note: 'Màn "Liên kết phụ huynh" đang có. Mỗi dòng phụ huynh có thêm dòng phụ tóm tắt quyền; bấm dòng mở sheet 3 công tắc: Xem tiến độ học, Xem điểm, Xem điểm danh (GET /family/parents trả can_view_progress / can_view_grades / can_view_attendance, mặc định bật). Lưu → PATCH /family/parents/:id/permissions chỉ gửi công tắc đã đổi; không đổi gì thì không gọi. managed_by_parent=true (học viên dưới 18 tuổi) → công tắc đang bật bị khoá, chỉ bật thêm được, và không có nút huỷ liên kết (như hiện tại). Server trả MINOR_PERMISSIONS_LOCKED thì báo và đặt lại công tắc. Nút "Huỷ liên kết" chuyển vào sheet này.',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: famTop, scroll: famBody }) },
+      { label: 'Sheet quyền', html: layout({ fixed: famTop, scroll: famBody, overlay: permSheet() }) },
+      { label: 'Dưới 18 tuổi', html: layout({ fixed: famTop, scroll: famBody, overlay: permSheet(true) }) },
+    ],
+  });
+
+  // ---------- 3. Lịch cá nhân: xem, thêm, sửa, xoá ----------
+  const schTop = tabTop('Lịch học', '', 'Thứ Năm, 5/12');
+  const evRow = (t1, t2, title, sub) => row({ lead: tm(t1, t2), title, sub, trail: `<span class="chip o" style="margin-right:4px">Lịch riêng</span>` });
+  const clsRow = (t1, t2, title, sub) => row({ lead: tm(t1, t2), title, sub, trail: chev });
+  const agenda = sec('Hôm nay', rows([
+    clsRow('18:00', '19:30', 'Python cơ bản · Buổi 9', 'Phòng online · thầy Khoa'),
+    evRow('20:00', '21:00', 'Ôn thi giữa kỳ', 'Thư viện tầng 3 · nhắc trước 30 phút'),
+  ])) + sec('Thứ Sáu 06/12', rows([
+    evRow('Cả ngày', '', 'Sinh nhật bạn Linh', ''),
+    clsRow('19:00', '20:30', 'IELTS · Speaking', 'IE-03 · cô Mai'),
+  ]));
+  const fab = `<div style="position:absolute;right:18px;bottom:86px;width:52px;height:52px;border-radius:16px;background:var(--p);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.18)">${I('plus')}</div>`;
+  const evDetail = bsheet({
+    title: 'Ôn thi giữa kỳ', sub: 'Lịch riêng · chỉ bạn thấy',
+    body: `<div class="sec" style="padding:0">${kv('Thời gian', 'Thứ Năm 05/12, 20:00–21:00')}${kv('Địa điểm', 'Thư viện tầng 3')}${kv('Nhắc trước', '30 phút')}</div>${muted('Mang đề cương chương 3–5.', 'margin:8px 0 0')}`,
+    act: btn('Xoá', { v: 'dng', icon: 'trash' }) + btn('Sửa', { icon: 'edit' }),
+  });
+  const evForm = (title, err = '') => bsheet({
+    title, sub: '',
+    body: fld('Tên', 'Ôn thi giữa kỳ') +
+      row2(half(fld('Ngày', '05/12/2026')), half(`<div class="fld"><label>Cả ngày</label><div style="padding:8px 0">${sw(false)}</div></div>`)) +
+      row2(half(fld('Bắt đầu', '20:00')), half(fld('Kết thúc', '21:00', { hint: err ? `<span style="color:var(--r)">${err}</span>` : '' }))) +
+      fld('Địa điểm', 'Thư viện tầng 3') + fld('Nhắc trước', '30 phút') + fld('Ghi chú', 'Mang đề cương chương 3–5.', { ta: true }),
+    act: btn('Huỷ', { v: 'sec' }) + btn('Lưu'),
+  });
+  const delConfirm = sheet({ icon: 'trash', tone: 'r', title: 'Xoá "Ôn thi giữa kỳ"?', text: 'Lịch riêng này sẽ bị xoá khỏi lịch của bạn.', actions: `<div style="display:flex;gap:10px">${btn('Huỷ', { v: 'sec', style: 'flex:1' })}${btn('Xoá', { v: 'dng', style: 'flex:1' })}</div>` });
+
+  S({
+    grp: 'g1', id: 'g1-event', no: 'Nhóm 1 · 3', cls: 'ScheduleScreen + TeacherScheduleScreen (thêm lịch riêng)', vi: 'Lịch cá nhân: xem, thêm, sửa, xoá',
+    note: 'Hiện mobile chưa hiện lịch riêng ở đâu (sự kiện tạo từ thẻ AI không xem lại được). Lịch học của học viên và lịch dạy của giáo viên trộn thêm lịch riêng (GET /me/events?start&end theo khoảng đang xem), dòng có nhãn "Lịch riêng". Nút + thêm lịch (POST /me/events): tên, ngày, cả ngày, giờ bắt đầu/kết thúc, địa điểm, nhắc trước (0 phút–7 ngày), ghi chú. Bấm dòng → sheet chi tiết với Sửa (PUT /me/events/:id, chỉ gửi trường đổi) và Xoá (DELETE, hỏi lại). Kết thúc trước bắt đầu báo ngay trên máy. Thông báo "event_reminder" mở lịch đúng ngày. Phụ huynh: lịch của phụ huynh đang là lịch của con, đợt này không trộn lịch riêng. Sửa lỗi kèm: StudentApiClient.getMyEvents đang gửi sai tên tham số (start_date/end_date).',
+    variants: [
+      { label: 'Lịch', html: layout({ fixed: schTop, scroll: agenda, navTab: 'schedule', overlay: fab }) },
+      { label: 'Chi tiết', html: layout({ fixed: schTop, scroll: agenda, navTab: 'schedule', overlay: evDetail }) },
+      { label: 'Sửa', html: layout({ fixed: schTop, scroll: agenda, navTab: 'schedule', overlay: evForm('Sửa lịch riêng') }) },
+      { label: 'Giờ sai', html: layout({ fixed: schTop, scroll: agenda, navTab: 'schedule', overlay: evForm('Thêm lịch riêng', 'Phải sau giờ bắt đầu') }) },
+      { label: 'Xoá', html: layout({ fixed: schTop, scroll: agenda, navTab: 'schedule', overlay: delConfirm }) },
+    ],
+  });
+
+  // ---------- 4. Lịch sử nộp bài code trong bài học ----------
+  const edTop = `${SB}<div class="ab"><span class="ib">${I('back')}</span><span class="t">Bài 9 · In bảng cửu chương</span><span class="ib" style="color:var(--p)">${I('clock')}</span><span class="ib">${I('more')}</span></div>`;
+  const code = `<pre style="margin:0;padding:14px 18px;background:#0f172a;color:#e2e8f0;font:12.5px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap">for i in range(2, 10):\n    for j in range(1, 11):\n        print(f"{i} x {j} = {i*j}")\n    print()</pre>`;
+  const hRow = (verdict, tone, pass, pct, when, lang = 'Python') => lrow(tone, { title: verdict, sub: `${when} · ${lang} · ${pass} test`, trail: `<b style="font-size:15px">${pct}</b>` });
+  const hTop = subTop('Lịch sử nộp bài');
+  const hList = muted('Bài 9 · In bảng cửu chương · đạt khi đúng từ 80% test', 'margin:0;padding:6px 18px 0') + sec('', rows([
+    hRow(st('Đúng', 'g'), 'g', '10/10', '100%', 'Hôm nay 20:41'),
+    hRow(st('Sai kết quả', 'r'), 'r', '7/10', '70%', 'Hôm nay 20:30'),
+    hRow(st('Lỗi biên dịch', 'r'), 'r', '0/10', '0%', 'Hôm nay 20:12'),
+    hRow(st('Quá thời gian', 'o'), 'o', '9/10', '90%', '03/12 21:05'),
+  ]));
+  const hDetail = `<div class="sec">${kv('Kết quả', 'Sai kết quả · 7/10 test (70%)')}${kv('Thời gian chạy', '48 ms · 12 MB')}${kv('Nộp lúc', 'Hôm nay 20:30 · Python')}</div>` + code + `<div style="padding:12px 18px">${btn('Mở lại code này trong editor', { v: 'sec', icon: 'code' })}</div>`;
+
+  S({
+    grp: 'g1', id: 'g1-hist', no: 'Nhóm 1 · 4', cls: 'CodeEditorScreen + SubmissionHistoryScreen (cho bài học)', vi: 'Lịch sử nộp bài code trong bài học',
+    note: 'Editor bài code trong bài học có thêm nút lịch sử ở thanh đầu (như bài tập lớp đang có). Màn lịch sử dùng chung, đọc GET /exercises/:id/my-submissions?page&page_size=20 (mới nhất trước). Mỗi dòng: kết quả (verdict), số test đúng / tổng, % (= đúng/tổng; đạt khi ≥ ngưỡng của bài), giờ nộp, ngôn ngữ. Bấm dòng → chi tiết lượt nộp: thời gian chạy, bộ nhớ, lỗi (nếu có), code chỉ đọc, nút "Mở lại code này trong editor". Cuộn cuối tải trang kế. Trống: "Chưa nộp lần nào".',
+    variants: [
+      { label: 'Editor', html: layout({ fixed: edTop, scroll: code, foot: foot(btn('Chạy thử', { v: 'sec' }) + btn('Nộp bài')) }) },
+      { label: 'Danh sách', html: layout({ fixed: hTop, scroll: hList }) },
+      { label: 'Chi tiết', html: layout({ fixed: subTop('Lượt nộp 20:30'), scroll: hDetail }) },
+      { label: 'Trống', html: layout({ fixed: hTop, scroll: empty({ icon: 'code', title: 'Chưa nộp lần nào', text: 'Các lần nộp bài này sẽ hiện ở đây.' }) }) },
+    ],
+  });
+})();
+// ---- screens/98-teacher-manage.js
+// ===== Nhóm 2 (giáo viên): quiz, bài code, test case, sửa buổi live, người dạy thay, vai trò GV phụ =====
+(function () {
+  const menu = (title, items) => bsheet({ title, body: rows(items.map(([icon, t, s, tone]) => row({ lead: bdg(icon, tone || ''), title: tone === 'r' ? `<span style="color:var(--r)">${t}</span>` : t, sub: s || '' }))) });
+  const confirm = (icon, title, text, ok, tone = 'r') => sheet({ icon, tone, title, text, actions: `<div style="display:flex;gap:10px">${btn('Huỷ', { v: 'sec', style: 'flex:1' })}${btn(ok, { v: tone === 'r' ? 'dng' : '', style: 'flex:1' })}</div>` });
+  const half = (h) => `<div style="flex:1;min-width:0">${h}</div>`;
+  const pair = (a, b) => `<div style="display:flex;gap:10px">${half(a)}${half(b)}</div>`;
+  const errLine = (t) => `<div style="margin-top:8px">${note({ tone: 'r', icon: 'info', text: t })}</div>`;
+
+  // ---------- 1. Quiz: nhân bản / xoá ----------
+  const qTop = subTop('Quiz vòng lặp', ['more']);
+  const qBody = `<div class="sec">${kv('Thời gian', '15 phút')}${kv('Điểm đạt', '70%')}${kv('Số lần làm', 'Không giới hạn')}${kv('Lượt đã làm', '42')}</div>` +
+    sec('Câu hỏi (8)', rows([
+      row({ lead: bdg('check'), title: 'Câu 1 · Vòng for chạy mấy lần?', sub: 'Một đáp án', trail: chev }),
+      row({ lead: bdg('check'), title: 'Câu 2 · range(2, 10, 2) gồm?', sub: 'Nhiều đáp án', trail: chev }),
+    ]));
+  S({
+    grp: 'g2', id: 'g2-quiz', no: 'Nhóm 2 · 1', cls: 'TeacherQuizEditorScreen (menu ⋮)', vi: 'Nhân bản / xoá quiz',
+    note: 'Màn soạn quiz đang có, thanh đầu thêm ⋮ (khi quiz đã lưu): "Nhân bản" (POST /quizzes/:id/duplicate → mở bản sao, tên thêm "(Copy)") và "Xoá quiz" (DELETE /quizzes/:id, hỏi lại; quiz bị gỡ khỏi bài học). Backend không chặn quiz đã có lượt làm → hộp xác nhận ghi rõ số lượt sẽ mất. Lỗi: khoá học đang chờ duyệt (COURSE_PENDING_REVIEW), quiz thuộc cuộc thi đang mở (CONTEST_QUIZ_LOCKED / QUIZ_LOCKED_BY_CONTEST), không có quyền.',
+    variants: [
+      { label: 'Menu', html: layout({ fixed: qTop, scroll: qBody, overlay: menu('Quiz vòng lặp', [['copy', 'Nhân bản', 'Tạo bản sao để sửa riêng'], ['trash', 'Xoá quiz', 'Gỡ khỏi bài học, mất 42 lượt làm', 'r']]) }) },
+      { label: 'Xác nhận xoá', html: layout({ fixed: qTop, scroll: qBody, overlay: confirm('trash', 'Xoá "Quiz vòng lặp"?', 'Quiz sẽ bị gỡ khỏi Bài 9 và 42 lượt làm của học viên không xem lại được nữa.', 'Xoá') }) },
+      { label: 'Bị khoá', html: layout({ fixed: qTop, scroll: qBody + `<div style="padding:0 18px">${note({ tone: 'o', icon: 'lock', title: 'Không xoá được', text: 'Khoá học đang chờ duyệt. Rút yêu cầu duyệt trên web rồi thử lại.' })}</div>` }) },
+    ],
+  });
+
+  // ---------- 2. Bài code: sửa test case, xem bài nộp, xoá bài ----------
+  const exTop = subTop('Bài code: Bảng cửu chương', ['more']);
+  const exTabs = (on) => tabs(['Đề bài', 'Test case', 'Cài đặt', 'Bài nộp'], on);
+  const tcRow = (n, inp, out, hidden) => row({ lead: bdg('code', hidden ? 'n' : ''), title: `Test ${n}${hidden ? ' · ẩn' : ''}`, sub: `Vào: ${inp} · Ra: ${out}`, trail: `<span class="ib">${I('edit')}</span>` });
+  const tcList = exTabs(1) + sec('', rows([tcRow(1, '2', '2 x 1 = 2 …', false), tcRow(2, '9', '9 x 1 = 9 …', false), tcRow(3, '5', '5 x 1 = 5 …', true)])) + `<div style="padding:4px 18px">${btn('Thêm test case', { v: 'sec', icon: 'plus' })}</div>`;
+  const tcSheet = bsheet({
+    title: 'Sửa test 2', sub: '',
+    body: fld('Đầu vào', '9', { ta: true }) + fld('Kết quả mong đợi', '9 x 1 = 9<br>9 x 2 = 18<br>…', { ta: true }) + row({ title: 'Ẩn với học viên', sub: 'Học viên chỉ thấy đúng / sai', trail: sw(false) }),
+    act: btn('Huỷ', { v: 'sec' }) + btn('Lưu'),
+  });
+  const subRow = (name, verdict, tone, pass, when) => lrow(tone, { lead: av(name.split(' ').slice(-1)[0][0]), title: name, sub: `${when} · Python · ${pass} test`, trail: verdict });
+  const subList = exTabs(3) + muted('124 lượt nộp · mới nhất trước', 'margin:0;padding:8px 18px 0') + sec('', rows([
+    subRow('Nguyễn Minh Anh', st('Đúng', 'g'), 'g', '10/10', 'Hôm nay 20:41'),
+    subRow('Trần Hải Long', st('Sai kết quả', 'r'), 'r', '7/10', 'Hôm nay 20:30'),
+    subRow('Lê Ngô An', st('Quá thời gian', 'o'), 'o', '9/10', 'Hôm nay 19:58'),
+  ]));
+  const subDetail = `<div class="sec">${kv('Học viên', 'Trần Hải Long')}${kv('Kết quả', 'Sai kết quả · 7/10 test')}${kv('Chạy', '48 ms · 12 MB')}${kv('Nộp lúc', 'Hôm nay 20:30')}</div><pre style="margin:0;padding:14px 18px;background:#0f172a;color:#e2e8f0;font:12.5px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap">for i in range(2, 9):\n    for j in range(1, 11):\n        print(i, "x", j, "=", i*j)</pre>`;
+  S({
+    grp: 'g2', id: 'g2-ex', no: 'Nhóm 2 · 2', cls: 'TeacherExerciseEditorScreen (sửa test, tab Bài nộp, xoá bài)', vi: 'Bài code: sửa test case, xem bài nộp, xoá bài',
+    note: 'Màn soạn bài code đang có (3 tab). Tab Test case: mỗi dòng thêm nút sửa → sheet sửa đầu vào, kết quả mong đợi, ẩn/hiện (PUT /exercises/:id/testcases/:testCaseId, chỉ gửi trường đổi; dùng lại form thêm test). Thêm tab "Bài nộp": GET /exercises/:id/submissions (mọi học viên, 20/trang, cuộn tải thêm); bấm dòng → chi tiết lượt nộp với code chỉ đọc. ⋮ trên thanh đầu: "Xoá bài code" (DELETE /exercises/:id, hỏi lại; backend xoá mềm, không chặn khi đã có bài nộp và bài học đang dùng). Bài tập lớp (TeacherAssignmentRecords, mục Test case) cũng thêm sửa test như trên (PUT /assignments/:id/testcases/:tcId; báo trước "Sửa test sẽ chấm lại các bài đã nộp"; lớp lưu trữ thì ẩn nút).',
+    variants: [
+      { label: 'Test case', html: layout({ fixed: exTop, scroll: tcList }) },
+      { label: 'Sửa test', html: layout({ fixed: exTop, scroll: tcList, overlay: tcSheet }) },
+      { label: 'Bài nộp', html: layout({ fixed: exTop, scroll: subList }) },
+      { label: 'Chi tiết nộp', html: layout({ fixed: subTop('Lượt nộp · Trần Hải Long'), scroll: subDetail }) },
+      { label: 'Xoá bài', html: layout({ fixed: exTop, scroll: tcList, overlay: confirm('trash', 'Xoá "Bảng cửu chương"?', 'Bài code bị gỡ khỏi các bài học đang dùng. 124 lượt nộp vẫn được giữ trên hệ thống.', 'Xoá') }) },
+    ],
+  });
+
+  // ---------- 3. Sửa buổi live ----------
+  const lvTop = subTop('Python · Buổi 10');
+  const lvBody = `<div class="sec">${kv('Lớp', 'Python cơ bản · PY-12')}${kv('Thời gian', 'Thứ Hai 09/12, 18:00–19:30')}${kv('Trạng thái', 'Đã lên lịch')}${kv('Địa điểm', 'Phòng online')}</div>` + sec('Mô tả', muted('Ôn tập vòng lặp và làm bài kiểm tra ngắn.', 'margin:0'));
+  const lvFoot = foot(btn('Sửa', { v: 'sec', icon: 'edit' }) + btn('Bắt đầu', { icon: 'video' }));
+  const lvForm = (err = '', lockTime = false) => bsheet({
+    title: 'Sửa buổi live', sub: lockTime ? 'Buổi đã kết thúc: chỉ sửa được tên và mô tả' : '',
+    body: fld('Tên buổi', 'Python · Buổi 10') +
+      (lockTime ? '' : fld('Ngày', 'Thứ Hai 09/12/2026') + pair(fld('Bắt đầu', '18:00'), fld('Kết thúc', '19:30', { hint: err ? `<span style="color:var(--r)">${err}</span>` : '' })) + fld('Địa điểm', 'Phòng online')) +
+      fld('Mô tả', 'Ôn tập vòng lặp và làm bài kiểm tra ngắn.', { ta: true }),
+    act: btn('Huỷ', { v: 'sec' }) + btn('Lưu'),
+  });
+  S({
+    grp: 'g2', id: 'g2-live', no: 'Nhóm 2 · 3', cls: 'TeacherLiveSessionScreen + form (chế độ sửa)', vi: 'Sửa buổi live',
+    note: 'Chi tiết buổi live đang có thêm nút "Sửa" (host, quản lý lớp, admin; giáo viên dạy thay không có). Dùng lại form tạo buổi ở chế độ sửa → PUT /livestream/:id, chỉ gửi trường đổi. Buổi "Đã lên lịch": sửa tên, ngày giờ, địa điểm, mô tả (giờ mới không ở quá khứ, kết thúc sau bắt đầu, kiểm ngay trên máy). Buổi đang diễn ra hoặc đã kết thúc: chỉ sửa tên và mô tả. Lỗi: LIVESTREAM_STATE_CONFLICT (buổi vừa bắt đầu), CLASS_ARCHIVED, không có quyền. Đổi giờ thì học viên được nhắc lại theo giờ mới (backend tự làm).',
+    variants: [
+      { label: 'Chi tiết', html: layout({ fixed: lvTop, scroll: lvBody, foot: lvFoot }) },
+      { label: 'Sửa', html: layout({ fixed: lvTop, scroll: lvBody, foot: lvFoot, overlay: lvForm() }) },
+      { label: 'Giờ sai', html: layout({ fixed: lvTop, scroll: lvBody, foot: lvFoot, overlay: lvForm('Phải sau giờ bắt đầu') }) },
+      { label: 'Đã kết thúc', html: layout({ fixed: subTop('Python · Buổi 9'), scroll: lvBody.replace('Đã lên lịch', 'Đã kết thúc'), foot: foot(btn('Sửa tên, mô tả', { v: 'sec', icon: 'edit' })), overlay: lvForm('', true) }) },
+    ],
+  });
+
+  // ---------- 4. Chọn người dạy thay ----------
+  const lrTop = subTop('Đơn nghỉ · Trần Minh Khoa');
+  const lrInfo = `<div class="sec">${kv('Buổi', 'Python · Buổi 10 · 09/12, 18:00')}${kv('Lý do', 'Đi công tác Đà Nẵng')}${kv('Đề xuất dạy thay', 'Phạm Thu Trang')}</div>`;
+  const cand = (name, sub, on, busy = false) => row({ lead: av(name.split(' ').slice(-1)[0][0]), title: name, sub: busy ? '<span style="color:var(--o);font-weight:700">Bận giờ này</span>' : sub, trail: `<span class="rd ${on ? 'on' : ''}" style="width:20px;height:20px;border-radius:50%;border:2px solid ${on ? 'var(--p)' : 'var(--line,#cbd5e1)'};box-shadow:inset 0 0 0 4px ${on ? '#fff' : 'transparent'};background:${on ? 'var(--p)' : 'transparent'};${busy ? 'opacity:.4' : ''}"></span>`, cls: busy ? 'dim' : '' });
+  const candList = (q = '') => sec('Người dạy thay', searchBox(q || 'Tìm giáo viên', !!q) + rows(q ? [cand('Phạm Thu Hà', 'Giáo viên tổ chức', true)] : [
+    cand('Phạm Thu Trang', 'Giáo viên đề xuất', true),
+    cand('Lê Quốc Bảo', 'Dạy cùng khoá Python', false),
+    cand('Đỗ Mai Linh', '', false, true),
+  ]));
+  const lrFoot = foot(btn('Từ chối', { v: 'sec' }) + btn('Duyệt'));
+  S({
+    grp: 'g2', id: 'g2-sub', no: 'Nhóm 2 · 4', cls: 'TeacherLeaveReviewDetailScreen (danh sách người dạy thay)', vi: 'Chọn người dạy thay khi duyệt đơn nghỉ',
+    note: 'Màn duyệt đơn nghỉ đang có. Danh sách người dạy thay đổi sang GET /leave-requests/:id/substitute-candidates (tối đa 20, đã loại người xin nghỉ; lớp tổ chức là giáo viên đang hoạt động của tổ chức). Có ô tìm (keyword, gõ xong 400 ms mới gọi). Người "busy" hiện "Bận giờ này" và không chọn được. Mặc định chọn người giáo viên đã đề xuất. Duyệt gửi substitute_teacher_id như hiện tại. Lớp cá nhân mà người duyệt không phải chủ lớp (403) → dùng danh sách giáo viên của lớp như cũ. Lỗi ERR_SUBSTITUTE_BUSY / ERR_SESSION_HAS_SUBSTITUTE đã có câu.',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: lrTop, scroll: lrInfo + candList(), foot: lrFoot }) },
+      { label: 'Tìm', html: layout({ fixed: lrTop, scroll: lrInfo + candList('Thu Hà'), foot: lrFoot }) },
+    ],
+  });
+
+  // ---------- 5. Vai trò giáo viên trong lớp ----------
+  const ctTop = subTop('Lớp PY-12 · Giáo viên');
+  const tRow = (name, role, more = true) => row({ lead: av(name.split(' ').slice(-1)[0][0]), title: name, sub: role, trail: more ? `<span class="ib">${I('more')}</span>` : '' });
+  const ctBody = sec('Giáo viên (3)', rows([
+    tRow('Trần Minh Khoa', 'Giáo viên chính', false),
+    tRow('Phạm Thu Trang', 'Trợ giảng'),
+    tRow('Lê Quốc Bảo', 'Trợ giảng'),
+  ]));
+  S({
+    grp: 'g2', id: 'g2-role', no: 'Nhóm 2 · 5', cls: 'TeacherClassOverview (menu ⋮ của giáo viên)', vi: 'Đổi vai trò giáo viên trong lớp',
+    note: 'Danh sách giáo viên của lớp đang có. Nút ⋮ cạnh trợ giảng (hiện chỉ có "Gỡ khỏi lớp") thành menu: "Đặt làm giáo viên chính" (PUT /classes/:id/teachers/:teacherId {role: primary}; giáo viên chính cũ thành trợ giảng, hỏi lại trước) và "Gỡ khỏi lớp". Chỉ hiện "Đặt làm giáo viên chính" ở lớp của tổ chức; lớp cá nhân không đổi vai trò được. Lỗi PRIMARY_TEACHER_FORBIDDEN (chỉ quản trị tổ chức mới đổi giáo viên chính) → báo rõ.',
+    variants: [
+      { label: 'Danh sách', html: layout({ fixed: ctTop, scroll: ctBody }) },
+      { label: 'Menu', html: layout({ fixed: ctTop, scroll: ctBody, overlay: menu('Phạm Thu Trang', [['star', 'Đặt làm giáo viên chính', 'Thầy Khoa sẽ thành trợ giảng'], ['logout', 'Gỡ khỏi lớp', '', 'r']]) }) },
+      { label: 'Xác nhận', html: layout({ fixed: ctTop, scroll: ctBody, overlay: confirm('star', 'Đặt cô Trang làm giáo viên chính?', 'Thầy Trần Minh Khoa sẽ chuyển thành trợ giảng của lớp PY-12.', 'Đồng ý', 'n') }) },
+      { label: 'Không có quyền', html: layout({ fixed: ctTop, scroll: ctBody + `<div style="padding:0 18px">${note({ tone: 'r', icon: 'lock', text: 'Chỉ quản trị tổ chức mới đổi được giáo viên chính.' })}</div>` }) },
+    ],
+  });
+})();
+// ---- screens/99-live-ai.js
+// ===== Nhóm 4: hỏi đáp AI trong buổi live (study-assist), học viên + giáo viên chủ phòng =====
+(function () {
+  const stage = `<div style="background:#0b1220;aspect-ratio:16/9;display:grid;place-items:center;color:#94a3b8;position:relative"><span style="position:absolute;left:10px;top:10px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px">LIVE</span>${I('video', 'width:36px;height:36px')}<span style="position:absolute;left:10px;bottom:8px;color:#e2e8f0;font-size:12px">Thầy Khoa đang giảng</span></div>`;
+  const roomTabs = (list, on) => tabs(list, on);
+  const pill = (txt, tone = 'g') => `<div style="padding:10px 18px 0"><span class="chip ${tone}">${txt}</span></div>`;
+  const composer = (txt = 'Hỏi về bài giảng…', ph = true) => `<div style="display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line,#e5e7eb)"><div class="in ${ph ? 'ph2' : ''}" style="flex:1;border:1px solid var(--line,#e5e7eb);border-radius:20px;padding:9px 14px;font-size:14px">${txt}</div><span class="sq" style="background:var(--p);color:#fff;border:0">${I('send')}</span></div>`;
+  const sugg = (list) => `<div style="display:flex;flex-wrap:wrap;gap:8px;padding:6px 18px">${list.map((t) => `<span class="chip">${t}</span>`).join('')}</div>`;
+
+  // ---------- Học viên ----------
+  const stTabs = roomTabs(['Chat', 'Hỏi AI', 'Thành viên', 'Tài liệu'], 1);
+  const stTop = subTop('Python · Buổi 10');
+  const emptyBody = pill('18 đoạn lời giảng · đến 24:10 · có học liệu') +
+    sec('Buổi này đang nói về', `<ul style="margin:0;padding-left:18px;line-height:1.7;font-size:14px"><li>Vòng lặp lồng nhau và cách đếm số lần chạy</li><li>Dùng break và continue trong vòng lặp lồng</li><li>Ví dụ in bảng cửu chương</li></ul>`) +
+    sec('Gợi ý câu hỏi', sugg(['Giải thích lại break trong vòng lặp lồng', 'Tóm tắt 10 phút vừa rồi', 'Cho em một ví dụ khác']));
+  const chatBody = pill('18 đoạn lời giảng · đến 24:10 · có học liệu') + `<div style="padding:8px 14px;display:flex;flex-direction:column;gap:8px">` +
+    bub('break thoát vòng nào khi có hai vòng lặp ạ?', true, '18:24') +
+    bub('<b>break</b> chỉ thoát <b>vòng lặp trong cùng</b> chứa nó. Vòng ngoài vẫn chạy tiếp lần sau. Thầy Khoa có nói ở <span class="chip" style="font-size:11px;padding:0 6px">[21:35]</span>: muốn thoát cả hai vòng thì đặt cờ rồi kiểm tra ở vòng ngoài.', false, '18:24') + `</div>`;
+  const thinking = pill('18 đoạn lời giảng · đến 24:10') + `<div style="padding:8px 14px;display:flex;flex-direction:column;gap:8px">${bub('Tóm tắt 10 phút vừa rồi', true, '18:30')}<div class="mt" style="font-size:13px;display:flex;gap:8px;align-items:center">${I('ai', 'width:16px;height:16px')} Đang đọc nội dung bài giảng live…</div></div>`;
+  const waitBody = pill('Chờ giáo viên bật chép lời…', 'o') + `<div style="padding:8px 14px">${bub('Thầy vừa nói gì về continue?', true, '18:05')}${bub('Giáo viên chưa bật chép lời AI cho buổi này nên mình chưa biết nội dung bài giảng. Bạn có thể hỏi trong tab Chat để thầy trả lời trực tiếp.', false, '18:05')}</div>`;
+  const stPage = (body, comp = composer()) => layout({ fixed: stTop + stage + stTabs, scroll: body, foot: comp });
+
+  S({
+    grp: 'g4', id: 'g4-st', no: 'Nhóm 4 · 1', cls: 'StudentLiveRoomScreen (tab "Hỏi AI" mới)', vi: 'Học viên hỏi AI trong buổi live',
+    note: 'Phòng live của học viên thêm tab "Hỏi AI" (dọc: tab thứ 2; ngang: trong khung bên). Đầu tab là dòng trạng thái lấy từ POST /study-assist/status {session_id} (gọi khi mở tab và mỗi 15 giây khi tab đang mở): "Bám sát N đoạn lời giảng (đến mm:ss)" + "có học liệu", hoặc "Chờ giáo viên bật chép lời…". Trống: tối đa 4 ý tóm tắt (pool.summary) + 3 gợi ý câu hỏi. Hỏi → POST /study-assist/ask/stream (SSE như chat AI): hiện bước đang xử lý, trả lời markdown, mốc [mm:ss] hiện dạng chip. Có dừng, thử lại, cuộc trò chuyện mới; câu hỏi ≤2000 ký tự. Lịch sử giữ trong phiên mở phòng. Lỗi: hỏi quá nhanh (15/phút), AI bận (503). Không tốn xu. Không làm quiz bật lên giữa giờ và không theo dõi màn hình.',
+    variants: [
+      { label: 'Trống', html: stPage(emptyBody) },
+      { label: 'Trả lời', html: stPage(chatBody) },
+      { label: 'Đang nghĩ', html: stPage(thinking, composer('Tóm tắt 10 phút vừa rồi', false).replace(I('send'), I('stop'))) },
+      { label: 'Chưa chép lời', html: stPage(waitBody) },
+    ],
+  });
+
+  // ---------- Giáo viên chủ phòng ----------
+  const tTop = subTop('Python · Buổi 10 · Đang dạy');
+  const tTabs = roomTabs(['Chat', 'Thành viên', 'AI'], 2);
+  const ctxBlock = (seg = 0, mat = true) => sec('Nội dung AI đang dùng', `<div class="sec" style="padding:0">${kv('Lời giảng', seg ? `${seg} đoạn (đến 24:10)` : 'Chưa có (chép lời bằng mic chỉ có trên web)')}${kv('Học liệu', mat ? 'Chuong5-vong-lap.pdf · 4.200 ký tự' : 'Chưa có')}</div>`);
+  const matBlock = sec('Học liệu', rows([
+    row({ lead: bdg('file'), title: 'Chuong5-vong-lap.pdf', sub: 'Đã đưa cho AI · 4.200 ký tự', trail: `<span class="ib">${I('close')}</span>` }),
+  ]) + `<div style="display:flex;gap:10px;padding-top:8px">${btn('Tải tệp lên', { v: 'sec', icon: 'upload', sm: true })}${btn('Dán nội dung', { v: 'sec', icon: 'note', sm: true })}</div>` + muted('PDF có chữ, DOCX, PPTX, TXT, MD · tối đa 3 MB', 'margin:6px 0 0'));
+  const poolBlock = (ready) => sec('Bộ câu hỏi ôn tập', ready
+    ? `<ul style="margin:0 0 8px;padding-left:18px;line-height:1.7;font-size:14px"><li>Vòng lặp lồng và số lần chạy</li><li>break / continue trong vòng lồng</li></ul>${muted('3 câu · tạo lúc 18:21 · học viên thấy tóm tắt này trong tab Hỏi AI', 'margin:0 0 8px')}${btn('Tạo lại', { v: 'sec', icon: 'replay', sm: true })}`
+    : `${muted('AI đọc lời giảng và học liệu để tóm tắt ý chính và soạn câu hỏi.', 'margin:0 0 8px')}${btn('Chuẩn bị câu hỏi', { icon: 'ai', sm: true })}`);
+  const webNote = `<div style="padding:0 18px 16px">${note({ tone: 'n', icon: 'info', title: 'Chỉ có trên web', text: 'Chép lời bằng mic, chuẩn bị câu hỏi ôn tập và xem kết quả quiz.' })}</div>`;
+  const reportRow = (name, a, c, pct) => row({ lead: av(name.split(' ').slice(-1)[0][0]), title: name, sub: `Trả lời ${a} · đúng ${c}`, trail: `<b>${pct}</b>` });
+  const report = sec('Kết quả học viên', rows([reportRow('Nguyễn Minh Anh', 3, 3, '100%'), reportRow('Trần Hải Long', 3, 1, '33%'), reportRow('Lê Ngô An', 0, 0, '—')]));
+  const pasteSheet = bsheet({ title: 'Dán nội dung cho AI', sub: 'Dàn ý, ghi chú bài giảng, đề bài…', body: fld('Nội dung', 'Vòng lặp lồng: vòng ngoài chạy n lần, mỗi lần vòng trong chạy m lần → tổng n×m lần…', { ta: true, hint: '1.240 / 12.000 ký tự' }), act: btn('Huỷ', { v: 'sec' }) + btn('Đưa cho AI') });
+  const tPage = (body, overlay = '') => layout({ fixed: tTop + stage + tTabs, scroll: body, overlay });
+
+  S({
+    grp: 'g4', id: 'g4-tc', no: 'Nhóm 4 · 2', cls: 'TeacherLiveRoomScreen (tab "AI" cho chủ phòng)', vi: 'Giáo viên đưa học liệu cho AI trong buổi live',
+    note: 'Chỉ giáo viên chủ phòng (host) thấy tab "AI" trong phòng live. Mục "Nội dung AI đang dùng" từ POST /study-assist/status (số đoạn lời giảng, có học liệu chưa). Học liệu: "Tải tệp lên" (POST /study-assist/document, multipart; PDF có chữ, DOCX, PPTX, TXT, MD ≤3 MB → lấy chữ) hoặc "Dán nội dung", rồi POST /study-assist/context {materials ≤12.000 ký tự} để AI trả lời học viên bám theo. Không làm trên mobile: chép lời bằng mic, "Chuẩn bị câu hỏi" (backend bắt buộc có lời giảng đã chép), xem kết quả quiz; ghi rõ "chỉ có trên web". Lỗi: STUDY_HOST_ONLY, quá nhanh, AI bận, tệp không đọc được chữ, quá 12.000 ký tự.',
+    variants: [
+      { label: 'Mới mở', html: tPage(ctxBlock(0, false) + sec('Học liệu', `${muted('Chưa có học liệu. Thêm dàn ý hoặc tài liệu để AI trả lời học viên sát bài hơn.', 'margin:0 0 8px')}<div style="display:flex;gap:10px">${btn('Tải tệp lên', { v: 'sec', icon: 'upload', sm: true })}${btn('Dán nội dung', { v: 'sec', icon: 'note', sm: true })}</div>`) + webNote) },
+      { label: 'Có học liệu', html: tPage(ctxBlock(0, true) + matBlock + webNote) },
+      { label: 'Dán nội dung', html: tPage(ctxBlock(0, false) + matBlock, pasteSheet) },
+      { label: 'Có lời giảng (web)', html: tPage(ctxBlock(18, true) + matBlock + webNote) },
+      { label: 'Tệp lỗi', html: tPage(ctxBlock(0, false) + matBlock + `<div style="padding:0 18px">${note({ tone: 'r', icon: 'info', title: 'Không đọc được chữ trong tệp', text: 'Bai-giang-scan.pdf là ảnh chụp. Dùng PDF có chữ, DOCX hoặc dán nội dung.' })}</div>`) },
+    ],
+  });
+})();
 const GROUPS = [
   ['buy', 'Học viên: mua khoá và thanh toán', 'P0 · 8 màn · VietQR trong app'],
   ['code', 'Học viên: nộp bài code và cuộc thi', '9–11 P0, 12 P1 · một editor dùng chung'],
@@ -2245,7 +2545,10 @@ const GROUPS = [
   ['tp3b', 'Giáo viên: quản lý bài tập, duyệt nghỉ, theo dõi học viên (P3)', 'Đã duyệt, đã code'],
   ['pai', 'Phụ huynh: trợ lý AI', 'Đã duyệt 05/12, đã code (PR #185)'],
   ['easy', 'Học viên: chuỗi ngày học, lịch sử làm quiz', 'Đã duyệt 05/12, đã code (PR #186)'],
-  ['mid', 'Nhóm vừa: bản ghi live, sửa điểm tổng kết, gợi ý code, trợ lý AI giáo viên', 'Mới 05/12 · chờ duyệt · 4 màn'],
+  ['mid', 'Nhóm vừa: bản ghi live, sửa điểm tổng kết, gợi ý code, trợ lý AI giáo viên', 'Đã duyệt 05/12, đã code (PR #187)'],
+  ['g1', 'Nhóm 1 (học viên): xin gia hạn, quyền phụ huynh, lịch cá nhân, lịch sử nộp code', 'Mới 05/12 · chờ duyệt · 4 màn'],
+  ['g2', 'Nhóm 2 (giáo viên): quiz, bài code, test case, sửa buổi live, người dạy thay, vai trò giáo viên', 'Mới 05/12 · chờ duyệt · 5 màn'],
+  ['g4', 'Nhóm 4: hỏi đáp AI trong buổi live', 'Mới 05/12 · chờ duyệt · 2 màn · không mic'],
 ];
 (function () {
   const host = document.getElementById('groups');
