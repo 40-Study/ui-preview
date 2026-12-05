@@ -2354,6 +2354,25 @@ const cpRow = (k, v) => `<div class="kv cp"><span>${k}</span><b>${v}</b><span cl
     ],
   });
 })();
+
+// ---------- 5. Nhắc dùng bản web ở các màn code (mọi vai) ----------
+(function () {
+  const webTip = `<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 14px;background:var(--pc,#eef2ff);border-bottom:1px solid var(--line,#e5e7eb)">${I('info', 'width:18px;height:18px;flex:none;color:var(--p);margin-top:1px')}<div style="flex:1;min-width:0;font-size:13px;line-height:1.45"><b>Viết code thoải mái hơn trên máy tính</b><br>Dùng bản web 40study để có màn hình rộng, bàn phím đầy đủ.</div><span style="font-size:13px;font-weight:700;color:var(--p);white-space:nowrap">Đã hiểu</span></div>`;
+  const edTop = (t) => `${SB}<div class="ab"><span class="ib">${I('back')}</span><span class="t">${t}</span><span class="ib">${I('clock')}</span><span class="ib">${I('more')}</span></div>`;
+  const code = `<pre style="margin:0;padding:14px 18px;background:#0f172a;color:#e2e8f0;font:12.5px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap">for i in range(2, 10):\n    for j in range(1, 11):\n        print(f"{i} x {j} = {i*j}")</pre>`;
+  const stFoot = foot(btn('Gợi ý', { v: 'sec', icon: 'ai' }) + btn('Chạy thử', { v: 'sec' }) + btn('Nộp bài'));
+  const tcTop = subTop('Bài code: Bảng cửu chương', ['more']);
+  const tcBody = tabs(['Đề bài', 'Test case', 'Cài đặt', 'Bài nộp'], 0) + fld('Tên bài', 'In bảng cửu chương') + fld('Đề bài', 'In ra bảng cửu chương từ 2 đến 9…', { ta: true });
+  S({
+    grp: 'g1', id: 'g1-web', no: 'Nhóm 1 · 5', cls: 'CodeEditorScreen, TeacherExerciseEditorScreen, TeacherAssignmentRecords (dải nhắc)', vi: 'Nhắc dùng bản web ở các màn code',
+    note: 'Dải nhắc mảnh ở đầu các màn viết/soạn code: editor của học viên (bài tập lớp, bài học, luyện tập, cuộc thi), màn soạn bài code và sửa test case của giáo viên. Nội dung: "Viết code thoải mái hơn trên máy tính · Dùng bản web 40study để có màn hình rộng, bàn phím đầy đủ." Bấm "Đã hiểu" ẩn dải và nhớ trên máy (không hiện lại ở các màn code khác). Không chặn thao tác, không mở link, không hiện trên máy tính bảng rộng ≥ 840dp. Cuộc thi đang chạy giờ: dải vẫn hiện nhưng gọn một dòng.',
+    variants: [
+      { label: 'Học viên', html: layout({ fixed: edTop('Bài 9 · In bảng cửu chương') + webTip, scroll: code, foot: stFoot }) },
+      { label: 'Giáo viên', html: layout({ fixed: tcTop + webTip, scroll: tcBody }) },
+      { label: 'Đã ẩn', html: layout({ fixed: edTop('Bài 9 · In bảng cửu chương'), scroll: code, foot: stFoot }) },
+    ],
+  });
+})();
 // ---- screens/98-teacher-manage.js
 // ===== Nhóm 2 (giáo viên): quiz, bài code, test case, sửa buổi live, người dạy thay, vai trò GV phụ =====
 (function () {
@@ -2546,7 +2565,7 @@ const GROUPS = [
   ['pai', 'Phụ huynh: trợ lý AI', 'Đã duyệt 05/12, đã code (PR #185)'],
   ['easy', 'Học viên: chuỗi ngày học, lịch sử làm quiz', 'Đã duyệt 05/12, đã code (PR #186)'],
   ['mid', 'Nhóm vừa: bản ghi live, sửa điểm tổng kết, gợi ý code, trợ lý AI giáo viên', 'Đã duyệt 05/12, đã code (PR #187)'],
-  ['g1', 'Nhóm 1 (học viên): xin gia hạn, quyền phụ huynh, lịch cá nhân, lịch sử nộp code', 'Mới 05/12 · chờ duyệt · 4 màn'],
+  ['g1', 'Nhóm 1 (học viên): xin gia hạn, quyền phụ huynh, lịch cá nhân, lịch sử nộp code', 'Mới 05/12 · chờ duyệt · 5 màn'],
   ['g2', 'Nhóm 2 (giáo viên): quiz, bài code, test case, sửa buổi live, người dạy thay, vai trò giáo viên', 'Mới 05/12 · chờ duyệt · 5 màn'],
   ['g4', 'Nhóm 4: hỏi đáp AI trong buổi live', 'Mới 05/12 · chờ duyệt · 2 màn · không mic'],
 ];
